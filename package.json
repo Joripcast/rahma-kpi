@@ -4,8 +4,10 @@
   "description": "RAHMA - Standalone SaaS KPI Monitoring & Executive Reporting System for PT Global Service Indonesia (GSI)",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js",
+    "dev": "next dev --webpack -p 3456",
+    "build": "next build --webpack",
+    "start": "next start -p 3456",
+    "start:legacy": "node server.js",
     "test": "node tests/engine.test.js",
     "migrate:pg": "node --no-warnings scripts/migrate-sqlite-to-pg.js"
   },
@@ -15,7 +17,10 @@
   "author": "PT Global Service Indonesia (CPMD)",
   "license": "PROPRIETARY",
   "dependencies": {
-    "pg": "^8.23.1"
+    "next": "^16.4.6",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "playwright-core": "^1.65.1"
