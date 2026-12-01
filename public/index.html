@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261201" />
+  <link rel="stylesheet" href="/styles.css?v=20261201b" />
   <script>
     (function () {
       try {
@@ -324,13 +324,6 @@
               </p>
             </div>
             <div class="filter-bar-inline">
-              <select id="dashScopeFilter" class="select-compact" aria-label="Filter Scope KPI">
-                <option value="ALL">Semua Scope (Co &amp; Dept)</option>
-                <option value="COMPANY">★ KPI Company / CLA (*)</option>
-                <option value="HYBRID">★ Campuran (Company &amp; Dept)</option>
-                <option value="DEPARTMENT">KPI Departemen</option>
-                <option value="CLA_ONLY">Semua CLA GSI 2026 (*)</option>
-              </select>
               <select id="dashDeptFilter" class="select-compact">
                 <option value="ALL">Semua Departemen</option>
               </select>
@@ -338,6 +331,13 @@
                 <option value="ALL">Semua Atribut Warna HEX</option>
               </select>
             </div>
+          </div>
+          <div class="scope-tabs-bar" id="dashScopeTabs" role="tablist" aria-label="Filter Scope KPI Company dan Departemen">
+            <button type="button" class="scope-tab-btn active" data-scope="ALL">Semua KPI <span class="scope-tab-count" id="scopeCountAll">0</span></button>
+            <button type="button" class="scope-tab-btn" data-scope="COMPANY">★ KPI Company (+Campuran) <span class="scope-tab-count" id="scopeCountCompany">0</span></button>
+            <button type="button" class="scope-tab-btn" data-scope="DEPARTMENT">KPI Departemen (+Campuran) <span class="scope-tab-count" id="scopeCountDept">0</span></button>
+            <button type="button" class="scope-tab-btn" data-scope="HYBRID">★ Khusus Campuran <span class="scope-tab-count" id="scopeCountHybrid">0</span></button>
+            <button type="button" class="scope-tab-btn" data-scope="CLA_ONLY">*CLA GSI 2026 <span class="scope-tab-count" id="scopeCountCla">0</span></button>
           </div>
           <div class="table-responsive" id="execKpiTableContainer"></div>
         </div>
@@ -1355,7 +1355,7 @@
     </div>
   </div>
 
-  <script src="/app.js?v=20261201"></script>
+  <script src="/app.js?v=20261201b"></script>
 </body>
 
 </html>

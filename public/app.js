@@ -656,10 +656,46 @@ function renderExecutiveDashboard() {
   }
 
   // 5. Standar Kartu Indikator KPI (Penpot Section 8: Progressive Disclosure Summary Cards)
+  const countAll = d.kpis.length;
+  const countCompany = d.kpis.filter(
+    (k) => k.kpi_scope === 'COMPANY' || k.kpi_scope === 'HYBRID'
+  ).length;
+  const countDept = d.kpis.filter(
+    (k) => (k.kpi_scope || 'DEPARTMENT') === 'DEPARTMENT' || k.kpi_scope === 'HYBRID'
+  ).length;
+  const countHybrid = d.kpis.filter((k) => k.kpi_scope === 'HYBRID').length;
+  const countCla = d.kpis.filter(
+    (k) => Number(k.is_cla) === 1 || String(k.title || '').includes('*')
+  ).length;
+
+  const setTxt = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = String(val);
+  };
+  setTxt('scopeCountAll', countAll);
+  setTxt('scopeCountCompany', countCompany);
+  setTxt('scopeCountDept', countDept);
+  setTxt('scopeCountHybrid', countHybrid);
+  setTxt('scopeCountCla', countCla);
+
+  document.querySelectorAll('#dashScopeTabs .scope-tab-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.scope === (state.dashScopeFilter || 'ALL'));
+  });
+
   let filteredKpis = d.kpis.slice();
   if (state.dashScopeFilter && state.dashScopeFilter !== 'ALL') {
-    if (state.dashScopeFilter === 'CLA_ONLY') {
-      filteredKpis = filteredKpis.filter((k) => Number(k.is_cla) === 1 || String(k.title || '').includes('*'));
+    if (state.dashScopeFilter === 'COMPANY') {
+      filteredKpis = filteredKpis.filter(
+        (k) => k.kpi_scope === 'COMPANY' || k.kpi_scope === 'HYBRID'
+      );
+    } else if (state.dashScopeFilter === 'DEPARTMENT') {
+      filteredKpis = filteredKpis.filter(
+        (k) => (k.kpi_scope || 'DEPARTMENT') === 'DEPARTMENT' || k.kpi_scope === 'HYBRID'
+      );
+    } else if (state.dashScopeFilter === 'CLA_ONLY') {
+      filteredKpis = filteredKpis.filter(
+        (k) => Number(k.is_cla) === 1 || String(k.title || '').includes('*')
+      );
     } else {
       filteredKpis = filteredKpis.filter((k) => (k.kpi_scope || 'DEPARTMENT') === state.dashScopeFilter);
     }
@@ -1730,13 +1766,12 @@ document.addEventListener('DOMContentLoaded', () => {
     state.dashDeptFilter = e.target.value;
     renderExecutiveDashboard();
   });
-  const dashScopeSel = document.getElementById('dashScopeFilter');
-  if (dashScopeSel) {
-    dashScopeSel.addEventListener('change', (e) => {
-      state.dashScopeFilter = e.target.value;
+  document.querySelectorAll('#dashScopeTabs .scope-tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.dashScopeFilter = btn.dataset.scope || 'ALL';
       renderExecutiveDashboard();
     });
-  }
+  });
   const bodDeptSel = document.getElementById('bodSupportDeptFilter');
   if (bodDeptSel) {
     bodDeptSel.addEventListener('change', (e) => {
