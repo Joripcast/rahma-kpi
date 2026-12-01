@@ -175,7 +175,7 @@ async function renderManualPdf(browser) {
     `,
     footerTemplate: `
       <div style="width:100%;font-family:'Segoe UI',Arial,sans-serif;font-size:8pt;color:#475569;padding:0 15mm;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #E2E8F0;padding-top:4px;">
-        <span>Dokumen Operasional Internal &bull; Rilis PostgreSQL v1.0</span>
+        <span>Dokumen Operasional Internal &bull; Rilis Next.js 16 + PostgreSQL 18 v2.0</span>
         <span style="font-weight:700;color:#0F172A;">Halaman <span class="pageNumber"></span> dari <span class="totalPages"></span></span>
       </div>
     `
@@ -194,7 +194,9 @@ async function renderManualPdf(browser) {
   });
 
   try {
-    await captureApplicationScreenshots(browser);
+    if (!process.argv.includes('--pdf-only')) {
+      await captureApplicationScreenshots(browser);
+    }
     await renderManualPdf(browser);
   } finally {
     await browser.close();
