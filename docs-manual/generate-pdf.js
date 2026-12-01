@@ -61,8 +61,16 @@ async function captureApplicationScreenshots(browser) {
   await page.waitForTimeout(350);
   await page.screenshot({ path: path.join(SCREENSHOTS_DIR, '02-login-rbac.png') });
 
-  // Login menggunakan tombol cepat CPMD Admin
-  await page.click('.uat-cred-btn[data-role="CPMD_ADMIN"]');
+  // Login sebagai CPMD Admin (berfungsi di mode development maupun production)
+  const demoBtn = await page.$('.uat-cred-btn[data-role="CPMD_ADMIN"]');
+  const demoVisible = demoBtn ? await demoBtn.isVisible() : false;
+  if (demoVisible) {
+    await demoBtn.click();
+  } else {
+    await page.fill('#loginEmail', 'nadia.cpmd@gsi.co.id');
+    await page.fill('#loginPassword', 'rahma2026');
+    await page.click('#btnLoginSubmit');
+  }
   await page.waitForURL('**/app**', { timeout: 15000 });
   await page.waitForSelector('#corporateGaugeContainer svg', { timeout: 15000 });
   await page.waitForTimeout(600);
