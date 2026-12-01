@@ -44,8 +44,16 @@ export async function POST(req) {
       yellow_threshold = 100,
       cap_score = 120,
       baseline_target = 100,
+      kpi_scope = 'DEPARTMENT',
+      is_cla = 0,
+      strategic_initiative = '',
       attributeIds = []
     } = body;
+
+    const normalizedScope = ['COMPANY', 'DEPARTMENT', 'HYBRID'].includes(String(kpi_scope).toUpperCase())
+      ? String(kpi_scope).toUpperCase()
+      : 'DEPARTMENT';
+    const normalizedCla = is_cla ? 1 : 0;
 
     if (!department_id || !code || !title) {
       return jsonError('Departemen, Kode KPI, dan Nama KPI wajib diisi.', 400);
@@ -69,8 +77,9 @@ export async function POST(req) {
     await db.run(
       `INSERT INTO kpi_dictionary (
         id, department_id, code, title, unit, weight, polarity, ytd_method,
-        red_threshold, yellow_threshold, cap_score, baseline_target, fiscal_year
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 2026)`,
+        red_threshold, yellow_threshold, cap_score, baseline_target, fiscal_year,
+        kpi_scope, is_cla, strategic_initiative
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 2026, ?, ?, ?)`,
       kpiId,
       department_id,
       code.trim().toUpperCase(),
@@ -82,7 +91,10 @@ export async function POST(req) {
       Number(red_threshold),
       Number(yellow_threshold),
       Number(cap_score),
-      Number(baseline_target)
+      Number(baseline_target),
+      normalizedScope,
+      normalizedCla,
+      String(strategic_initiative || '').trim()
     );
 
     for (const attrId of attributeIds) {

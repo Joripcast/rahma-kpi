@@ -15,6 +15,9 @@ const {
 const TEMPLATE_HEADERS = [
   'Kode KPI',
   'Nama Indikator',
+  'Scope KPI',
+  'CLA (*)',
+  'Strategic Initiative',
   'Divisi',
   'Satuan',
   'Bobot (%)',
@@ -26,15 +29,24 @@ const TEMPLATE_HEADERS = [
   'Need Support BOD'
 ];
 
-const TEMPLATE_COL_WIDTHS = [16, 40, 12, 12, 12, 14, 14, 14, 34, 34, 34];
+const TEMPLATE_COL_WIDTHS = [16, 36, 16, 10, 34, 12, 12, 12, 14, 14, 14, 34, 34, 34];
 
 function buildKpiExcelTemplateBuffer({ kpis = [], year = 2026, month = 11, departmentLabel = 'Semua Divisi' }) {
   const rows = [TEMPLATE_HEADERS];
 
   for (const k of kpis) {
+    const scopeLabel =
+      k.kpi_scope === 'COMPANY'
+        ? 'COMPANY'
+        : k.kpi_scope === 'HYBRID'
+        ? 'CAMPURAN'
+        : 'DEPARTEMEN';
     rows.push([
       k.code,
       k.title,
+      scopeLabel,
+      Number(k.is_cla) === 1 ? 'CLA (*)' : '-',
+      k.strategic_initiative || '',
       k.department_code,
       k.unit,
       Number(k.weight || 0),

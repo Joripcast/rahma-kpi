@@ -19,6 +19,7 @@ const state = {
   dashboard: null,
   dashDeptFilter: 'ALL',
   dashAttrFilter: 'ALL',
+  dashScopeFilter: 'ALL',
   bodSupportDeptFilter: 'ALL',
   bodSupportStatusFilter: 'ALL',
   inputDeptFilter: 'ALL',
@@ -113,6 +114,23 @@ function computeClientHexAccent(hexInput) {
     softBg: `rgba(${r}, ${g}, ${b}, 0.14)`,
     borderRgba: `rgba(${r}, ${g}, ${b}, 0.45)`
   };
+}
+
+function renderKpiScopeBadgeHtml(kpi) {
+  const scope = (kpi?.kpi_scope || 'DEPARTMENT').toUpperCase();
+  const isCla = Number(kpi?.is_cla) === 1 || String(kpi?.title || '').includes('*');
+  let scopeBadge = '';
+  if (scope === 'COMPANY') {
+    scopeBadge = `<span class="scope-badge scope-company" title="KPI Company / Korporat">★ Company</span>`;
+  } else if (scope === 'HYBRID') {
+    scopeBadge = `<span class="scope-badge scope-hybrid" title="KPI Campuran (Company &amp; Departemen)">★ Campuran (Co &amp; Dept)</span>`;
+  } else {
+    scopeBadge = `<span class="scope-badge scope-dept" title="KPI Departemen">Departemen</span>`;
+  }
+  const claBadge = isCla
+    ? `<span class="cla-star-pill" title="CLA GSI 2026 (*)">*CLA GSI 2026</span>`
+    : '';
+  return `<div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px">${scopeBadge}${claBadge}</div>`;
 }
 
 function renderHexBadgesHtml(attributes = []) {
@@ -441,6 +459,10 @@ function renderExecutiveDashboard() {
   );
   document.getElementById('corpMonthlyVal').textContent = `Bulan Ini: ${corp.monthlyScore}%`;
   document.getElementById('corpYtdVal').textContent = `YTD: ${corp.ytdScore}%`;
+  const corpClaEl = document.getElementById('corpClaVal');
+  if (corpClaEl) {
+    corpClaEl.textContent = `★ KPI Company / CLA (*): ${corp.companyClaScore ?? 0}% (${corp.claCount ?? 0} CLA • ${corp.hybridCount ?? 0} Campuran)`;
+  }
 
   const corpPill = document.getElementById('corpStatusPill');
   corpPill.className = `status-pill status-${corp.statusColor}`;
@@ -635,6 +657,13 @@ function renderExecutiveDashboard() {
 
   // 5. Standar Kartu Indikator KPI (Penpot Section 8: Progressive Disclosure Summary Cards)
   let filteredKpis = d.kpis.slice();
+  if (state.dashScopeFilter && state.dashScopeFilter !== 'ALL') {
+    if (state.dashScopeFilter === 'CLA_ONLY') {
+      filteredKpis = filteredKpis.filter((k) => Number(k.is_cla) === 1 || String(k.title || '').includes('*'));
+    } else {
+      filteredKpis = filteredKpis.filter((k) => (k.kpi_scope || 'DEPARTMENT') === state.dashScopeFilter);
+    }
+  }
   if (state.dashDeptFilter !== 'ALL') {
     filteredKpis = filteredKpis.filter((k) => k.department_id === state.dashDeptFilter);
   }
@@ -690,6 +719,8 @@ function renderExecutiveDashboard() {
                 <div class="kpi-card-title">
                   ${escapeHtml(k.code)} — ${escapeHtml(k.title)}
                 </div>
+                ${k.strategic_initiative ? `<div style="font-size:11.5px;color:var(--text-caption);margin-top:2px">Initiative: ${escapeHtml(k.strategic_initiative)}</div>` : ''}
+                ${renderKpiScopeBadgeHtml(k)}
                 ${renderHexBadgesHtml(k.attributes)}
               </div>
 
@@ -777,6 +808,7 @@ function renderSpreadsheetInputView() {
               <div style="font-size:15px;font-weight:700;color:var(--text-h1);margin:2px 0">
                 ${escapeHtml(k.title)}
               </div>
+              ${renderKpiScopeBadgeHtml(k)}
               ${renderHexBadgesHtml(k.attributes)}
             </div>
 
@@ -1369,6 +1401,7 @@ function renderCpmdHubView() {
           <tr class="kpi-clickable-row" data-detail-kpi="${k.id}" style="border-left:4px solid ${k.primaryAccent.hex}">
             <td>
               <strong>${escapeHtml(k.code)}</strong> — ${escapeHtml(k.title)}
+              ${renderKpiScopeBadgeHtml(k)}
             </td>
             <td><strong>${escapeHtml(k.department_code)}</strong></td>
             <td><strong>${k.weight}%</strong></td>
@@ -1440,6 +1473,12 @@ function populateKpiFormForEdit(kpiId) {
   document.getElementById('kpiFormPolarity').value = kpi.polarity;
   document.getElementById('kpiFormYtdMethod').value = kpi.ytd_method;
   document.getElementById('kpiFormRedThreshold').value = kpi.red_threshold;
+  const scopeEl = document.getElementById('kpiFormScope');
+  const claEl = document.getElementById('kpiFormIsCla');
+  const initEl = document.getElementById('kpiFormInitiative');
+  if (scopeEl) scopeEl.value = kpi.kpi_scope || 'DEPARTMENT';
+  if (claEl) claEl.value = Number(kpi.is_cla) === 1 ? '1' : '0';
+  if (initEl) initEl.value = kpi.strategic_initiative || '';
 
   renderKpiFormAttributePicker(kpi.attributes.map((a) => a.id));
   openModalById('kpiCrudModalOverlay');
@@ -1691,6 +1730,13 @@ document.addEventListener('DOMContentLoaded', () => {
     state.dashDeptFilter = e.target.value;
     renderExecutiveDashboard();
   });
+  const dashScopeSel = document.getElementById('dashScopeFilter');
+  if (dashScopeSel) {
+    dashScopeSel.addEventListener('change', (e) => {
+      state.dashScopeFilter = e.target.value;
+      renderExecutiveDashboard();
+    });
+  }
   const bodDeptSel = document.getElementById('bodSupportDeptFilter');
   if (bodDeptSel) {
     bodDeptSel.addEventListener('change', (e) => {
@@ -1790,6 +1836,9 @@ document.addEventListener('DOMContentLoaded', () => {
       polarity: document.getElementById('kpiFormPolarity').value,
       ytd_method: document.getElementById('kpiFormYtdMethod').value,
       red_threshold: Number(document.getElementById('kpiFormRedThreshold').value),
+      kpi_scope: document.getElementById('kpiFormScope')?.value || 'DEPARTMENT',
+      is_cla: document.getElementById('kpiFormIsCla')?.value === '1' ? 1 : 0,
+      strategic_initiative: document.getElementById('kpiFormInitiative')?.value || '',
       attributeIds: selectedAttrIds
     };
 
@@ -3237,6 +3286,7 @@ function openDeptDetailModal(deptId, initialMonth = state.month) {
                   <tr class="kpi-clickable-row" data-detail-kpi="${k.id}" style="border-left:4px solid ${k.primaryAccent.hex}">
                     <td>
                       <strong>${escapeHtml(k.code)}</strong> — ${escapeHtml(k.title)}
+                      ${renderKpiScopeBadgeHtml(k)}
                       ${renderHexBadgesHtml(k.attributes)}
                     </td>
                     <td style="text-align:center"><strong>${k.weight}%</strong></td>

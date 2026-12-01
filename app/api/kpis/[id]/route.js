@@ -30,13 +30,21 @@ export async function PUT(req, context) {
       yellow_threshold = existing.yellow_threshold,
       cap_score = existing.cap_score,
       baseline_target = existing.baseline_target,
+      kpi_scope = existing.kpi_scope || 'DEPARTMENT',
+      is_cla = existing.is_cla || 0,
+      strategic_initiative = existing.strategic_initiative || '',
       attributeIds
     } = body;
+
+    const normalizedScope = ['COMPANY', 'DEPARTMENT', 'HYBRID'].includes(String(kpi_scope).toUpperCase())
+      ? String(kpi_scope).toUpperCase()
+      : existing.kpi_scope || 'DEPARTMENT';
 
     await db.run(
       `UPDATE kpi_dictionary
        SET code = ?, title = ?, unit = ?, weight = ?, polarity = ?, ytd_method = ?,
-           red_threshold = ?, yellow_threshold = ?, cap_score = ?, baseline_target = ?
+           red_threshold = ?, yellow_threshold = ?, cap_score = ?, baseline_target = ?,
+           kpi_scope = ?, is_cla = ?, strategic_initiative = ?
        WHERE id = ?`,
       code.trim().toUpperCase(),
       title.trim(),
@@ -48,6 +56,9 @@ export async function PUT(req, context) {
       Number(yellow_threshold),
       Number(cap_score),
       Number(baseline_target),
+      normalizedScope,
+      is_cla ? 1 : 0,
+      String(strategic_initiative || '').trim(),
       kpiId
     );
 

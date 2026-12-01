@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261127e" />
+  <link rel="stylesheet" href="/styles.css?v=20261201" />
   <script>
     (function () {
       try {
@@ -244,6 +244,9 @@
                 <strong class="gm-inline-val ytd-accent" id="corpYtdVal">YTD: 0%</strong>
               </div>
             </div>
+            <div class="gauge-metric-box" style="margin-top:8px;">
+              <strong class="gm-inline-val" id="corpClaVal" style="color:#E11D48;font-size:12.5px;">★ KPI Company / CLA (*): 0%</strong>
+            </div>
           </div>
 
           <!-- Right: Distribusi Indikator Performa (Traffic Light & Divisi) -->
@@ -321,6 +324,13 @@
               </p>
             </div>
             <div class="filter-bar-inline">
+              <select id="dashScopeFilter" class="select-compact" aria-label="Filter Scope KPI">
+                <option value="ALL">Semua Scope (Co &amp; Dept)</option>
+                <option value="COMPANY">★ KPI Company / CLA (*)</option>
+                <option value="HYBRID">★ Campuran (Company &amp; Dept)</option>
+                <option value="DEPARTMENT">KPI Departemen</option>
+                <option value="CLA_ONLY">Semua CLA GSI 2026 (*)</option>
+              </select>
               <select id="dashDeptFilter" class="select-compact">
                 <option value="ALL">Semua Departemen</option>
               </select>
@@ -615,9 +625,32 @@
           </div>
 
           <div class="form-group">
-            <label for="kpiFormTitleInput">Nama / Judul Indikator KPI *</label>
-            <input type="text" id="kpiFormTitleInput" required placeholder="Contoh: Tingkat Kesiapan Armada Operasional"
+            <label for="kpiFormTitleInput">Nama / Judul Indikator KPI * (Tambahkan * jika CLA)</label>
+            <input type="text" id="kpiFormTitleInput" required placeholder="Contoh: Revenue* atau Productivity Asset"
               class="input-control" />
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="kpiFormScope">Scope KPI (Marking) *</label>
+              <select id="kpiFormScope" class="select-control">
+                <option value="COMPANY">KPI Company (CLA)</option>
+                <option value="HYBRID">Campuran (Company &amp; Departemen)</option>
+                <option value="DEPARTMENT" selected>KPI Departemen</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="kpiFormIsCla">Status CLA GSI 2026 (*)</label>
+              <select id="kpiFormIsCla" class="select-control">
+                <option value="1">Ya — Bertanda Asterisk (* CLA GSI 2026)</option>
+                <option value="0" selected>Tidak — Non-CLA</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="kpiFormInitiative">Strategic Initiative</label>
+              <input type="text" id="kpiFormInitiative" placeholder="Contoh: Meningkatkan Operational Excellence"
+                class="input-control" />
+            </div>
           </div>
 
           <div class="form-row-3">
@@ -1322,7 +1355,7 @@
     </div>
   </div>
 
-  <script src="/app.js?v=20261127e"></script>
+  <script src="/app.js?v=20261201"></script>
 </body>
 
 </html>
