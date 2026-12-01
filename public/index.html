@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261201b" />
+  <link rel="stylesheet" href="/styles.css?v=20261201c" />
   <script>
     (function () {
       try {
@@ -214,6 +214,13 @@
             title="Beralih antara Mode Terang dan Mode Malam (Dark Mode)">
             <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><path d="M216.7,152.6A91.9,91.9,0,0,1,103.4,39.3a92,92,0,1,0,113.3,113.3Z"/></svg>
             <span id="themeToggleLabel">Mode Malam</span>
+          </button>
+
+          <!-- Interactive Quick Tutorial Trigger -->
+          <button type="button" class="btn-theme-toggle" id="btnQuickTutorial"
+            title="Buka Panduan Cepat Interaktif sesuai peran Anda">
+            <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><circle cx="128" cy="128" r="96"/><path d="M104,104a24,24,0,1,1,33.6,22c-6.4,3.1-9.6,7.4-9.6,14v4"/><circle cx="128" cy="178" r="6"/></svg>
+            <span>Panduan Cepat</span>
           </button>
         </div>
       </header>
@@ -1189,6 +1196,10 @@
                 <input type="checkbox" id="prefConfirmUnsaved" checked />
                 <span>Tampilkan konfirmasi saat berpindah menu jika ada input KPI belum disimpan</span>
               </label>
+              <label class="pref-toggle-row">
+                <input type="checkbox" id="prefFullAccessOverride" />
+                <span>Tampilkan Semua Fitur (Mode Penuh) &mdash; buka fitur Fase 2 &amp; Fase 3 lebih awal</span>
+              </label>
             </div>
 
             <div class="settings-section-block" style="padding-top:16px;border-top:1px solid rgba(15,23,42,0.08);">
@@ -1355,7 +1366,56 @@
     </div>
   </div>
 
-  <script src="/app.js?v=20261201b"></script>
+  <!-- ========================================================= -->
+  <!-- PHASED ROLLOUT FEATURE PREVIEW MODAL                      -->
+  <!-- ========================================================= -->
+  <div class="kpi-modal-overlay" id="phasePreviewModalOverlay" role="dialog" aria-modal="true"
+    aria-labelledby="phasePreviewTitle" aria-hidden="true">
+    <div class="kpi-modal-drawer crud-modal-dialog" style="max-width:520px;">
+      <div class="kpi-modal-header">
+        <div class="kpi-modal-title-group">
+          <div class="kpi-modal-eyebrow" id="phasePreviewEyebrow">Phased Rollout • Fase 2</div>
+          <h2 class="kpi-modal-title" id="phasePreviewTitle">Fitur Rilis Bertahap</h2>
+        </div>
+        <div class="kpi-modal-actions">
+          <button type="button" class="btn-ghost" data-close-modal="phasePreviewModalOverlay">
+            Tutup <kbd>Esc</kbd>
+          </button>
+        </div>
+      </div>
+      <div class="kpi-modal-body" style="display:flex;flex-direction:column;gap:16px;">
+        <p id="phasePreviewDesc" style="font-size:14px;line-height:1.6;color:var(--text-body);margin:0;"></p>
+        <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn-ghost" data-close-modal="phasePreviewModalOverlay">Nanti Saja</button>
+          <button type="button" class="btn-primary" id="btnEnablePhasePreview">Aktifkan Pratinjau Fitur Ini</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- FIRST-TIME INTERACTIVE QUICK TUTORIAL OVERLAY             -->
+  <!-- ========================================================= -->
+  <div class="tutorial-overlay" id="tutorialOverlay" role="dialog" aria-modal="true" aria-labelledby="tutorialStepTitle" aria-hidden="true">
+    <div class="tutorial-spotlight-box" id="tutorialSpotlightBox" aria-hidden="true"></div>
+    <div class="tutorial-card" id="tutorialCard">
+      <div class="tutorial-card-top">
+        <span class="tutorial-progress-pill" id="tutorialProgressLabel">Langkah 1 dari 4</span>
+        <button type="button" class="btn-ghost-sm" id="btnTutorialSkip" title="Lewati tutorial (Esc)">Lewati</button>
+      </div>
+      <h3 class="tutorial-title" id="tutorialStepTitle">Selamat Datang di RAHMA</h3>
+      <p class="tutorial-body" id="tutorialStepBody"></p>
+      <div class="tutorial-footer">
+        <button type="button" class="btn-secondary" id="btnTutorialPrev">Kembali</button>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="tutorial-kbd-hint"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> <kbd>Esc</kbd></span>
+          <button type="button" class="btn-primary" id="btnTutorialNext">Lanjut</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js?v=20261201c"></script>
 </body>
 
 </html>

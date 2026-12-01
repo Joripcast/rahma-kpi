@@ -24,7 +24,10 @@ const state = {
   bodSupportStatusFilter: 'ALL',
   inputDeptFilter: 'ALL',
   dictDeptFilter: 'ALL',
-  attrGroupFilter: 'ALL'
+  attrGroupFilter: 'ALL',
+  rolloutPhase: 1,
+  rolloutFeatures: {},
+  fullAccessOverride: false
 };
 
 const MONTH_NAMES = [
@@ -285,13 +288,25 @@ function renderSpeedometerSvg(score = 0) {
 // ============================================================================
 async function loadBootstrapAndDashboard() {
   try {
+    state.fullAccessOverride = localStorage.getItem('rahma_full_access_override') === 'true';
     const url = `/api/dashboard?year=${state.year}&month=${state.month}&mode=${state.mode}`;
-    const [bootRes, dashRes] = await Promise.all([fetch('/api/bootstrap'), fetch(url)]);
+    const [bootRes, dashRes, cfgRes] = await Promise.all([
+      fetch('/api/bootstrap'),
+      fetch(url),
+      fetch('/api/auth/config').catch(() => null)
+    ]);
     if (bootRes.status === 401 || dashRes.status === 401) {
       showLoginOverlay();
       return;
     }
     const [bootData, dashData] = await Promise.all([bootRes.json(), dashRes.json()]);
+    if (cfgRes && cfgRes.ok) {
+      try {
+        const cfg = await cfgRes.json();
+        state.rolloutPhase = Number(cfg.rolloutPhase || 1);
+        state.rolloutFeatures = cfg.features || {};
+      } catch (_e) {}
+    }
     if (bootData.currentUser) {
       setAuthenticatedUser(bootData.currentUser);
     }
@@ -304,8 +319,10 @@ async function loadBootstrapAndDashboard() {
     saveOfflineSnapshot();
     updateOfflineStatusUi();
     state.hasUnsavedInputChanges = false;
+    applyPhasedRolloutUi();
     renderAllViews();
     await syncOfflineQueue(true);
+    maybeStartFirstTimeTutorial();
   } catch (err) {
     if (!navigator.onLine || err instanceof TypeError) {
       if (restoreFromOfflineSnapshot()) {
@@ -434,7 +451,13 @@ function renderAllViews() {
   const activeBodCount = bodReqs.filter((r) => r.action_status !== 'CLOSED').length;
   const navBodBadge = document.getElementById('navBodSupportBadge');
   if (navBodBadge) {
-    navBodBadge.textContent = `${activeBodCount} Aktif`;
+    if (!hasPhaseAccess(3)) {
+      navBodBadge.className = 'phase-soon-pill';
+      navBodBadge.textContent = 'Segera Hadir • Fase 3';
+    } else {
+      navBodBadge.className = 'nav-pill-alert';
+      navBodBadge.textContent = `${activeBodCount} Aktif`;
+    }
   }
 
   dirtyTabs.add('dashboard');
@@ -1036,7 +1059,8 @@ function renderSpreadsheetInputView() {
 
           ${
             k.carryOverMitigations && k.carryOverMitigations.length > 0
-              ? `<div class="carryover-banner">
+              ? hasPhaseAccess(2)
+                ? `<div class="carryover-banner">
                   <div class="carryover-banner-title">
                     ${phIcon('clock', 'ph-icon-sm')} Pengingat Carry-Over Bulan Sebelumnya (${k.carryOverMitigations.length} Tiket Belum Closed)
                   </div>
@@ -1069,6 +1093,15 @@ function renderSpreadsheetInputView() {
                     )
                     .join('')}
                 </div>`
+                : `<div class="carryover-banner" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+                    <div class="carryover-banner-title">
+                      ${phIcon('clock', 'ph-icon-sm')} Action Tracker Carry-Over Lintas Bulan (${k.carryOverMitigations.length} Tiket)
+                      <span class="phase-soon-pill">Segera Hadir • Fase 2</span>
+                    </div>
+                    <button type="button" class="btn-secondary btn-preview-phase2" style="min-height:32px;padding:4px 12px;font-size:12px">
+                      Pratinjau Fitur Fase 2
+                    </button>
+                  </div>`
               : ''
           }
         </div>
@@ -1189,6 +1222,16 @@ function bindSpreadsheetInputEvents() {
       } catch (_err) {
         showToast('Gagal menghubungi server untuk memperbarui status tiket.', true);
       }
+    });
+  });
+
+  document.querySelectorAll('.btn-preview-phase2').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      openPhasePreviewModal(
+        2,
+        'Action Tracker Carry-Over (Fase 2)',
+        'Fitur ini menampilkan pengingat otomatis tiket mitigasi bulan-bulan sebelumnya yang belum berstatus Closed agar Division Leader dapat menindaklanjuti atau menutupnya langsung dari bulan berjalan.'
+      );
     });
   });
 
@@ -1675,6 +1718,15 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.nav-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const targetTab = btn.dataset.tab;
+      if (targetTab === 'bod-support' && !hasPhaseAccess(3)) {
+        openPhasePreviewModal(
+          3,
+          'BOD Support Hub (Fase 3)',
+          'Tab khusus Direksi (BOD) yang menghimpun seluruh permintaan Need Support BOD dari semua departemen beserta status tiket tindak lanjutnya dalam satu layar terpusat.',
+          () => switchToTab('bod-support')
+        );
+        return;
+      }
       if (
         state.activeTab === 'input' &&
         state.hasUnsavedInputChanges &&
@@ -2070,6 +2122,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initWallpaperStudio();
   initAccountSettingsModal();
   initExcelImportModal();
+  initQuickTutorial();
   checkAuthAndBoot();
 });
 
@@ -2271,8 +2324,10 @@ function initAccountSettingsModal() {
       const prefs = getAccountPrefs();
       const defModeEl = document.getElementById('prefDefaultMode');
       const confirmUnsavedEl = document.getElementById('prefConfirmUnsaved');
+      const fullAccessEl = document.getElementById('prefFullAccessOverride');
       if (defModeEl) defModeEl.value = prefs.defaultMode || 'MONTHLY';
       if (confirmUnsavedEl) confirmUnsavedEl.checked = prefs.confirmUnsaved !== false;
+      if (fullAccessEl) fullAccessEl.checked = state.fullAccessOverride === true;
       openModalById('accountSettingsModalOverlay');
     });
   }
@@ -2442,6 +2497,22 @@ function initAccountSettingsModal() {
         confirmUnsavedEl.checked
           ? 'Konfirmasi perubahan belum disimpan diaktifkan.'
           : 'Konfirmasi pindah menu dinonaktifkan.'
+      );
+    });
+  }
+  const fullAccessEl = document.getElementById('prefFullAccessOverride');
+  if (fullAccessEl) {
+    fullAccessEl.addEventListener('change', () => {
+      state.fullAccessOverride = fullAccessEl.checked;
+      try {
+        localStorage.setItem('rahma_full_access_override', fullAccessEl.checked ? 'true' : 'false');
+      } catch (_e) {}
+      applyPhasedRolloutUi();
+      renderAllViews();
+      showToast(
+        fullAccessEl.checked
+          ? 'Mode Penuh diaktifkan: seluruh fitur Fase 1–3 kini terbuka.'
+          : 'Mode Penuh dimatikan: mengikuti fase rollout aktif.'
       );
     });
   }
@@ -4628,4 +4699,305 @@ function renderBodSupportHubView() {
   `;
 
   bindDetailTriggerButtons(container);
+}
+
+// ============================================================================
+// NON-DESTRUCTIVE PHASED ROLLOUT CONTROLLER
+// ============================================================================
+function hasPhaseAccess(requiredPhase = 1) {
+  if (state.role === 'CPMD_ADMIN' || state.fullAccessOverride === true) {
+    return true;
+  }
+  return Number(state.rolloutPhase || 1) >= Number(requiredPhase || 1);
+}
+
+function applyPhasedRolloutUi() {
+  const navBodBadge = document.getElementById('navBodSupportBadge');
+  if (navBodBadge && state.dashboard) {
+    const bodReqs = state.dashboard.bodSupportRequests || [];
+    const activeBodCount = bodReqs.filter((r) => r.action_status !== 'CLOSED').length;
+    if (!hasPhaseAccess(3)) {
+      navBodBadge.className = 'phase-soon-pill';
+      navBodBadge.textContent = 'Segera Hadir • Fase 3';
+    } else {
+      navBodBadge.className = 'nav-pill-alert';
+      navBodBadge.textContent = `${activeBodCount} Aktif`;
+    }
+  }
+  const fullAccessEl = document.getElementById('prefFullAccessOverride');
+  if (fullAccessEl) {
+    fullAccessEl.checked = state.fullAccessOverride === true;
+  }
+}
+
+let pendingPhasePreviewAction = null;
+
+function openPhasePreviewModal(phaseNumber, title, description, onEnableCallback = null) {
+  const eyebrow = document.getElementById('phasePreviewEyebrow');
+  const titleEl = document.getElementById('phasePreviewTitle');
+  const descEl = document.getElementById('phasePreviewDesc');
+  const btnEnable = document.getElementById('btnEnablePhasePreview');
+
+  if (eyebrow) eyebrow.textContent = `Phased Rollout • Segera Hadir di Fase ${phaseNumber}`;
+  if (titleEl) titleEl.textContent = title;
+  if (descEl) descEl.textContent = description;
+
+  pendingPhasePreviewAction = onEnableCallback;
+  if (btnEnable) {
+    btnEnable.onclick = () => {
+      state.fullAccessOverride = true;
+      try {
+        localStorage.setItem('rahma_full_access_override', 'true');
+      } catch (_e) {}
+      closeModalById('phasePreviewModalOverlay');
+      applyPhasedRolloutUi();
+      renderAllViews();
+      showToast(`Mode Penuh diaktifkan: pratinjau fitur Fase ${phaseNumber} kini terbuka.`);
+      if (typeof pendingPhasePreviewAction === 'function') {
+        pendingPhasePreviewAction();
+      }
+      pendingPhasePreviewAction = null;
+    };
+  }
+  openModalById('phasePreviewModalOverlay');
+}
+
+// ============================================================================
+// FIRST-TIME INTERACTIVE QUICK TUTORIAL (ROLE-BASED ONBOARDING TOUR)
+// ============================================================================
+const tutorialState = {
+  active: false,
+  steps: [],
+  index: 0
+};
+
+function getTutorialStepsForRole(role) {
+  if (role === 'CPMD_ADMIN') {
+    return [
+      {
+        title: 'Selamat Datang di RAHMA ("Gaspol Datamu!")',
+        body: 'Anda masuk sebagai CPMD Admin. RAHMA memantau KPI Company (*CLA GSI 2026), KPI Departemen, dan KPI Campuran secara real-time untuk seluruh divisi PT Global Service Indonesia.',
+        target: '#userProfileCard'
+      },
+      {
+        title: 'Executive Dashboard & Speedometer',
+        body: 'Pantau skor korporat pada Speedometer terkalibrasi: Merah (<85%), Kuning (85%–100%), dan Hijau (100%–120%). Gunakan tombol Fokus Merah dan Tab Scope untuk memfilter KPI Company vs Departemen.',
+        target: '#corporateGaugeContainer'
+      },
+      {
+        title: 'Smart Excel Import (.xlsx) & Dry-Run',
+        body: 'Di menu Input KPI & Mitigasi, Anda dapat mengunduh Template .XLSX 2-sheet, mengisi realisasi, lalu mengunggahnya untuk Validasi Dry-Run (cek tipe data, polaritas, & gerbang <85%) sebelum commit ke PostgreSQL.',
+        target: '.nav-btn[data-tab="input"]'
+      },
+      {
+        title: 'Katalog KPI & Tata Kelola Bertahap',
+        body: 'Kelola perspektif (termasuk Learning & Growth), polaritas Maximize/Minimize, serta bobot 100% di CPMD Hub. Fitur Fase 2 & 3 tetap terbuka penuh bagi CPMD Admin atau lewat toggle Mode Penuh di Pengaturan Akun.',
+        target: '.nav-btn[data-tab="cpmd"]'
+      }
+    ];
+  }
+
+  if (role === 'DIV_LEADER') {
+    return [
+      {
+        title: 'Workspace Divisi Terisolasi (RBAC)',
+        body: 'Anda masuk sebagai Division Leader. Tampilan dan hak input Anda otomatis terfokus hanya pada departemen yang Anda pimpin agar data antar-divisi tetap aman dan terisolasi.',
+        target: '#userProfileCard'
+      },
+      {
+        title: 'Input Cepat via Smart Excel (.xlsx)',
+        body: 'Buka menu Input KPI & Mitigasi untuk mengunduh Template .XLSX khusus divisi Anda. Setelah diisi di Excel, unggah kembali untuk pengecekan otomatis (Dry-Run) sebelum disimpan ke database.',
+        target: '.nav-btn[data-tab="input"]'
+      },
+      {
+        title: 'Gerbang Logika Mitigasi (< 85%)',
+        body: 'Jika capaian indikator masuk zona Merah (<85%), lengkapi Problem Identification, Corrective Action, Need Support BOD, PIC, dan Due Date. Gunakan Quick-Tag Chips agar pengisian akar masalah lebih cepat.',
+        target: '#navRedBadge'
+      },
+      {
+        title: 'Cetak Laporan Divisi 1-Klik',
+        body: 'Klik kartu divisi Anda di Executive Dashboard lalu pilih Cetak Laporan Divisi untuk mengekspor Scorecard lengkap menjadi dokumen PDF rapi siap rapat.',
+        target: '#btnExportPdf'
+      }
+    ];
+  }
+
+  // EXECUTIVE / BOD
+  return [
+    {
+      title: 'Kokpit Eksekutif Real-Time',
+      body: 'Selamat datang di tampilan Direksi (Executive). Pantau capaian *CLA GSI 2026, Skor Korporat pada Speedometer, serta tren bulanan setiap departemen melalui matriks Heatmap 12 Bulan.',
+      target: '#corporateGaugeContainer'
+    },
+    {
+      title: 'Fokus Merah & Rincian Indikator',
+      body: 'Aktifkan Fokus Merah untuk menyorot indikator kritis (<85%), lalu klik kartu indikator mana pun untuk membuka Drawer Perincian 12 Bulan dan rencana mitigasinya.',
+      target: '#btnRedSpotlight'
+    },
+    {
+      title: 'BOD Support Hub & Mode Malam',
+      body: 'Tinjau seluruh eskalasi yang membutuhkan dukungan Direksi melalui tab BOD Support Hub. Anda juga dapat mengaktifkan Mode Malam (Night-Comfort Dark Mode) dan mencetak One-Click Executive PDF.',
+      target: '#navBodSupportBtn'
+    }
+  ];
+}
+
+function positionTutorialStep() {
+  const overlay = document.getElementById('tutorialOverlay');
+  const spotlight = document.getElementById('tutorialSpotlightBox');
+  const card = document.getElementById('tutorialCard');
+  if (!overlay || !card) return;
+
+  const step = tutorialState.steps[tutorialState.index];
+  if (!step) return;
+
+  document.getElementById('tutorialProgressLabel').textContent =
+    `Langkah ${tutorialState.index + 1} dari ${tutorialState.steps.length}`;
+  document.getElementById('tutorialStepTitle').textContent = step.title;
+  document.getElementById('tutorialStepBody').textContent = step.body;
+
+  const prevBtn = document.getElementById('btnTutorialPrev');
+  const nextBtn = document.getElementById('btnTutorialNext');
+  if (prevBtn) prevBtn.disabled = tutorialState.index === 0;
+  if (nextBtn) {
+    nextBtn.textContent =
+      tutorialState.index === tutorialState.steps.length - 1 ? 'Selesai' : 'Lanjut';
+  }
+
+  const targetEl = step.target ? document.querySelector(step.target) : null;
+  const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+  const isVisible =
+    rect &&
+    rect.width > 0 &&
+    rect.height > 0 &&
+    rect.bottom > 0 &&
+    rect.right > 0 &&
+    rect.top < window.innerHeight &&
+    rect.left < window.innerWidth;
+
+  if (isVisible && spotlight) {
+    const pad = 6;
+    spotlight.style.display = 'block';
+    spotlight.style.top = `${Math.max(4, rect.top - pad)}px`;
+    spotlight.style.left = `${Math.max(4, rect.left - pad)}px`;
+    spotlight.style.width = `${rect.width + pad * 2}px`;
+    spotlight.style.height = `${rect.height + pad * 2}px`;
+
+    const cardWidth = Math.min(440, window.innerWidth * 0.92);
+    const cardHeight = card.offsetHeight || 220;
+    let top = rect.bottom + 14;
+    if (top + cardHeight > window.innerHeight - 16) {
+      top = Math.max(16, rect.top - cardHeight - 14);
+    }
+    let left = rect.left;
+    if (left + cardWidth > window.innerWidth - 16) {
+      left = Math.max(16, window.innerWidth - cardWidth - 16);
+    }
+    card.style.top = `${top}px`;
+    card.style.left = `${left}px`;
+    card.style.transform = 'none';
+  } else {
+    if (spotlight) spotlight.style.display = 'none';
+    card.style.top = '50%';
+    card.style.left = '50%';
+    card.style.transform = 'translate(-50%, -50%)';
+  }
+}
+
+function closeQuickTutorial(markDone = true) {
+  const overlay = document.getElementById('tutorialOverlay');
+  if (!overlay) return;
+  tutorialState.active = false;
+  overlay.classList.remove('open');
+  overlay.setAttribute('aria-hidden', 'true');
+  if (markDone && state.currentUser?.id) {
+    try {
+      localStorage.setItem(
+        `rahma_tutorial_done_${state.currentUser.id}_phase_${state.rolloutPhase || 1}`,
+        '1'
+      );
+    } catch (_e) {}
+  }
+}
+
+function startQuickTutorial() {
+  const overlay = document.getElementById('tutorialOverlay');
+  if (!overlay) return;
+  tutorialState.steps = getTutorialStepsForRole(state.role || 'EXECUTIVE');
+  tutorialState.index = 0;
+  tutorialState.active = true;
+  overlay.classList.add('open');
+  overlay.setAttribute('aria-hidden', 'false');
+  positionTutorialStep();
+}
+
+function maybeStartFirstTimeTutorial() {
+  if (!state.currentUser?.id) return;
+  const key = `rahma_tutorial_done_${state.currentUser.id}_phase_${state.rolloutPhase || 1}`;
+  let seen = false;
+  try {
+    seen = localStorage.getItem(key) === '1';
+  } catch (_e) {}
+  if (!seen) {
+    setTimeout(() => {
+      if (!tutorialState.active) {
+        startQuickTutorial();
+      }
+    }, 450);
+  }
+}
+
+function initQuickTutorial() {
+  const btnOpen = document.getElementById('btnQuickTutorial');
+  const btnPrev = document.getElementById('btnTutorialPrev');
+  const btnNext = document.getElementById('btnTutorialNext');
+  const btnSkip = document.getElementById('btnTutorialSkip');
+  const overlay = document.getElementById('tutorialOverlay');
+
+  if (btnOpen) btnOpen.addEventListener('click', startQuickTutorial);
+  if (btnSkip) btnSkip.addEventListener('click', () => closeQuickTutorial(true));
+  if (btnPrev) {
+    btnPrev.addEventListener('click', () => {
+      if (tutorialState.index > 0) {
+        tutorialState.index -= 1;
+        positionTutorialStep();
+      }
+    });
+  }
+  if (btnNext) {
+    btnNext.addEventListener('click', () => {
+      if (tutorialState.index < tutorialState.steps.length - 1) {
+        tutorialState.index += 1;
+        positionTutorialStep();
+      } else {
+        closeQuickTutorial(true);
+      }
+    });
+  }
+  if (overlay) {
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) closeQuickTutorial(true);
+    });
+  }
+  window.addEventListener('resize', () => {
+    if (tutorialState.active) positionTutorialStep();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!tutorialState.active) return;
+    if (e.key === 'Escape') {
+      closeQuickTutorial(true);
+    } else if (e.key === 'ArrowRight') {
+      if (tutorialState.index < tutorialState.steps.length - 1) {
+        tutorialState.index += 1;
+        positionTutorialStep();
+      } else {
+        closeQuickTutorial(true);
+      }
+    } else if (e.key === 'ArrowLeft') {
+      if (tutorialState.index > 0) {
+        tutorialState.index -= 1;
+        positionTutorialStep();
+      }
+    }
+  });
 }

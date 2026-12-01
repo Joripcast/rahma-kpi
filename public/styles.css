@@ -1856,6 +1856,134 @@ html[data-theme="dark"] .scope-tab-count {
   background: rgba(255, 255, 255, 0.14);
 }
 
+/* ========================================================================= */
+/* PHASED ROLLOUT BADGES & INTERACTIVE QUICK TUTORIAL                        */
+/* ========================================================================= */
+.phase-soon-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: rgba(0, 141, 213, 0.12);
+  color: #0369a1;
+  border: 1px solid rgba(0, 141, 213, 0.35);
+  white-space: nowrap;
+}
+
+html[data-theme="dark"] .phase-soon-pill {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.42);
+}
+
+.tutorial-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.tutorial-overlay.open {
+  display: block;
+}
+
+.tutorial-spotlight-box {
+  position: fixed;
+  border-radius: var(--radius-ui);
+  border: 2.5px solid #008dd5;
+  box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.42), 0 0 24px rgba(0, 141, 213, 0.55);
+  pointer-events: none;
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  display: none;
+}
+
+.tutorial-card {
+  position: fixed;
+  width: min(440px, 92vw);
+  padding: 22px 24px;
+  border-radius: var(--radius-board);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.5px solid rgba(0, 141, 213, 0.45);
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 205;
+  transition: top 0.25s ease, left 0.25s ease;
+}
+
+.tutorial-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tutorial-progress-pill {
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0, 141, 213, 0.12);
+  color: #007BC8;
+  border: 1px solid rgba(0, 141, 213, 0.32);
+}
+
+.tutorial-title {
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-h1);
+  margin: 0;
+}
+
+.tutorial-body {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-body);
+  margin: 0;
+}
+
+.tutorial-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+}
+
+.tutorial-kbd-hint {
+  font-size: 11px;
+  color: var(--text-caption);
+}
+
+html[data-theme="dark"] .tutorial-card {
+  background: rgba(15, 23, 42, 0.96);
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 24px 64px rgba(2, 6, 23, 0.72);
+}
+
+html[data-theme="dark"] .tutorial-progress-pill {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.42);
+}
+
+@media print {
+  .tutorial-overlay,
+  .phase-soon-pill,
+  #btnQuickTutorial {
+    display: none !important;
+  }
+}
+
 /* MoM Delta Pill (Radius 15px, Standardized Padding) */
 .mom-badge {
   display: inline-flex;
