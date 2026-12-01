@@ -1,6 +1,7 @@
 import {
   revokeSessionTokenFromRequest,
   checkCsrfOrigin,
+  isHttpsRequest,
   buildSessionCookieHeader
 } from '../../../../src/lib/auth.js';
 import { jsonOk, handleRouteError } from '../../../../src/lib/api-utils.js';
@@ -13,7 +14,7 @@ export async function POST(req) {
     return jsonOk(
       { message: 'Anda telah keluar dari sesi RAHMA.' },
       200,
-      { 'Set-Cookie': buildSessionCookieHeader('', 0) }
+      { 'Set-Cookie': buildSessionCookieHeader('', 0, isHttpsRequest(req)) }
     );
   } catch (err) {
     return handleRouteError(err);

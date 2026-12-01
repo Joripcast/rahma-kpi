@@ -5,6 +5,7 @@ import {
   resetRateLimit,
   createSessionToken,
   checkCsrfOrigin,
+  isHttpsRequest,
   buildSessionCookieHeader
 } from '../../../../src/lib/auth.js';
 import { jsonOk, jsonError, parseJsonBody, handleRouteError } from '../../../../src/lib/api-utils.js';
@@ -44,7 +45,7 @@ export async function POST(req) {
     return jsonOk(
       { message: `Selamat datang, ${user.name}`, user },
       200,
-      { 'Set-Cookie': buildSessionCookieHeader(token, 28800) }
+      { 'Set-Cookie': buildSessionCookieHeader(token, 28800, isHttpsRequest(req)) }
     );
   } catch (err) {
     return handleRouteError(err);

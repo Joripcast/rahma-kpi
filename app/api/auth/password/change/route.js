@@ -5,6 +5,7 @@ import {
   verifyOtpTimingSafe,
   revokeSessionTokenFromRequest,
   createSessionToken,
+  isHttpsRequest,
   buildSessionCookieHeader
 } from '../../../../../src/lib/auth.js';
 import { jsonOk, jsonError, parseJsonBody, handleRouteError } from '../../../../../src/lib/api-utils.js';
@@ -54,7 +55,7 @@ export async function POST(req) {
     return jsonOk(
       { message: 'Kata sandi berhasil diperbarui. Seluruh sesi lama telah dicabut secara otomatis.' },
       200,
-      { 'Set-Cookie': buildSessionCookieHeader(refreshedToken, 28800) }
+      { 'Set-Cookie': buildSessionCookieHeader(refreshedToken, 28800, isHttpsRequest(req)) }
     );
   } catch (err) {
     return handleRouteError(err);

@@ -4,6 +4,7 @@ import {
   checkRateLimit,
   createSessionToken,
   checkCsrfOrigin,
+  isHttpsRequest,
   buildSessionCookieHeader
 } from '../../../../src/lib/auth.js';
 import { jsonOk, jsonError, parseJsonBody, handleRouteError } from '../../../../src/lib/api-utils.js';
@@ -12,6 +13,17 @@ export async function POST(req) {
   try {
     const csrfErr = checkCsrfOrigin(req);
     if (csrfErr) return csrfErr;
+
+    if (
+      process.env.NODE_ENV === 'production' &&
+      process.env.RAHMA_ALLOW_PUBLIC_SIGNUP !== 'true'
+    ) {
+      return jsonError(
+        'Pendaftaran mandiri dinonaktifkan pada mode produksi. Hubungi CPMD Admin untuk pembuatan akun.',
+        403
+      );
+    }
+
     await initDatabase();
 
     const rl = checkRateLimit(`signup:${getClientIp(req)}`, 10, 15 * 60 * 1000);
@@ -86,7 +98,7 @@ export async function POST(req) {
     return jsonOk(
       { message: `Akun ${newUser.name} berhasil dibuat.`, user: newUser },
       201,
-      { 'Set-Cookie': buildSessionCookieHeader(token, 28800) }
+      { 'Set-Cookie': buildSessionCookieHeader(token, 28800, isHttpsRequest(req)) }
     );
   } catch (err) {
     return handleRouteError(err);

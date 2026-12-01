@@ -204,8 +204,16 @@ function checkCsrfOrigin(req) {
   return null;
 }
 
-function buildSessionCookieHeader(token, maxAgeSec = 28800) {
-  return `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${maxAgeSec}`;
+function isHttpsRequest(req) {
+  if (process.env.RAHMA_COOKIE_SECURE === 'true') return true;
+  const proto = String(req?.headers?.get?.('x-forwarded-proto') || '').toLowerCase();
+  if (proto === 'https') return true;
+  return String(req?.url || '').startsWith('https://');
+}
+
+function buildSessionCookieHeader(token, maxAgeSec = 28800, isSecure = false) {
+  const secureAttr = isSecure ? '; Secure' : '';
+  return `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${maxAgeSec}${secureAttr}`;
 }
 
 async function requireAuth(req, { cpmdOnly = false, forbidExecutive = false } = {}) {
@@ -259,6 +267,7 @@ export {
   revokeSessionTokenFromRequest,
   getAuthenticatedUser,
   checkCsrfOrigin,
+  isHttpsRequest,
   buildSessionCookieHeader,
   requireAuth
 };

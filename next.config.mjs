@@ -10,6 +10,7 @@ if (!String(process.env.NODE_OPTIONS || '').includes('fix-exfat-readlink.cjs')) 
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
   serverExternalPackages: ['pg'],
   webpack: (config) => {
     config.resolve.symlinks = false;

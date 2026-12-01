@@ -896,6 +896,21 @@
           form.requestSubmit();
         });
       });
+
+      fetch('/api/auth/config')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((cfg) => {
+          if (!cfg) return;
+          if (!cfg.showDemoCredentials) {
+            const demoBox = document.querySelector('.uat-quick-creds');
+            if (demoBox) demoBox.style.display = 'none';
+          }
+          if (!cfg.allowPublicSignup) {
+            const signupLink = document.querySelector('a[href="/signup.html"]');
+            if (signupLink) signupLink.style.display = 'none';
+          }
+        })
+        .catch(() => {});
     })();
   </script>
 </body>
