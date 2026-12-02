@@ -1579,6 +1579,7 @@ async function handleDeleteKpi(kpiId) {
 // ============================================================================
 function renderAttributesStudioView() {
   const catalog = document.getElementById('attributesCatalogContainer');
+  const isPhase2Unlocked = hasPhaseAccess(2);
   let attrs = state.attributes.slice();
   if (state.attrGroupFilter !== 'ALL') {
     attrs = attrs.filter((a) => a.attribute_group === state.attrGroupFilter);
@@ -1587,26 +1588,49 @@ function renderAttributesStudioView() {
   catalog.innerHTML = attrs
     .map((a) => {
       const acc = a.accent || computeClientHexAccent(a.hex_color);
-      return `
-        <div class="attr-catalog-card" style="border-left:6px solid ${acc.hex}">
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-              <span style="font-size:10.5px;font-weight:800;color:var(--text-caption);text-transform:uppercase">${escapeHtml(
-                a.attribute_group
-              )}</span>
-              <code style="font-weight:800;font-size:11.5px;padding:2px 7px;border-radius:6px">${
-                acc.hex
-              }</code>
-            </div>
-
-            <div style="margin:8px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      const borderStyle = isPhase2Unlocked ? `border-left:6px solid ${acc.hex}` : 'border-left:4px solid var(--primary)';
+      const badgeMarkup = isPhase2Unlocked
+        ? `
               <span class="attr-badge-solid" style="background:${acc.hex};color:${acc.textOnSolid}">
                 ${escapeHtml(a.name)}
               </span>
               <span class="hex-badge" style="background:${acc.softBg};border-color:${acc.borderRgba};color:var(--text-h1)">
                 <span class="hex-dot" style="background:${acc.hex}"></span>
                 Soft Badge
+              </span>`
+        : `
+              <span class="attr-badge-solid" style="background:var(--primary);color:#ffffff">
+                ${escapeHtml(a.name)}
               </span>
+              <span class="phase-soon-pill">Terkunci &bull; Fase 1</span>`;
+      const actionMarkup = isPhase2Unlocked
+        ? `
+            <div style="display:flex;gap:8px;align-items:center">
+              <button type="button" class="btn-ghost btn-edit-attr" data-attr-id="${a.id}" style="min-height:36px;height:auto;padding:6px 14px;font-size:12px">
+                ${phIcon('pencil-simple', 'ph-icon-sm')} Ubah Nama / HEX
+              </button>
+              <button type="button" class="btn-ghost btn-delete-attr" data-attr-id="${a.id}" style="min-height:36px;height:auto;padding:6px 14px;font-size:12px;color:var(--danger-text)">
+                ${phIcon('trash', 'ph-icon-sm')} Hapus
+              </button>
+            </div>`
+        : `<span style="font-size:11.5px;color:var(--text-caption);font-weight:600;">Palet Standar Fase 1</span>`;
+
+      return `
+        <div class="attr-catalog-card" style="${borderStyle}">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+              <span style="font-size:10.5px;font-weight:800;color:var(--text-caption);text-transform:uppercase">${escapeHtml(
+                a.attribute_group
+              )}</span>
+              ${
+                isPhase2Unlocked
+                  ? `<code style="font-weight:800;font-size:11.5px;padding:2px 7px;border-radius:6px">${acc.hex}</code>`
+                  : `<code style="font-weight:700;font-size:11px;padding:2px 7px;border-radius:6px">STANDAR</code>`
+              }
+            </div>
+
+            <div style="margin:8px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              ${badgeMarkup}
             </div>
 
             <p style="font-size:12px;color:var(--text-body);line-height:1.5">${escapeHtml(
@@ -1618,26 +1642,21 @@ function renderAttributesStudioView() {
             <span style="font-size:11.5px;color:var(--text-caption);font-weight:600">
               Digunakan: <strong style="color:var(--text-h1)">${a.usage_count || 0} KPI</strong>
             </span>
-            <div style="display:flex;gap:8px;align-items:center">
-              <button type="button" class="btn-ghost btn-edit-attr" data-attr-id="${a.id}" style="min-height:36px;height:auto;padding:6px 14px;font-size:12px">
-                ${phIcon('pencil-simple', 'ph-icon-sm')} Ubah Nama / HEX
-              </button>
-              <button type="button" class="btn-ghost btn-delete-attr" data-attr-id="${a.id}" style="min-height:36px;height:auto;padding:6px 14px;font-size:12px;color:var(--danger-text)">
-                ${phIcon('trash', 'ph-icon-sm')} Hapus
-              </button>
-            </div>
+            ${actionMarkup}
           </div>
         </div>
       `;
     })
     .join('');
 
-  document.querySelectorAll('.btn-edit-attr').forEach((btn) => {
-    btn.addEventListener('click', () => populateAttrFormForEdit(btn.dataset.attrId));
-  });
-  document.querySelectorAll('.btn-delete-attr').forEach((btn) => {
-    btn.addEventListener('click', () => handleDeleteAttr(btn.dataset.attrId));
-  });
+  if (isPhase2Unlocked) {
+    document.querySelectorAll('.btn-edit-attr').forEach((btn) => {
+      btn.addEventListener('click', () => populateAttrFormForEdit(btn.dataset.attrId));
+    });
+    document.querySelectorAll('.btn-delete-attr').forEach((btn) => {
+      btn.addEventListener('click', () => handleDeleteAttr(btn.dataset.attrId));
+    });
+  }
 
   updateHexLivePreview();
 }
@@ -2080,6 +2099,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnNewAttr = document.getElementById('btnOpenNewAttrModal');
   if (btnNewAttr) {
     btnNewAttr.addEventListener('click', () => {
+      if (!hasPhaseAccess(2)) {
+        openPhasePreviewModal(
+          2,
+          'Studio Atribut Warna HEX (#RRGGBB)',
+          'Pada Fase 1, warna atribut dikunci menggunakan palet standar sistem agar tampilan tetap sederhana dan seragam. Aktifkan Pratinjau Fase 2 untuk membuka Studio Atribut HEX (#RRGGBB).'
+        );
+        return;
+      }
       resetAttrCrudForm();
       openModalById('attrCrudModalOverlay');
     });
@@ -2506,13 +2533,15 @@ function initAccountSettingsModal() {
       state.fullAccessOverride = fullAccessEl.checked;
       try {
         localStorage.setItem('rahma_full_access_override', fullAccessEl.checked ? 'true' : 'false');
+        localStorage.setItem('rahma_preview_phase2', fullAccessEl.checked ? 'true' : 'false');
       } catch (_e) {}
       applyPhasedRolloutUi();
       renderAllViews();
+      const nextPhase = Math.min(3, Number(state.rolloutPhase || 1) + 1);
       showToast(
         fullAccessEl.checked
-          ? 'Mode Penuh diaktifkan: seluruh fitur Fase 1–3 kini terbuka.'
-          : 'Mode Penuh dimatikan: mengikuti fase rollout aktif.'
+          ? `Pratinjau Fase ${nextPhase} diaktifkan: fitur Fase ${nextPhase} kini terbuka.`
+          : `Pratinjau dimatikan: kembali ke tampilan Fase ${state.rolloutPhase || 1}.`
       );
     });
   }
@@ -4704,14 +4733,68 @@ function renderBodSupportHubView() {
 // ============================================================================
 // NON-DESTRUCTIVE PHASED ROLLOUT CONTROLLER
 // ============================================================================
-function hasPhaseAccess(requiredPhase = 1) {
-  if (state.role === 'CPMD_ADMIN' || state.fullAccessOverride === true) {
-    return true;
+function getEffectiveRolloutPhase() {
+  const base = Number(state.rolloutPhase || 1);
+  if (state.fullAccessOverride === true) {
+    return Math.min(3, base + 1);
   }
-  return Number(state.rolloutPhase || 1) >= Number(requiredPhase || 1);
+  return base;
+}
+
+function hasPhaseAccess(requiredPhase = 1) {
+  return getEffectiveRolloutPhase() >= Number(requiredPhase || 1);
+}
+
+function enableNextPhasePreview(callback = null) {
+  state.fullAccessOverride = true;
+  try {
+    localStorage.setItem('rahma_full_access_override', 'true');
+    localStorage.setItem('rahma_preview_phase2', 'true');
+  } catch (_e) {}
+  applyPhasedRolloutUi();
+  renderAllViews();
+  const nextPhase = Math.min(3, Number(state.rolloutPhase || 1) + 1);
+  showToast(`Pratinjau Fase ${nextPhase} diaktifkan: fitur Fase ${nextPhase} kini terbuka.`);
+  if (typeof callback === 'function') {
+    callback();
+  }
 }
 
 function applyPhasedRolloutUi() {
+  const phase2Unlocked = hasPhaseAccess(2);
+  document.documentElement.classList.toggle('phase1-solid-mode', !phase2Unlocked);
+  document.documentElement.classList.toggle('phase2-preview-active', phase2Unlocked);
+
+  const appearanceNotice = document.getElementById('appearancePhase1Notice');
+  if (appearanceNotice) {
+    appearanceNotice.style.display = phase2Unlocked ? 'none' : 'flex';
+  }
+  const btnPreviewApp = document.getElementById('btnPreviewPhase2FromAppearance');
+  if (btnPreviewApp && !btnPreviewApp.dataset.bound) {
+    btnPreviewApp.dataset.bound = '1';
+    btnPreviewApp.addEventListener('click', () => enableNextPhasePreview());
+  }
+
+  const navAttrBadge = document.getElementById('navAttrPhaseBadge');
+  if (navAttrBadge) {
+    navAttrBadge.style.display = phase2Unlocked ? 'none' : 'inline-flex';
+  }
+  const attrNotice = document.getElementById('attrPhase1Notice');
+  if (attrNotice) {
+    attrNotice.style.display = phase2Unlocked ? 'none' : 'flex';
+  }
+  const btnPreviewAttrs = document.getElementById('btnPreviewPhase2FromAttrs');
+  if (btnPreviewAttrs && !btnPreviewAttrs.dataset.bound) {
+    btnPreviewAttrs.dataset.bound = '1';
+    btnPreviewAttrs.addEventListener('click', () => enableNextPhasePreview());
+  }
+  const btnNewAttr = document.getElementById('btnOpenNewAttrModal');
+  if (btnNewAttr) {
+    btnNewAttr.title = phase2Unlocked
+      ? 'Tambah Atribut HEX Baru'
+      : 'Studio Atribut HEX tersedia mulai Fase 2';
+  }
+
   const navBodBadge = document.getElementById('navBodSupportBadge');
   if (navBodBadge && state.dashboard) {
     const bodReqs = state.dashboard.bodSupportRequests || [];
@@ -4737,27 +4820,36 @@ function openPhasePreviewModal(phaseNumber, title, description, onEnableCallback
   const titleEl = document.getElementById('phasePreviewTitle');
   const descEl = document.getElementById('phasePreviewDesc');
   const btnEnable = document.getElementById('btnEnablePhasePreview');
+  const basePhase = Number(state.rolloutPhase || 1);
+  const blockedPhase3 = Number(phaseNumber) >= 3 && basePhase < 2;
 
-  if (eyebrow) eyebrow.textContent = `Phased Rollout • Segera Hadir di Fase ${phaseNumber}`;
+  if (eyebrow) {
+    eyebrow.textContent = blockedPhase3
+      ? `Phased Rollout • Terkunci Hingga Fase 2 Rilis`
+      : `Phased Rollout • Segera Hadir di Fase ${phaseNumber}`;
+  }
   if (titleEl) titleEl.textContent = title;
-  if (descEl) descEl.textContent = description;
+  if (descEl) {
+    descEl.textContent = blockedPhase3
+      ? `${description} (Catatan: Fitur Fase 3 belum dapat dibuka dari Fase 1 sebelum Fase 2 diimplementasikan terlebih dahulu.)`
+      : description;
+  }
 
   pendingPhasePreviewAction = onEnableCallback;
   if (btnEnable) {
-    btnEnable.onclick = () => {
-      state.fullAccessOverride = true;
-      try {
-        localStorage.setItem('rahma_full_access_override', 'true');
-      } catch (_e) {}
-      closeModalById('phasePreviewModalOverlay');
-      applyPhasedRolloutUi();
-      renderAllViews();
-      showToast(`Mode Penuh diaktifkan: pratinjau fitur Fase ${phaseNumber} kini terbuka.`);
-      if (typeof pendingPhasePreviewAction === 'function') {
-        pendingPhasePreviewAction();
-      }
-      pendingPhasePreviewAction = null;
-    };
+    if (blockedPhase3 && state.fullAccessOverride === true) {
+      btnEnable.style.display = 'none';
+    } else {
+      btnEnable.style.display = '';
+      btnEnable.textContent = blockedPhase3
+        ? 'Preview Fitur Fase Selanjutnya (Fase 2)'
+        : 'Preview Fitur Fase Selanjutnya';
+      btnEnable.onclick = () => {
+        closeModalById('phasePreviewModalOverlay');
+        enableNextPhasePreview(blockedPhase3 ? null : pendingPhasePreviewAction);
+        pendingPhasePreviewAction = null;
+      };
+    }
   }
   openModalById('phasePreviewModalOverlay');
 }
@@ -4775,24 +4867,34 @@ function getTutorialStepsForRole(role) {
   if (role === 'CPMD_ADMIN') {
     return [
       {
-        title: 'Selamat Datang di RAHMA ("Gaspol Datamu!")',
-        body: 'Anda masuk sebagai CPMD Admin. RAHMA memantau KPI Company (*CLA GSI 2026), KPI Departemen, dan KPI Campuran secara real-time untuk seluruh divisi PT Global Service Indonesia.',
+        title: '1. Selamat Datang di RAHMA ("Gaspol Datamu!")',
+        body: 'Anda masuk sebagai CPMD Admin. Pada Fase 1, antarmuka dibuat bersih hanya dengan Mode Terang & Mode Malam (Dark Mode) untuk kenyamanan fokus. Klik kartu profil Anda kapan saja untuk mengatur tema, default mode YTD/Monthly, dan pratinjau fitur.',
         target: '#userProfileCard'
       },
       {
-        title: 'Executive Dashboard & Speedometer',
-        body: 'Pantau skor korporat pada Speedometer terkalibrasi: Merah (<85%), Kuning (85%–100%), dan Hijau (100%–120%). Gunakan tombol Fokus Merah dan Tab Scope untuk memfilter KPI Company vs Departemen.',
+        title: '2. Scope Tabs: Company (*CLA), Campuran & Departemen',
+        body: 'Gunakan Tab Scope di Dashboard untuk membedakan KPI Perusahaan (*CLA GSI 2026), KPI Departemen, dan KPI Campuran (yang otomatis masuk ke tampilan Company maupun Departemen).',
+        target: '#dashScopeTabs'
+      },
+      {
+        title: '3. Speedometer, Heatmap & Fokus Merah',
+        body: 'Pantau skor korporat pada Speedometer terkalibrasi: Merah (<85%), Kuning (85%–100%), dan Hijau (100%–120%). Aktifkan Fokus Merah untuk menyorot KPI kritis, dan klik KPI mana pun untuk membuka Drawer Perincian 12 Bulan.',
         target: '#corporateGaugeContainer'
       },
       {
-        title: 'Smart Excel Import (.xlsx) & Dry-Run',
-        body: 'Di menu Input KPI & Mitigasi, Anda dapat mengunduh Template .XLSX 2-sheet, mengisi realisasi, lalu mengunggahnya untuk Validasi Dry-Run (cek tipe data, polaritas, & gerbang <85%) sebelum commit ke PostgreSQL.',
+        title: '4. Input KPI & Smart Excel Import (.xlsx)',
+        body: 'Di menu Input KPI & Mitigasi, unduh Template .XLSX 2-sheet (Data Input + Kamus KPI), isi realisasi di Excel, lalu unggah untuk Validasi Dry-Run otomatis (cek tipe data, polaritas, dan gerbang <85%) sebelum commit ke PostgreSQL.',
         target: '.nav-btn[data-tab="input"]'
       },
       {
-        title: 'Katalog KPI & Tata Kelola Bertahap',
-        body: 'Kelola perspektif (termasuk Learning & Growth), polaritas Maximize/Minimize, serta bobot 100% di CPMD Hub. Fitur Fase 2 & 3 tetap terbuka penuh bagi CPMD Admin atau lewat toggle Mode Penuh di Pengaturan Akun.',
+        title: '5. Katalog KPI & Atribut Sederhana (Fase 1)',
+        body: 'Kelola perspektif strategis (termasuk Learning & Growth), polaritas Maximize/Minimize, serta validasi total bobot 100% di CPMD Hub. Pada Fase 1, warna atribut dikunci ke palet standar agar tetap konsisten.',
         target: '.nav-btn[data-tab="cpmd"]'
+      },
+      {
+        title: '6. Rollout Bertahap & Preview Fitur Fase Selanjutnya',
+        body: 'Fitur lanjutan seperti Latar Atmosfer, Studio Warna HEX, dan Tracker lanjutan tersedia mulai Fase 2. Anda dapat mengaktifkan "Preview Fitur Fase Selanjutnya" di Pengaturan Akun untuk melihat pratinjau Fase 2 (sedangkan Fase 3 terbuka setelah Fase 2 dirilis).',
+        target: '#btnQuickTutorial'
       }
     ];
   }
@@ -4800,23 +4902,28 @@ function getTutorialStepsForRole(role) {
   if (role === 'DIV_LEADER') {
     return [
       {
-        title: 'Workspace Divisi Terisolasi (RBAC)',
+        title: '1. Workspace Divisi Terisolasi (RBAC)',
         body: 'Anda masuk sebagai Division Leader. Tampilan dan hak input Anda otomatis terfokus hanya pada departemen yang Anda pimpin agar data antar-divisi tetap aman dan terisolasi.',
         target: '#userProfileCard'
       },
       {
-        title: 'Input Cepat via Smart Excel (.xlsx)',
+        title: '2. Scope Company, Campuran & Speedometer Divisi',
+        body: 'Pantau capaian bulanan (Monthly) maupun akumulasi YTD pada Speedometer divisi. Gunakan Tab Scope untuk melihat kontribusi KPI Departemen dan KPI Campuran terhadap target Perusahaan.',
+        target: '#corporateGaugeContainer'
+      },
+      {
+        title: '3. Input Cepat via Smart Excel (.xlsx) Dry-Run',
         body: 'Buka menu Input KPI & Mitigasi untuk mengunduh Template .XLSX khusus divisi Anda. Setelah diisi di Excel, unggah kembali untuk pengecekan otomatis (Dry-Run) sebelum disimpan ke database.',
         target: '.nav-btn[data-tab="input"]'
       },
       {
-        title: 'Gerbang Logika Mitigasi (< 85%)',
+        title: '4. Gerbang Logika Mitigasi Wajib (< 85%)',
         body: 'Jika capaian indikator masuk zona Merah (<85%), lengkapi Problem Identification, Corrective Action, Need Support BOD, PIC, dan Due Date. Gunakan Quick-Tag Chips agar pengisian akar masalah lebih cepat.',
         target: '#navRedBadge'
       },
       {
-        title: 'Cetak Laporan Divisi 1-Klik',
-        body: 'Klik kartu divisi Anda di Executive Dashboard lalu pilih Cetak Laporan Divisi untuk mengekspor Scorecard lengkap menjadi dokumen PDF rapi siap rapat.',
+        title: '5. Cetak Laporan Divisi & Mode Malam',
+        body: 'Klik Cetak Laporan untuk mengekspor Scorecard divisi menjadi PDF rapi siap rapat, atau aktifkan Mode Malam di tombol atas. Pratinjau fitur Fase 2 juga dapat dilihat melalui Pengaturan Akun.',
         target: '#btnExportPdf'
       }
     ];
@@ -4825,19 +4932,24 @@ function getTutorialStepsForRole(role) {
   // EXECUTIVE / BOD
   return [
     {
-      title: 'Kokpit Eksekutif Real-Time',
-      body: 'Selamat datang di tampilan Direksi (Executive). Pantau capaian *CLA GSI 2026, Skor Korporat pada Speedometer, serta tren bulanan setiap departemen melalui matriks Heatmap 12 Bulan.',
+      title: '1. Kokpit Eksekutif & *CLA GSI 2026',
+      body: 'Selamat datang di tampilan Direksi (Executive). Pantau capaian *CLA GSI 2026, Skor Korporat pada Speedometer, serta matriks Heatmap 12 Bulan untuk melihat tren tiap departemen secara real-time.',
       target: '#corporateGaugeContainer'
     },
     {
-      title: 'Fokus Merah & Rincian Indikator',
-      body: 'Aktifkan Fokus Merah untuk menyorot indikator kritis (<85%), lalu klik kartu indikator mana pun untuk membuka Drawer Perincian 12 Bulan dan rencana mitigasinya.',
+      title: '2. Filter Scope Company, Campuran & Departemen',
+      body: 'Gunakan Tab Scope untuk memilah KPI tingkat Perusahaan (Company), KPI Departemen, maupun KPI Campuran secara instan tanpa mengubah data.',
+      target: '#dashScopeTabs'
+    },
+    {
+      title: '3. Fokus Merah & Drawer Perincian 12 Bulan',
+      body: 'Aktifkan Fokus Merah untuk menyorot indikator kritis (<85%), lalu klik kartu indikator mana pun untuk membuka Drawer Perincian 12 Bulan beserta rencana mitigasinya.',
       target: '#btnRedSpotlight'
     },
     {
-      title: 'BOD Support Hub & Mode Malam',
-      body: 'Tinjau seluruh eskalasi yang membutuhkan dukungan Direksi melalui tab BOD Support Hub. Anda juga dapat mengaktifkan Mode Malam (Night-Comfort Dark Mode) dan mencetak One-Click Executive PDF.',
-      target: '#navBodSupportBtn'
+      title: '4. Mode Malam, PDF 1-Klik & Peta Jalan Fase',
+      body: 'Gunakan tombol Mode Malam untuk kenyamanan baca dan One-Click Executive PDF untuk laporan rapat direksi. Tab BOD Support Hub akan aktif penuh pada Fase 3 setelah Fase 2 selesai diterapkan.',
+      target: '#btnExportPdf'
     }
   ];
 }

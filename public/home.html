@@ -139,6 +139,12 @@
       position: fixed;
       inset: 0;
       z-index: -1;
+      background-color: #f1f5f9;
+      background-image: none;
+      transition: background-image 0.45s ease, background-color 0.25s ease;
+    }
+
+    html.phase2-preview-active .home-magnifik-backdrop {
       background-color: #dbeafe;
       background-image:
         linear-gradient(135deg, rgba(255, 255, 255, 0.66) 0%, rgba(241, 245, 249, 0.56) 48%, rgba(240, 253, 248, 0.64) 100%),
@@ -146,7 +152,14 @@
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
-      transition: background-image 0.45s ease;
+    }
+
+    html:not(.phase2-preview-active) .phase2-only-landing {
+      display: none !important;
+    }
+
+    .pricing-future-hidden {
+      display: none !important;
     }
 
     /* Frosted Glass Navigation Bar */
@@ -1372,6 +1385,11 @@
     }
 
     html[data-theme="dark"] .home-magnifik-backdrop {
+      background-color: #0b1120;
+      background-image: none;
+    }
+
+    html[data-theme="dark"].phase2-preview-active .home-magnifik-backdrop {
       background-color: #020617;
       background-image:
         linear-gradient(135deg, rgba(2, 6, 23, 0.76) 0%, rgba(15, 23, 42, 0.68) 48%, rgba(2, 6, 23, 0.78) 100%),
@@ -1626,8 +1644,8 @@
           </div>
         </div>
         <div class="nav__item"><a class="nav__link" href="#workflow">Alur Kerja</a></div>
-        <div class="nav__item"><a class="nav__link" href="#atmosphere">Atmosfer</a></div>
-        <div class="nav__item"><a class="nav__link" href="#pricing">Paket Harga</a></div>
+        <div class="nav__item phase2-only-landing"><a class="nav__link" href="#atmosphere">Atmosfer</a></div>
+        <div class="nav__item pricing-future-hidden"><a class="nav__link" href="#pricing">Paket Harga</a></div>
         <div class="nav__item"><a class="nav__link" href="#faq">FAQ</a></div>
       </nav>
       <div class="nav__actions">
@@ -1684,6 +1702,10 @@
                     <path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
                   </svg></a>
                 <a class="btn btn--secondary" href="#platform">Jelajahi Fitur</a>
+                <button type="button" class="btn btn--secondary" id="btnHomePhase2Preview"
+                  title="Pratinjau fitur Atmosfer &amp; Studio Fase 2">
+                  Preview Fitur Fase Selanjutnya
+                </button>
               </div>
             </div>
           </div>
@@ -2041,8 +2063,8 @@
       </div>
     </section>
 
-    <!-- SECTION 2B: ATMOSFER RUANG KERJA & GALERI LANSKAP MAGNIFIK -->
-    <section class="section" id="atmosphere" aria-labelledby="atmosphere-h">
+    <!-- SECTION 2B: ATMOSFER RUANG KERJA & GALERI LANSKAP MAGNIFIK (FASE 2) -->
+    <section class="section phase2-only-landing" id="atmosphere" aria-labelledby="atmosphere-h">
       <div class="wrap">
         <div class="section-head">
           <h2 id="atmosphere-h">Atmosfer ruang kerja kaca di atas lanskap Magnifik &amp; Mode Malam</h2>
@@ -2135,8 +2157,8 @@
       </div>
     </section>
 
-    <!-- SECTION 4: COMMERCIAL PRICING -->
-    <section class="section pricing-band" id="pricing" aria-labelledby="pricing-h">
+    <!-- SECTION 4: COMMERCIAL PRICING (FUTURE-PROOFED) -->
+    <section class="section pricing-band pricing-future-hidden" id="pricing" aria-labelledby="pricing-h">
       <div class="wrap">
         <div class="section-head">
           <h2 id="pricing-h">Paket lisensi komersial untuk skala tim hingga korporasi</h2>
@@ -2354,9 +2376,10 @@
             </ul>
           </div>
           <div class="span-2 footer__col">
-            <h3>Komersial</h3>
+            <h3>Tata Kelola</h3>
             <ul>
-              <li><a href="#pricing">Paket Harga</a></li>
+              <li class="pricing-future-hidden"><a href="#pricing">Paket Harga</a></li>
+              <li><a href="#workflow">Alur Kerja</a></li>
               <li><a href="#faq">FAQ</a></li>
             </ul>
           </div>
@@ -2649,6 +2672,39 @@
             syncHomeThemeButton();
           });
         }
+
+        // 8. Phase 1 Solid Background vs Phase 2 Preview Controller
+        const homePhase2Btn = document.getElementById('btnHomePhase2Preview');
+        let homeServerPhase = 1;
+        function syncHomePhase2Ui() {
+          const isPreview = localStorage.getItem('rahma_preview_phase2') === 'true';
+          const active = homeServerPhase >= 2 || isPreview;
+          document.documentElement.classList.toggle('phase2-preview-active', active);
+          if (homePhase2Btn) {
+            if (homeServerPhase >= 2) {
+              homePhase2Btn.style.display = 'none';
+            } else {
+              homePhase2Btn.textContent = isPreview ? 'Kembali ke Tampilan Fase 1' : 'Preview Fitur Fase Selanjutnya';
+            }
+          }
+        }
+        syncHomePhase2Ui();
+        if (homePhase2Btn) {
+          homePhase2Btn.addEventListener('click', () => {
+            const nextVal = localStorage.getItem('rahma_preview_phase2') !== 'true';
+            try { localStorage.setItem('rahma_preview_phase2', nextVal ? 'true' : 'false'); } catch (_e) { }
+            syncHomePhase2Ui();
+          });
+        }
+        fetch('/api/auth/config')
+          .then((r) => (r.ok ? r.json() : null))
+          .then((cfg) => {
+            if (cfg && typeof cfg.rolloutPhase === 'number') {
+              homeServerPhase = cfg.rolloutPhase;
+              syncHomePhase2Ui();
+            }
+          })
+          .catch(() => { });
       })();
   </script>
 </body>
