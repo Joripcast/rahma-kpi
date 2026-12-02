@@ -13,6 +13,7 @@ const {
   classifyStatusColor,
   calculateYtdMetrics
 } = require('./engine');
+const { STRATEGIC_ATTRIBUTES, STRATEGIC_2026_KPIS } = require('./strategic-2026-seed');
 
 // Parse PostgreSQL BIGINT (COUNT(*), OID 20) and NUMERIC (OID 1700) into native JS Numbers
 types.setTypeParser(20, (val) => (val === null ? null : Number(val)));
@@ -156,9 +157,16 @@ async function initSchema() {
       cap_score DOUBLE PRECISION NOT NULL DEFAULT 120,
       baseline_target DOUBLE PRECISION NOT NULL DEFAULT 100,
       fiscal_year INTEGER NOT NULL DEFAULT 2026,
+      kpi_scope TEXT NOT NULL DEFAULT 'DEPARTMENT',
+      is_cla INTEGER NOT NULL DEFAULT 0,
+      strategic_initiative TEXT DEFAULT '',
       is_active INTEGER DEFAULT 1,
       created_at TEXT DEFAULT CURRENT_TIMESTAMP::TEXT
     );
+
+    ALTER TABLE kpi_dictionary ADD COLUMN IF NOT EXISTS kpi_scope TEXT NOT NULL DEFAULT 'DEPARTMENT';
+    ALTER TABLE kpi_dictionary ADD COLUMN IF NOT EXISTS is_cla INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE kpi_dictionary ADD COLUMN IF NOT EXISTS strategic_initiative TEXT DEFAULT '';
 
     CREATE TABLE IF NOT EXISTS kpi_attribute_assignments (
       kpi_id TEXT NOT NULL REFERENCES kpi_dictionary(id) ON DELETE CASCADE,
@@ -180,12 +188,19 @@ async function initSchema() {
       corrective_action TEXT DEFAULT '',
       need_support TEXT DEFAULT '',
       mitigation_tags TEXT DEFAULT '[]',
+      action_pic TEXT DEFAULT '',
+      action_due_date TEXT DEFAULT '',
+      action_status TEXT DEFAULT 'OPEN',
       is_draft INTEGER DEFAULT 0,
       is_locked INTEGER DEFAULT 0,
       updated_by TEXT DEFAULT 'System Seed',
       updated_at TEXT DEFAULT CURRENT_TIMESTAMP::TEXT,
       UNIQUE(kpi_id, period_year, period_month)
     );
+
+    ALTER TABLE kpi_monthly_records ADD COLUMN IF NOT EXISTS action_pic TEXT DEFAULT '';
+    ALTER TABLE kpi_monthly_records ADD COLUMN IF NOT EXISTS action_due_date TEXT DEFAULT '';
+    ALTER TABLE kpi_monthly_records ADD COLUMN IF NOT EXISTS action_status TEXT DEFAULT 'OPEN';
 
     CREATE INDEX IF NOT EXISTS idx_records_period ON kpi_monthly_records(period_year, period_month);
     CREATE INDEX IF NOT EXISTS idx_kpi_dept ON kpi_dictionary(department_id, fiscal_year);
@@ -692,13 +707,14 @@ async function seedInitialDataIfEmpty() {
       k.baseline_target
     );
 
-    for (const attrId of k.attrs) {
+    for (const rawAttrId of k.attrs) {
+      const resolvedAttrId = attrIdMap.get(rawAttrId) || rawAttrId;
       await db.run(
         `INSERT INTO kpi_attribute_assignments (kpi_id, attribute_id)
          VALUES ($1, $2)
          ON CONFLICT (kpi_id, attribute_id) DO NOTHING`,
         k.id,
-        attrId
+        resolvedAttrId
       );
     }
 
@@ -760,6 +776,163 @@ async function seedInitialDataIfEmpty() {
   }
 }
 
+async function syncStrategic2026Catalog() {
+  const attrIdMap = new Map();
+  for (const a of STRATEGIC_ATTRIBUTES) {
+    const existingAttr = await db.get(
+      `SELECT id FROM kpi_attributes WHERE id = $1 OR LOWER(name) = LOWER($2) LIMIT 1`,
+      a.id,
+      a.name
+    );
+    if (existingAttr) {
+      attrIdMap.set(a.id, existingAttr.id);
+    } else {
+      await db.run(
+        `INSERT INTO kpi_attributes (id, attribute_group, name, hex_color, description)
+         VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT DO NOTHING`,
+        a.id,
+        a.attribute_group,
+        a.name,
+        a.hex_color,
+        a.description
+      );
+      attrIdMap.set(a.id, a.id);
+    }
+  }
+
+  const hasStrategicCatalog = await db.get(
+    `SELECT id FROM kpi_dictionary WHERE id = 'kpi-fin-rev'`
+  );
+  if (hasStrategicCatalog) return;
+
+  // Deactivate legacy placeholder KPIs if present so each department's active weight sums to 100%
+  await db.run(
+    `UPDATE kpi_dictionary SET is_active = 0
+     WHERE id IN (
+       'kpi-ops-1', 'kpi-ops-2', 'kpi-ops-3',
+       'kpi-com-1', 'kpi-com-2',
+       'kpi-fin-1', 'kpi-fin-2',
+       'kpi-hc-1', 'kpi-hc-2',
+       'kpi-it-1', 'kpi-it-2'
+     )`
+  );
+
+  for (const k of STRATEGIC_2026_KPIS) {
+    const kpiRow = await db.get(
+      `INSERT INTO kpi_dictionary (
+         id, department_id, code, title, unit, weight, polarity, ytd_method,
+         red_threshold, yellow_threshold, cap_score, baseline_target, fiscal_year,
+         kpi_scope, is_cla, strategic_initiative, is_active
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 2026, $13, $14, $15, 1)
+       ON CONFLICT (code) DO UPDATE SET
+         title = EXCLUDED.title,
+         department_id = EXCLUDED.department_id,
+         unit = EXCLUDED.unit,
+         weight = EXCLUDED.weight,
+         polarity = EXCLUDED.polarity,
+         ytd_method = EXCLUDED.ytd_method,
+         baseline_target = EXCLUDED.baseline_target,
+         kpi_scope = EXCLUDED.kpi_scope,
+         is_cla = EXCLUDED.is_cla,
+         strategic_initiative = EXCLUDED.strategic_initiative,
+         is_active = 1
+       RETURNING id`,
+      k.id,
+      k.department_id,
+      k.code,
+      k.title,
+      k.unit,
+      k.weight,
+      k.polarity,
+      k.ytd_method,
+      k.red_threshold,
+      k.yellow_threshold,
+      k.cap_score,
+      k.baseline_target,
+      k.kpi_scope || 'DEPARTMENT',
+      k.is_cla ? 1 : 0,
+      k.strategic_initiative || ''
+    );
+    const resolvedKpiId = kpiRow?.id || k.id;
+
+    for (const rawAttrId of k.attrs) {
+      const resolvedAttrId = attrIdMap.get(rawAttrId) || rawAttrId;
+      await db.run(
+        `INSERT INTO kpi_attribute_assignments (kpi_id, attribute_id)
+         VALUES ($1, $2)
+         ON CONFLICT (kpi_id, attribute_id) DO NOTHING`,
+        resolvedKpiId,
+        resolvedAttrId
+      );
+    }
+
+    for (let m = 1; m <= 12; m++) {
+      const targetVal = k.monthlyTargets[m - 1];
+      const actualVal = k.monthlyActuals[m - 1];
+      const hasActual = actualVal !== null && actualVal !== undefined;
+      const achPct = hasActual
+        ? calculateAchievementPct(targetVal, actualVal, k.polarity, k.cap_score)
+        : null;
+      const wScore = hasActual ? calculateWeightedScore(achPct, k.weight) : null;
+      const statusColor = hasActual
+        ? classifyStatusColor(achPct, k.red_threshold, k.yellow_threshold)
+        : 'UNREPORTED';
+
+      let prob = '';
+      let corr = '';
+      let supp = '';
+      let pic = '';
+      let due = '';
+      let actStatus = 'OPEN';
+      let tagsJson = '[]';
+
+      if (m === 11 && k.novMitigation) {
+        prob = k.novMitigation.problem;
+        corr = k.novMitigation.action;
+        supp = k.novMitigation.support;
+        pic = k.novMitigation.pic || '';
+        due = k.novMitigation.dueDate || '';
+        actStatus = k.novMitigation.status || 'OPEN';
+        tagsJson = JSON.stringify(k.novMitigation.tags || []);
+      } else if (statusColor === 'RED') {
+        prob = `Deviasi capaian bulan ke-${m} di bawah ambang batas (${achPct}%) akibat fluktuasi beban operasional lapangan.`;
+        corr = `Penyesuaian alokasi sumber daya mingguan dan evaluasi vendor oleh kepala divisi pada bulan ke-${m}.`;
+        supp = `Koordinasi percepatan persetujuan operasional lintas departemen.`;
+        due = `2026-${String(m).padStart(2, '0')}-28`;
+      }
+
+      const isLocked = m < 11 ? 1 : 0;
+
+      await db.run(
+        `INSERT INTO kpi_monthly_records (
+           id, kpi_id, period_year, period_month, target_value, actual_value,
+           achievement_pct, weighted_score, status_color,
+           problem_identification, corrective_action, need_support, mitigation_tags,
+           action_pic, action_due_date, action_status, is_draft, is_locked
+         ) VALUES ($1, $2, 2026, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, 0, $16)
+         ON CONFLICT (kpi_id, period_year, period_month) DO NOTHING`,
+        `rec-${resolvedKpiId}-2026-${m}`,
+        resolvedKpiId,
+        m,
+        targetVal,
+        actualVal,
+        achPct,
+        wScore,
+        statusColor,
+        prob,
+        corr,
+        supp,
+        tagsJson,
+        pic,
+        due,
+        actStatus,
+        isLocked
+      );
+    }
+  }
+}
+
 let initPromise = null;
 async function initDatabase() {
   if (!initPromise) {
@@ -767,6 +940,7 @@ async function initDatabase() {
       await ensureDatabaseExists();
       await initSchema();
       await seedInitialDataIfEmpty();
+      await syncStrategic2026Catalog();
       await ensureUserPasswordColumn();
     })();
   }
@@ -863,9 +1037,39 @@ async function getEnrichedKpis({ departmentId = null, year = 2026, month = 11 } 
       corrective_action: '',
       need_support: '',
       mitigation_tags: '[]',
+      action_pic: '',
+      action_due_date: '',
+      action_status: 'OPEN',
       is_draft: 0,
       is_locked: 0
     };
+
+    const carryOverMitigations = monthlyRecords
+      .filter((r) => {
+        const m = Number(r.period_month);
+        if (m >= Number(month)) return false;
+        const st = (r.action_status || 'OPEN').toUpperCase();
+        if (st === 'CLOSED') return false;
+        const hasMitigation =
+          r.status_color === 'RED' ||
+          String(r.corrective_action || '').trim().length > 0 ||
+          String(r.need_support || '').trim().length > 0;
+        return hasMitigation;
+      })
+      .map((r) => ({
+        recordId: r.id,
+        kpi_id: kpi.id,
+        period_year: Number(r.period_year),
+        period_month: Number(r.period_month),
+        achievement_pct: r.achievement_pct,
+        status_color: r.status_color,
+        problem_identification: r.problem_identification || '',
+        corrective_action: r.corrective_action || '',
+        need_support: r.need_support || '',
+        action_pic: r.action_pic || kpi.leader_name || '',
+        action_due_date: r.action_due_date || '',
+        action_status: (r.action_status || 'OPEN').toUpperCase()
+      }));
 
     const prevRecord =
       Number(month) > 1
@@ -919,30 +1123,48 @@ async function getEnrichedKpis({ departmentId = null, year = 2026, month = 11 } 
       primaryAccent,
       current: {
         ...currentRecord,
+        action_pic: currentRecord.action_pic || '',
+        action_due_date: currentRecord.action_due_date || '',
+        action_status: (currentRecord.action_status || 'OPEN').toUpperCase(),
         is_draft: Boolean(currentRecord.is_draft),
         is_locked: Boolean(currentRecord.is_locked),
         mitigationTagIds: parsedMitigationTags,
         mitigationTagObjects
       },
+      carryOverMitigations,
       ytd,
       momDeltaPct,
       sparkline,
-      monthlyHistory: monthlyRecords.map((r) => ({
-        month: Number(r.period_month),
-        target_value: r.target_value,
-        actual_value: r.actual_value,
-        achievement_pct: r.achievement_pct,
-        weighted_score: r.weighted_score,
-        status_color: r.status_color,
-        is_draft: Boolean(r.is_draft)
-      }))
+      monthlyHistory: monthlyRecords.map((r) => {
+        let rTagIds = [];
+        try {
+          rTagIds = JSON.parse(r.mitigation_tags || '[]');
+        } catch {
+          rTagIds = [];
+        }
+        return {
+          month: Number(r.period_month),
+          target_value: r.target_value,
+          actual_value: r.actual_value,
+          achievement_pct: r.achievement_pct,
+          weighted_score: r.weighted_score,
+          status_color: r.status_color,
+          is_draft: Boolean(r.is_draft),
+          problem_identification: r.problem_identification || '',
+          corrective_action: r.corrective_action || '',
+          need_support: r.need_support || '',
+          mitigationTagIds: rTagIds,
+          mitigationTagObjects: rTagIds.map((id) => attrMap.get(id)).filter(Boolean)
+        };
+      })
     };
   });
 }
 
 async function getDashboardSummary({ year = 2026, month = 11, mode = 'MONTHLY' } = {}) {
-  const [departments, kpis] = await Promise.all([
+  const [departments, attributes, kpis] = await Promise.all([
     db.all(`SELECT * FROM departments WHERE is_active = 1 ORDER BY code ASC`),
+    getAllAttributes(),
     getEnrichedKpis({ year, month })
   ]);
 
@@ -1057,8 +1279,71 @@ async function getDashboardSummary({ year = 2026, month = 11, mode = 'MONTHLY' }
     return st === 'RED' || k.current.status_color === 'RED';
   });
 
+  const bodSupportRequests = [];
+  for (const k of kpis) {
+    const curSupport = String(k.current.need_support || '').trim();
+    if (curSupport.length > 0) {
+      bodSupportRequests.push({
+        recordId: k.current.id || null,
+        kpiId: k.id,
+        code: k.code,
+        title: k.title,
+        department_id: k.department_id,
+        department_code: k.department_code,
+        department_name: k.department_name,
+        leader_name: k.leader_name,
+        period_year: Number(year),
+        period_month: Number(month),
+        achievement_pct: k.current.achievement_pct,
+        status_color: k.current.status_color,
+        problem_identification: k.current.problem_identification || '',
+        corrective_action: k.current.corrective_action || '',
+        need_support: curSupport,
+        action_pic: k.current.action_pic || k.leader_name || '',
+        action_due_date: k.current.action_due_date || '',
+        action_status: k.current.action_status || 'OPEN',
+        isCarryOver: false
+      });
+    }
+    for (const co of k.carryOverMitigations || []) {
+      const coSupport = String(co.need_support || '').trim();
+      if (coSupport.length > 0) {
+        bodSupportRequests.push({
+          recordId: co.recordId,
+          kpiId: k.id,
+          code: k.code,
+          title: k.title,
+          department_id: k.department_id,
+          department_code: k.department_code,
+          department_name: k.department_name,
+          leader_name: k.leader_name,
+          period_year: co.period_year,
+          period_month: co.period_month,
+          achievement_pct: co.achievement_pct,
+          status_color: co.status_color,
+          problem_identification: co.problem_identification || '',
+          corrective_action: co.corrective_action || '',
+          need_support: coSupport,
+          action_pic: co.action_pic || k.leader_name || '',
+          action_due_date: co.action_due_date || '',
+          action_status: co.action_status || 'OPEN',
+          isCarryOver: true
+        });
+      }
+    }
+  }
+
   const submittedDepts = departmentSummaries.filter((d) => d.submissionStatus === 'SUBMITTED');
   const pendingDepts = departmentSummaries.filter((d) => d.submissionStatus !== 'SUBMITTED');
+
+  const claKpis = kpis.filter((k) => Number(k.is_cla) === 1 || k.kpi_scope === 'COMPANY' || k.kpi_scope === 'HYBRID');
+  const claAchList = claKpis
+    .map((k) => (mode === 'YTD' ? k.ytd.ytdAchievementPct : k.current.achievement_pct))
+    .filter((v) => v !== null && v !== undefined);
+  const companyClaScore =
+    claAchList.length > 0
+      ? Number((claAchList.reduce((acc, v) => acc + Number(v), 0) / claAchList.length).toFixed(2))
+      : 0;
 
   return {
     period: {
@@ -1070,6 +1355,11 @@ async function getDashboardSummary({ year = 2026, month = 11, mode = 'MONTHLY' }
       monthlyScore: corporateMonthlyScore,
       ytdScore: corporateYtdScore,
       activeScore: corporateActiveScore,
+      companyClaScore,
+      claCount: claKpis.length,
+      companyCount: kpis.filter((k) => k.kpi_scope === 'COMPANY').length,
+      hybridCount: kpis.filter((k) => k.kpi_scope === 'HYBRID').length,
+      departmentCount: kpis.filter((k) => (k.kpi_scope || 'DEPARTMENT') === 'DEPARTMENT').length,
       statusColor: classifyStatusColor(corporateActiveScore, 85, 100),
       totalKpis: kpis.length,
       greenCount: kpis.filter(
@@ -1099,7 +1389,9 @@ async function getDashboardSummary({ year = 2026, month = 11, mode = 'MONTHLY' }
       }))
     },
     departments: departmentSummaries,
+    attributes,
     redEscalations,
+    bodSupportRequests,
     kpis
   };
 }

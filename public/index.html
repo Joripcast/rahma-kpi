@@ -7,10 +7,11 @@
   <meta name="page-type" content="software" />
   <meta name="site-kind" content="software" />
   <title>RAHMA — Sistem Pemantauan KPI Mandiri | PT Global Service Indonesia (GSI)</title>
+  <link rel="preload" href="/fonts/Figtree-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/styles.css?v=20261202" />
   <script>
     (function () {
       try {
@@ -82,6 +83,17 @@
           </div>
         </button>
 
+        <button class="nav-btn" data-tab="bod-support" id="navBodSupportBtn">
+          <span class="nav-icon-box" aria-hidden="true">
+            <svg class="ph-icon" viewBox="0 0 256 256"><circle cx="128" cy="128" r="96"/><circle cx="128" cy="128" r="40"/><line x1="99.72" y1="99.72" x2="60.12" y2="60.12"/><line x1="156.28" y1="99.72" x2="195.88" y2="60.12"/><line x1="156.28" y1="156.28" x2="195.88" y2="195.88"/><line x1="99.72" y1="156.28" x2="60.12" y2="195.88"/></svg>
+          </span>
+          <div class="nav-label-wrap">
+            <span class="nav-title">BOD Support Hub</span>
+            <span class="nav-desc">Eskalasi Bantuan Direksi</span>
+          </div>
+          <span class="nav-pill-alert" id="navBodSupportBadge">0</span>
+        </button>
+
         <button class="nav-btn" data-tab="input">
           <span class="nav-icon-box" aria-hidden="true">
             <svg class="ph-icon" viewBox="0 0 256 256"><path d="M32,56H224V192a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V56Z"/><line x1="32" y1="104" x2="224" y2="104"/><line x1="32" y1="152" x2="224" y2="152"/><line x1="88" y1="104" x2="88" y2="200"/></svg>
@@ -110,6 +122,7 @@
           <div class="nav-label-wrap">
             <span class="nav-title">Atribut &amp; Warna HEX</span>
             <span class="nav-desc">CRUD Multi-Badge #RRGGBB</span>
+            <span class="phase-soon-pill" id="navAttrPhaseBadge" style="display:none;">Simple &bull; Fase 1</span>
           </div>
         </button>
       </nav>
@@ -203,6 +216,13 @@
             <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><path d="M216.7,152.6A91.9,91.9,0,0,1,103.4,39.3a92,92,0,1,0,113.3,113.3Z"/></svg>
             <span id="themeToggleLabel">Mode Malam</span>
           </button>
+
+          <!-- Interactive Quick Tutorial Trigger -->
+          <button type="button" class="btn-theme-toggle" id="btnQuickTutorial"
+            title="Buka Panduan Cepat Interaktif sesuai peran Anda">
+            <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><circle cx="128" cy="128" r="96"/><path d="M104,104a24,24,0,1,1,33.6,22c-6.4,3.1-9.6,7.4-9.6,14v4"/><circle cx="128" cy="178" r="6"/></svg>
+            <span>Panduan Cepat</span>
+          </button>
         </div>
       </header>
 
@@ -231,6 +251,9 @@
               <div class="gauge-metric-box">
                 <strong class="gm-inline-val ytd-accent" id="corpYtdVal">YTD: 0%</strong>
               </div>
+            </div>
+            <div class="gauge-metric-box" style="margin-top:8px;">
+              <strong class="gm-inline-val" id="corpClaVal" style="color:#E11D48;font-size:12.5px;">★ KPI Company / CLA (*): 0%</strong>
             </div>
           </div>
 
@@ -317,6 +340,13 @@
               </select>
             </div>
           </div>
+          <div class="scope-tabs-bar" id="dashScopeTabs" role="tablist" aria-label="Filter Scope KPI Company dan Departemen">
+            <button type="button" class="scope-tab-btn active" data-scope="ALL">Semua KPI <span class="scope-tab-count" id="scopeCountAll">0</span></button>
+            <button type="button" class="scope-tab-btn" data-scope="COMPANY">★ KPI Company (+Campuran) <span class="scope-tab-count" id="scopeCountCompany">0</span></button>
+            <button type="button" class="scope-tab-btn" data-scope="DEPARTMENT">KPI Departemen (+Campuran) <span class="scope-tab-count" id="scopeCountDept">0</span></button>
+            <button type="button" class="scope-tab-btn" data-scope="HYBRID">★ Khusus Campuran <span class="scope-tab-count" id="scopeCountHybrid">0</span></button>
+            <button type="button" class="scope-tab-btn" data-scope="CLA_ONLY">*CLA GSI 2026 <span class="scope-tab-count" id="scopeCountCla">0</span></button>
+          </div>
           <div class="table-responsive" id="execKpiTableContainer"></div>
         </div>
 
@@ -339,6 +369,42 @@
       </section>
 
       <!-- =================================================================== -->
+      <!-- TAB 1B: BOD SUPPORT ESCALATION HUB (KHUSUS EXECUTIVE & CPMD)        -->
+      <!-- =================================================================== -->
+      <section class="tab-panel" id="tab-bod-support">
+        <div class="card escalation-card">
+          <div class="card-header">
+            <div>
+              <div class="title-with-badge">
+                <h3>
+                  <svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><circle cx="128" cy="128" r="96"/><circle cx="128" cy="128" r="40"/><line x1="99.72" y1="99.72" x2="60.12" y2="60.12"/><line x1="156.28" y1="99.72" x2="195.88" y2="60.12"/><line x1="156.28" y1="156.28" x2="195.88" y2="195.88"/><line x1="99.72" y1="156.28" x2="60.12" y2="195.88"/></svg>
+                  BOD Support Escalation Flag — Rekap Permintaan Dukungan Direksi
+                </h3>
+                <span class="badge-danger" id="bodSupportCountBadge">0 Permintaan Aktif</span>
+              </div>
+              <p>
+                Seluruh permintaan <strong>Need Support BOD</strong> dari semua departemen (termasuk tiket carry-over
+                yang belum <em>Closed</em>) dikumpulkan di satu layar agar Direksi dapat langsung mengambil keputusan.
+              </p>
+            </div>
+            <div class="filter-bar-inline">
+              <select id="bodSupportDeptFilter" class="select-compact">
+                <option value="ALL">Semua Departemen</option>
+              </select>
+              <select id="bodSupportStatusFilter" class="select-compact">
+                <option value="ALL">Semua Status Tiket</option>
+                <option value="OPEN">Open</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="CLOSED">Closed</option>
+              </select>
+            </div>
+          </div>
+          <div id="bodSupportSummaryRow" class="excel-summary-grid" style="margin-bottom:16px"></div>
+          <div id="bodSupportHubContainer"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
       <!-- TAB 2: INLINE SPREADSHEET INPUT & MANDATORY MITIGATION LOGIC GATE   -->
       <!-- =================================================================== -->
       <section class="tab-panel" id="tab-input">
@@ -355,6 +421,18 @@
           <div class="input-banner-right">
             <label for="inputDeptSelect" class="micro-label">FILTER DEPARTEMEN INPUT</label>
             <select id="inputDeptSelect" class="select-control"></select>
+            <div class="excel-import-toolbar">
+              <button type="button" class="btn-secondary" id="btnDownloadExcelTemplate"
+                title="Unduh Template Excel (.xlsx) untuk periode &amp; divisi aktif">
+                <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><line x1="128" y1="144" x2="128" y2="32"/><polyline points="216 144 216 208 40 208 40 144"/><polyline points="168 104 128 144 88 104"/></svg>
+                Template .XLSX
+              </button>
+              <button type="button" class="btn-primary" id="btnOpenExcelImportModal"
+                title="Unggah Excel (.xlsx) dengan Validasi Dry-Run sebelum masuk ke PostgreSQL">
+                <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><line x1="128" y1="32" x2="128" y2="144"/><polyline points="88 72 128 32 168 72"/><polyline points="216 144 216 208 40 208 40 144"/></svg>
+                Import Excel (.XLSX)
+              </button>
+            </div>
           </div>
         </div>
 
@@ -454,6 +532,15 @@
                 Tambah Atribut HEX
               </button>
             </div>
+          </div>
+          <div class="phase1-lock-banner" id="attrPhase1Notice" style="display:none;margin-bottom:14px;">
+            <div>
+              <strong style="color:var(--text-h1);">Mode Warna Atribut Sederhana (Fase 1)</strong>
+              <div style="font-size:12.5px;color:var(--text-body);margin-top:2px;">
+                Pada Fase 1, warna atribut dikunci menggunakan palet standar agar tampilan konsisten. Studio kustomisasi HEX (<code>#RRGGBB</code>) tersedia mulai Fase 2.
+              </div>
+            </div>
+            <button type="button" class="btn-secondary" id="btnPreviewPhase2FromAttrs">Preview Fitur Fase Selanjutnya</button>
           </div>
           <div id="attributesCatalogContainer" class="attr-catalog-grid"></div>
         </div>
@@ -555,9 +642,32 @@
           </div>
 
           <div class="form-group">
-            <label for="kpiFormTitleInput">Nama / Judul Indikator KPI *</label>
-            <input type="text" id="kpiFormTitleInput" required placeholder="Contoh: Tingkat Kesiapan Armada Operasional"
+            <label for="kpiFormTitleInput">Nama / Judul Indikator KPI * (Tambahkan * jika CLA)</label>
+            <input type="text" id="kpiFormTitleInput" required placeholder="Contoh: Revenue* atau Productivity Asset"
               class="input-control" />
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="kpiFormScope">Scope KPI (Marking) *</label>
+              <select id="kpiFormScope" class="select-control">
+                <option value="COMPANY">KPI Company (CLA)</option>
+                <option value="HYBRID">Campuran (Company &amp; Departemen)</option>
+                <option value="DEPARTMENT" selected>KPI Departemen</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="kpiFormIsCla">Status CLA GSI 2026 (*)</label>
+              <select id="kpiFormIsCla" class="select-control">
+                <option value="1">Ya — Bertanda Asterisk (* CLA GSI 2026)</option>
+                <option value="0" selected>Tidak — Non-CLA</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="kpiFormInitiative">Strategic Initiative</label>
+              <input type="text" id="kpiFormInitiative" placeholder="Contoh: Meningkatkan Operational Excellence"
+                class="input-control" />
+            </div>
           </div>
 
           <div class="form-row-3">
@@ -747,6 +857,40 @@
 
       <div class="kpi-modal-body" id="kpiModalBodyContent">
         <!-- Populated dynamically when a KPI is clicked -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: PERINCIAN DIVISI, GRAFIK BULANAN INTERAKTIF & CETAK LAPORAN  -->
+  <!-- ===================================================================== -->
+  <div class="kpi-modal-overlay" id="deptDetailModalOverlay" aria-hidden="true">
+    <div class="kpi-modal-drawer" id="deptDetailModalDrawer" style="width:min(1080px, 96vw);">
+      <div class="kpi-modal-header" id="deptModalHeaderBar">
+        <div class="kpi-modal-title-group">
+          <div class="kpi-modal-eyebrow" id="modalDeptEyebrow">DIVISI • PROFIL PERFORMA &amp; MITIGASI</div>
+          <h2 class="kpi-modal-title" id="modalDeptTitle">Rincian Performa Divisi</h2>
+          <div class="kpi-modal-leader" id="modalDeptLeader">Division Leader: -</div>
+        </div>
+        <div class="kpi-modal-actions" style="flex-wrap:wrap;justify-content:flex-end;">
+          <span class="status-pill" id="modalDeptStatusPill">GREEN</span>
+          <button type="button" class="btn-secondary" id="btnPrintDeptReport" title="Cetak Laporan Khusus Divisi Ini (PDF)">
+            <svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><polyline points="64 80 64 40 192 40 192 80"/><rect x="64" y="152" width="128" height="68"/><path d="M64,176H28a8,8,0,0,1-8-8V96c0-8.84,7.76-16,17.33-16H218.67C228.24,80,236,87.16,236,96v72a8,8,0,0,1-8,8H192"/><circle cx="188" cy="116" r="10"/></svg>
+            Cetak Laporan Divisi
+          </button>
+          <button type="button" class="btn-primary" id="btnDeptJumpInput">
+            <svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M92.69,216H48a8,8,0,0,1-8-8V163.31a8,8,0,0,1,2.34-5.65L165.66,34.34a8,8,0,0,1,11.31,0L221.66,79a8,8,0,0,1,0,11.31L98.34,213.66A8,8,0,0,1,92.69,216Z"/><line x1="136" y1="64" x2="192" y2="120"/></svg>
+            Input KPI Divisi
+          </button>
+          <button type="button" class="btn-ghost" data-close-modal="deptDetailModalOverlay" title="Tutup Perincian Divisi (Esc)">
+            <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><line x1="200" y1="56" x2="56" y2="200"/><line x1="200" y1="200" x2="56" y2="56"/></svg>
+            Tutup <kbd>Esc</kbd>
+          </button>
+        </div>
+      </div>
+
+      <div class="kpi-modal-body" id="deptModalBodyContent">
+        <!-- Populated dynamically when a Division button/card is clicked -->
       </div>
     </div>
   </div>
@@ -952,7 +1096,17 @@
               </div>
             </div>
 
-            <div>
+            <div class="phase1-lock-banner" id="appearancePhase1Notice" style="display:none;">
+              <div>
+                <strong style="color:var(--text-h1);">Tampilan Fase 1: Mode Terang &amp; Mode Malam</strong>
+                <div style="font-size:12.5px;color:var(--text-body);margin-top:2px;">
+                  Latar atmosfer Magnifik &amp; kustomisasi wallpaper tersedia mulai Fase 2.
+                </div>
+              </div>
+              <button type="button" class="btn-secondary" id="btnPreviewPhase2FromAppearance">Preview Fitur Fase Selanjutnya</button>
+            </div>
+
+            <div class="phase2-only-appearance">
               <span class="micro-label">1. Pilih Tema Latar &amp; Pemandangan Magnifik</span>
               <div class="wp-preset-grid" id="wallpaperPresets">
                 <button type="button" class="wp-preset-card" data-wp="lofoten">
@@ -998,7 +1152,7 @@
               </div>
             </div>
 
-            <div>
+            <div class="phase2-only-appearance">
               <span class="micro-label">2. Foto Latar dari Komputer (Tersimpan Otomatis)</span>
               <input type="file" id="wallpaperFileInput" accept="image/*" style="display:none" />
               <div class="saved-pc-wp-card" id="savedPcWallpaperBox">
@@ -1024,7 +1178,7 @@
               </div>
             </div>
 
-            <div>
+            <div class="phase2-only-appearance">
               <span class="micro-label">3. Intensitas Efek Kaca Buram (Frosted Glass)</span>
               <div class="glass-density-grid" id="glassDensityGroup">
                 <button type="button" class="btn-secondary glass-density-btn" data-density="clear">
@@ -1061,6 +1215,10 @@
               <label class="pref-toggle-row">
                 <input type="checkbox" id="prefConfirmUnsaved" checked />
                 <span>Tampilkan konfirmasi saat berpindah menu jika ada input KPI belum disimpan</span>
+              </label>
+              <label class="pref-toggle-row">
+                <input type="checkbox" id="prefFullAccessOverride" />
+                <span>Preview Fitur Fase Selanjutnya &mdash; buka pratinjau fitur fase berikutnya (Fase 2 dari Fase 1)</span>
               </label>
             </div>
 
@@ -1155,7 +1313,129 @@
     </div>
   </div>
 
-  <script src="/app.js"></script>
+  <!-- ========================================================= -->
+  <!-- SMART EXCEL IMPORT (.XLSX) & DRY-RUN VALIDATION MODAL     -->
+  <!-- ========================================================= -->
+  <div class="kpi-modal-overlay" id="excelImportModalOverlay" role="dialog" aria-modal="true"
+    aria-labelledby="excelImportModalTitle" aria-hidden="true">
+    <div class="kpi-modal-drawer crud-modal-dialog crud-modal-wide" style="max-width:1040px;">
+      <div class="kpi-modal-header">
+        <div class="kpi-modal-title-group">
+          <div class="kpi-modal-eyebrow">Smart Excel Import (.xlsx) &bull; Dry-Run Validation</div>
+          <h2 class="kpi-modal-title" id="excelImportModalTitle">
+            <svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M32,56H224V192a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V56Z"/><line x1="32" y1="104" x2="224" y2="104"/><line x1="32" y1="152" x2="224" y2="152"/><line x1="88" y1="104" x2="88" y2="200"/></svg>
+            Impor Excel KPI dengan Validasi Dry-Run
+          </h2>
+          <div class="kpi-modal-subtitle" id="excelImportPeriodSubtitle">
+            Cek tipe data, kesesuaian polaritas, &amp; gerbang mitigasi &lt; 85% sebelum masuk ke PostgreSQL
+          </div>
+        </div>
+        <div class="kpi-modal-actions">
+          <button type="button" class="btn-secondary" id="btnModalDownloadTemplate">
+            <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><line x1="128" y1="144" x2="128" y2="32"/><polyline points="216 144 216 208 40 208 40 144"/><polyline points="168 104 128 144 88 104"/></svg>
+            Download Template (.xlsx)
+          </button>
+          <button type="button" class="btn-ghost" data-close-modal="excelImportModalOverlay">
+            <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><line x1="200" y1="56" x2="56" y2="200"/><line x1="200" y1="200" x2="56" y2="56"/></svg>
+            Tutup <kbd>Esc</kbd>
+          </button>
+        </div>
+      </div>
+
+      <div class="kpi-modal-body" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="excel-dropzone" id="excelDropzone">
+          <input type="file" id="excelFileInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden />
+          <div class="excel-dropzone-info">
+            <strong id="excelSelectedFileName">Pilih atau jatuhkan berkas Excel (.xlsx) di sini</strong>
+            <span>Validasi Dry-Run otomatis memeriksa: (1) Tipe data numerik Target &amp; Actual, (2) Kesesuaian Polaritas (MAXIMIZE/MINIMIZE), (3) Gerbang Mitigasi wajib &lt; 85%, dan (4) Isolasi departemen RBAC.</span>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn-secondary" id="btnChooseExcelFile">Pilih Berkas .xlsx</button>
+            <button type="button" class="btn-primary" id="btnRunExcelDryRun" disabled>Jalankan Dry-Run Validation</button>
+          </div>
+        </div>
+
+        <div id="excelDryRunResultContainer" style="display:none;flex-direction:column;gap:14px;">
+          <div id="excelDryRunBanner" class="excel-dryrun-banner"></div>
+          <div id="excelSummaryGrid" class="excel-summary-grid"></div>
+          <div class="table-responsive" style="max-height:360px;overflow-y:auto;">
+            <table class="data-table excel-dryrun-table" id="excelDryRunTable">
+              <thead>
+                <tr>
+                  <th>Baris</th>
+                  <th>Kode KPI</th>
+                  <th>Polaritas</th>
+                  <th style="text-align:right">Target</th>
+                  <th style="text-align:right">Actual</th>
+                  <th style="text-align:center">Capaian</th>
+                  <th style="text-align:center">Status Dry-Run</th>
+                  <th>Detail Validasi (Tipe Data / Polaritas / Gerbang &lt; 85%)</th>
+                </tr>
+              </thead>
+              <tbody id="excelDryRunTbody"></tbody>
+            </table>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding-top:6px;">
+            <button type="button" class="btn-ghost" data-close-modal="excelImportModalOverlay">Batal</button>
+            <button type="button" class="btn-primary" id="btnCommitExcelImport" disabled>
+              Simpan Data Valid ke PostgreSQL
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- PHASED ROLLOUT FEATURE PREVIEW MODAL                      -->
+  <!-- ========================================================= -->
+  <div class="kpi-modal-overlay" id="phasePreviewModalOverlay" role="dialog" aria-modal="true"
+    aria-labelledby="phasePreviewTitle" aria-hidden="true">
+    <div class="kpi-modal-drawer crud-modal-dialog" style="max-width:520px;">
+      <div class="kpi-modal-header">
+        <div class="kpi-modal-title-group">
+          <div class="kpi-modal-eyebrow" id="phasePreviewEyebrow">Phased Rollout • Fase 2</div>
+          <h2 class="kpi-modal-title" id="phasePreviewTitle">Fitur Rilis Bertahap</h2>
+        </div>
+        <div class="kpi-modal-actions">
+          <button type="button" class="btn-ghost" data-close-modal="phasePreviewModalOverlay">
+            Tutup <kbd>Esc</kbd>
+          </button>
+        </div>
+      </div>
+      <div class="kpi-modal-body" style="display:flex;flex-direction:column;gap:16px;">
+        <p id="phasePreviewDesc" style="font-size:14px;line-height:1.6;color:var(--text-body);margin:0;"></p>
+        <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn-ghost" data-close-modal="phasePreviewModalOverlay">Nanti Saja</button>
+          <button type="button" class="btn-primary" id="btnEnablePhasePreview">Aktifkan Pratinjau Fitur Ini</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- FIRST-TIME INTERACTIVE QUICK TUTORIAL OVERLAY             -->
+  <!-- ========================================================= -->
+  <div class="tutorial-overlay" id="tutorialOverlay" role="dialog" aria-modal="true" aria-labelledby="tutorialStepTitle" aria-hidden="true">
+    <div class="tutorial-spotlight-box" id="tutorialSpotlightBox" aria-hidden="true"></div>
+    <div class="tutorial-card" id="tutorialCard">
+      <div class="tutorial-card-top">
+        <span class="tutorial-progress-pill" id="tutorialProgressLabel">Langkah 1 dari 4</span>
+        <button type="button" class="btn-ghost-sm" id="btnTutorialSkip" title="Lewati tutorial (Esc)">Lewati</button>
+      </div>
+      <h3 class="tutorial-title" id="tutorialStepTitle">Selamat Datang di RAHMA</h3>
+      <p class="tutorial-body" id="tutorialStepBody"></p>
+      <div class="tutorial-footer">
+        <button type="button" class="btn-secondary" id="btnTutorialPrev">Kembali</button>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="tutorial-kbd-hint"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> <kbd>Esc</kbd></span>
+          <button type="button" class="btn-primary" id="btnTutorialNext">Lanjut</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js?v=20261202"></script>
 </body>
 
 </html>

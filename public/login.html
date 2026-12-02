@@ -8,6 +8,7 @@
   <meta name="page-type" content="software" />
   <title>Masuk ke Portal KPI — Rahma | PT Global Service Indonesia</title>
   <meta name="description" content="Masuk ke portal pemantauan KPI dan mitigasi risiko PT Global Service Indonesia." />
+  <link rel="preload" href="/fonts/Figtree-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
@@ -292,14 +293,28 @@
       color: var(--text-h2);
     }
 
-    /* Magnifik Landscape Backdrop & Interactive Showcase Frame */
+    /* Phase 1 Clean Solid/Gradient Backdrop; Magnifik Landscape in Phase 2+ */
     .wallpaper-backdrop.has-magnifik-photo {
+      background-color: #eef4ff;
+      background-image: linear-gradient(135deg, #eef4ff 0%, #f8fafc 55%, #e2e8f0 100%);
+      background-size: cover;
+      background-position: center;
+      transition: background-image 0.45s ease, background-color 0.25s ease;
+    }
+
+    html[data-theme="dark"] .wallpaper-backdrop.has-magnifik-photo {
+      background-color: #0b1120;
+      background-image: linear-gradient(135deg, #0b1120 0%, #0f172a 60%, #111827 100%);
+    }
+
+    html.phase2-preview-active .wallpaper-backdrop.has-magnifik-photo {
       background-image:
         linear-gradient(135deg, rgba(15, 23, 42, 0.12) 0%, rgba(15, 23, 42, 0.24) 100%),
         var(--magnifik-bg, url('/assets/photos/img/m44931831-2400.webp'));
-      background-size: cover;
-      background-position: center;
-      transition: background-image 0.45s ease;
+    }
+
+    html:not(.phase2-preview-active) .login-wallpaper-section {
+      display: none !important;
     }
 
     .magnifik-photo-frame {
@@ -589,17 +604,17 @@
       <!-- RIGHT: INTERACTIVE ROLE & PORTAL SIMULATOR -->
       <aside class="auth-showcase-panel" aria-label="Eksplorasi Peran Portal KPI Rahma">
         <div>
-          <span class="micro-label" style="color:var(--primary);">Eksplorasi Peran &amp; Atmosfer Magnifik</span>
+          <span class="micro-label" style="color:var(--primary);">Eksplorasi Peran &amp; Simulasi Teknis Program</span>
           <h2
             style="font-family:var(--font-title);font-size:21px;font-weight:700;color:var(--text-h1);margin:4px 0 6px;">
-            Klik pemandangan atau peran untuk pratinjau ruang kerja
+            Klik peran di bawah untuk pratinjau ruang kerja &amp; hak akses
           </h2>
           <p class="auth-lead">
-            Pilih atmosfer lanskap favorit Anda dan jelajahi hak akses sesi <code>HttpOnly</code> HMAC-SHA256.
+            Jelajahi kalkulasi KPI, batas skor, dan hak akses sesi <code>HttpOnly</code> HMAC-SHA256 per peran.
           </p>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="login-wallpaper-section" style="display:flex;flex-direction:column;gap:8px;">
           <div class="magnifik-photo-frame">
             <img id="magnifikMainImg" src="/assets/photos/img/m44931831-1200.webp" alt="Pemandangan Sløverfjorden di Lofoten" />
             <div class="magnifik-badge-overlay">
@@ -609,19 +624,19 @@
           </div>
           <div class="magnifik-thumb-strip" role="group" aria-label="Pilih foto pemandangan latar">
             <button type="button" class="magnifik-thumb-btn active" data-scene-id="lofoten" data-img-1200="/assets/photos/img/m44931831-1200.webp" data-img-2400="/assets/photos/img/m44931831-2400.webp" data-label="Sløverfjorden, Lofoten" title="Sløverfjorden, Lofoten">
-              <img src="/assets/photos/img/m44931831-1200.webp" alt="Sløverfjorden, Lofoten" />
+              <img src="/assets/photos/img/m44931831-1200.webp" loading="lazy" decoding="async" alt="Sløverfjorden, Lofoten" />
             </button>
             <button type="button" class="magnifik-thumb-btn" data-scene-id="faroe-sun" data-img-1200="/assets/photos/img/m113462760-1200.webp" data-img-2400="/assets/photos/img/m113462760-2400.webp" data-label="Viðareiði Sunbeams, Faroe" title="Viðareiði Sunbeams, Faroe">
-              <img src="/assets/photos/img/m113462760-1200.webp" alt="Viðareiði Sunbeams, Faroe" />
+              <img src="/assets/photos/img/m113462760-1200.webp" loading="lazy" decoding="async" alt="Viðareiði Sunbeams, Faroe" />
             </button>
             <button type="button" class="magnifik-thumb-btn" data-scene-id="iceland-peaks" data-img-1200="/assets/photos/img/m164989354-1200.webp" data-img-2400="/assets/photos/img/m164989354-2400.webp" data-label="East Coast Peaks, Iceland" title="East Coast Peaks, Iceland">
-              <img src="/assets/photos/img/m164989354-1200.webp" alt="East Coast Peaks, Iceland" />
+              <img src="/assets/photos/img/m164989354-1200.webp" loading="lazy" decoding="async" alt="East Coast Peaks, Iceland" />
             </button>
             <button type="button" class="magnifik-thumb-btn" data-scene-id="westfjords" data-img-1200="/assets/photos/img/m111881197-1200.webp" data-img-2400="/assets/photos/img/m111881197-2400.webp" data-label="Westfjords Valley, Iceland" title="Westfjords Valley, Iceland">
-              <img src="/assets/photos/img/m111881197-1200.webp" alt="Westfjords Valley, Iceland" />
+              <img src="/assets/photos/img/m111881197-1200.webp" loading="lazy" decoding="async" alt="Westfjords Valley, Iceland" />
             </button>
             <button type="button" class="magnifik-thumb-btn" data-scene-id="funnings" data-img-1200="/assets/photos/img/m21913761-1200.webp" data-img-2400="/assets/photos/img/m21913761-2400.webp" data-label="Funningsfjørður Cliffs, Faroe" title="Funningsfjørður Cliffs, Faroe">
-              <img src="/assets/photos/img/m21913761-1200.webp" alt="Funningsfjørður Cliffs, Faroe" />
+              <img src="/assets/photos/img/m21913761-1200.webp" loading="lazy" decoding="async" alt="Funningsfjørður Cliffs, Faroe" />
             </button>
           </div>
         </div>
@@ -895,6 +910,28 @@
           form.requestSubmit();
         });
       });
+
+      fetch('/api/auth/config')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((cfg) => {
+          if (!cfg) return;
+          if (Number(cfg.rolloutPhase || 1) >= 2 || localStorage.getItem('rahma_preview_phase2') === 'true') {
+            document.documentElement.classList.add('phase2-preview-active');
+          }
+          if (!cfg.showDemoCredentials) {
+            const demoBox = document.querySelector('.uat-quick-creds');
+            if (demoBox) demoBox.style.display = 'none';
+          }
+          if (!cfg.allowPublicSignup) {
+            const signupLink = document.querySelector('a[href="/signup.html"]');
+            if (signupLink) signupLink.style.display = 'none';
+          }
+        })
+        .catch(() => {
+          if (localStorage.getItem('rahma_preview_phase2') === 'true') {
+            document.documentElement.classList.add('phase2-preview-active');
+          }
+        });
     })();
   </script>
 </body>

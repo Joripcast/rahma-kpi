@@ -7,6 +7,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const zlib = require('node:zlib');
 const { URL } = require('node:url');
 
 const {
@@ -28,6 +29,12 @@ const {
   classifyStatusColor,
   validateMitigationGate
 } = require('./src/engine');
+
+const { parseXlsxBuffer } = require('./src/xlsx');
+const {
+  buildKpiExcelTemplateBuffer,
+  validateExcelImportRows
+} = require('./src/excel-import');
 
 const PORT = Number(process.env.PORT || 3456);
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -61,6 +68,7 @@ const rateLimitStore = new Map(); // key -> { count, resetAt }
 const ALLOWED_POLARITIES = new Set(['MAXIMIZE', 'MINIMIZE']);
 const ALLOWED_YTD_METHODS = new Set(['SUM', 'AVG', 'LAST_VALUE']);
 const ALLOWED_ATTR_GROUPS = new Set(['PERSPECTIVE', 'CATEGORY', 'PRIORITY', 'MITIGATION_TAG']);
+const ALLOWED_ACTION_STATUSES = new Set(['OPEN', 'IN_PROGRESS', 'CLOSED']);
 
 function getClientIp(req) {
   return req.socket?.remoteAddress || '127.0.0.1';
@@ -204,6 +212,18 @@ async function getAuthenticatedUser(req) {
 function sendJson(res, statusCode, payload, extraHeaders = {}) {
   applySecurityHeaders(res);
   const body = JSON.stringify(payload);
+  const reqAcceptEncoding = String(res.req?.headers?.['accept-encoding'] || '');
+  if (body.length > 1024 && reqAcceptEncoding.includes('gzip')) {
+    const gzBody = zlib.gzipSync(body);
+    res.writeHead(statusCode, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Content-Encoding': 'gzip',
+      'Vary': 'Accept-Encoding',
+      'Cache-Control': 'no-store',
+      ...extraHeaders
+    });
+    return res.end(gzBody);
+  }
   res.writeHead(statusCode, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
@@ -227,6 +247,9 @@ const MIME_TYPES = {
   '.woff': 'font/woff',
   '.woff2': 'font/woff2'
 };
+
+const COMPRESSIBLE_EXTS = new Set(['.html', '.css', '.js', '.json', '.svg']);
+const IMMUTABLE_ASSET_EXTS = new Set(['.ttf', '.woff', '.woff2', '.webp', '.png', '.jpg', '.jpeg', '.ico']);
 
 function parseJsonBody(req) {
   return new Promise((resolve, reject) => {
@@ -707,6 +730,9 @@ const server = http.createServer(async (req, res) => {
         problemIdentification = '',
         correctiveAction = '',
         needSupport = '',
+        actionPic = '',
+        actionDueDate = '',
+        actionStatus = 'OPEN',
         mitigationTagIds = [],
         isDraft = false
       } = body;
@@ -775,12 +801,23 @@ const server = http.createServer(async (req, res) => {
         ? classifyStatusColor(achievementPct, kpi.red_threshold, kpi.yellow_threshold)
         : 'UNREPORTED';
 
+      const normalizedActionStatus = String(actionStatus || 'OPEN').trim().toUpperCase();
+      if (!ALLOWED_ACTION_STATUSES.has(normalizedActionStatus)) {
+        return sendJson(res, 400, {
+          error: 'Status tiket tindak lanjut harus OPEN, IN_PROGRESS, atau CLOSED.'
+        });
+      }
+
       // MANDATORY MITIGATION LOGIC GATE
       const gateResult = validateMitigationGate({
         statusColor,
         problemIdentification,
         correctiveAction,
         needSupport,
+        actionPic,
+        actionDueDate,
+        actionStatus: normalizedActionStatus,
+        requireTicketFields: true,
         isDraft: Boolean(isDraft)
       });
 
@@ -808,6 +845,9 @@ const server = http.createServer(async (req, res) => {
                corrective_action = ?,
                need_support = ?,
                mitigation_tags = ?,
+               action_pic = ?,
+               action_due_date = ?,
+               action_status = ?,
                is_draft = ?,
                updated_by = ?,
                updated_at = CURRENT_TIMESTAMP::TEXT
@@ -821,6 +861,9 @@ const server = http.createServer(async (req, res) => {
           correctiveAction.trim(),
           needSupport.trim(),
           tagsJson,
+          String(actionPic || '').trim(),
+          String(actionDueDate || '').trim(),
+          normalizedActionStatus,
           isDraft ? 1 : 0,
           updatedBy,
           existing.id
@@ -832,8 +875,9 @@ const server = http.createServer(async (req, res) => {
             id, kpi_id, period_year, period_month, target_value, actual_value,
             achievement_pct, weighted_score, status_color,
             problem_identification, corrective_action, need_support, mitigation_tags,
+            action_pic, action_due_date, action_status,
             is_draft, is_locked, updated_by
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`,
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`,
           recId,
           kpiId,
           Number(year),
@@ -847,6 +891,9 @@ const server = http.createServer(async (req, res) => {
           correctiveAction.trim(),
           needSupport.trim(),
           tagsJson,
+          String(actionPic || '').trim(),
+          String(actionDueDate || '').trim(),
+          normalizedActionStatus,
           isDraft ? 1 : 0,
           updatedBy
         );
@@ -864,6 +911,66 @@ const server = http.createServer(async (req, res) => {
           ? 'Draft realisasi KPI berhasil disimpan otomatis.'
           : 'Laporan realisasi KPI berhasil disubmit.',
         kpi: updatedKpi
+      });
+    }
+
+    // =========================================================================
+    // 4B. POST /api/records/action-status (Update Mitigation Ticket / Carry-Over)
+    // =========================================================================
+    if (pathname === '/api/records/action-status' && method === 'POST') {
+      if (authUser.role === 'EXECUTIVE') {
+        return sendJson(res, 403, {
+          error: 'Akses ditolak (RBAC 403): Role Executive (BOD) hanya memiliki akses Read-Only.'
+        });
+      }
+
+      const body = await parseJsonBody(req);
+      const { recordId, actionStatus, actionPic, actionDueDate } = body;
+      if (!recordId) {
+        return sendJson(res, 400, { error: 'ID record mitigasi wajib disertakan.' });
+      }
+
+      const nextStatus = String(actionStatus || '').trim().toUpperCase();
+      if (!ALLOWED_ACTION_STATUSES.has(nextStatus)) {
+        return sendJson(res, 400, {
+          error: 'Status tiket tindak lanjut harus OPEN, IN_PROGRESS, atau CLOSED.'
+        });
+      }
+
+      const existingRec = await db.get(
+        `SELECT r.*, k.department_id, k.code as kpi_code
+         FROM kpi_monthly_records r
+         JOIN kpi_dictionary k ON k.id = r.kpi_id
+         WHERE r.id = ?`,
+        recordId
+      );
+      if (!existingRec) {
+        return sendJson(res, 404, { error: 'Tiket tindak lanjut mitigasi tidak ditemukan.' });
+      }
+
+      if (authUser.role === 'DIV_LEADER' && existingRec.department_id !== authUser.department_id) {
+        return sendJson(res, 403, {
+          error: 'Akses ditolak (RBAC 403): Anda tidak dapat mengubah tiket mitigasi divisi lain.'
+        });
+      }
+
+      await db.run(
+        `UPDATE kpi_monthly_records
+         SET action_status = ?,
+             action_pic = ?,
+             action_due_date = ?,
+             updated_by = ?,
+             updated_at = CURRENT_TIMESTAMP::TEXT
+         WHERE id = ?`,
+        nextStatus,
+        actionPic !== undefined ? String(actionPic).trim() : existingRec.action_pic || '',
+        actionDueDate !== undefined ? String(actionDueDate).trim() : existingRec.action_due_date || '',
+        authUser.name,
+        recordId
+      );
+
+      return sendJson(res, 200, {
+        message: `Status tiket mitigasi ${existingRec.kpi_code} (Bulan ${existingRec.period_month}) diperbarui menjadi ${nextStatus}.`
       });
     }
 
@@ -898,6 +1005,221 @@ const server = http.createServer(async (req, res) => {
         message: locked
           ? 'Periode pelaporan berhasil dikunci oleh CPMD.'
           : 'Kunci periode pelaporan berhasil dibuka kembali.'
+      });
+    }
+
+    // =========================================================================
+    // 5B. SMART EXCEL IMPORT (.xlsx) TEMPLATE, DRY-RUN & TRANSACTIONAL COMMIT
+    // =========================================================================
+    if (pathname === '/api/excel/template' && method === 'GET') {
+      if (authUser.role === 'EXECUTIVE') {
+        return sendJson(res, 403, {
+          error: 'Akses ditolak (RBAC 403): Role Executive (BOD) hanya memiliki akses Read-Only.'
+        });
+      }
+
+      const year = Number(parsedUrl.searchParams.get('year') || 2026);
+      const month = Number(parsedUrl.searchParams.get('month') || 11);
+      if (!Number.isInteger(year) || year < 2020 || year > 2100 || !Number.isInteger(month) || month < 1 || month > 12) {
+        return sendJson(res, 400, { error: 'Periode tahun atau bulan tidak valid.' });
+      }
+
+      const requestedDept = parsedUrl.searchParams.get('departmentId') || 'ALL';
+      const departmentId =
+        authUser.role === 'DIV_LEADER' && authUser.department_id
+          ? authUser.department_id
+          : requestedDept;
+
+      const kpis = await getEnrichedKpis({ departmentId, year, month });
+      let departmentLabel = 'Semua Divisi';
+      if (departmentId !== 'ALL') {
+        const deptRow = await db.get(`SELECT code, name FROM departments WHERE id = ?`, departmentId);
+        if (deptRow) departmentLabel = `${deptRow.code} — ${deptRow.name}`;
+      }
+
+      const xlsxBuf = buildKpiExcelTemplateBuffer({
+        kpis,
+        year,
+        month,
+        departmentLabel
+      });
+
+      const fileTag =
+        departmentId !== 'ALL' && kpis[0]?.department_code
+          ? kpis[0].department_code
+          : 'ALL';
+      const fileName = `RAHMA-Template-KPI-${fileTag}-${year}-${String(month).padStart(2, '0')}.xlsx`;
+
+      applySecurityHeaders(res);
+      res.writeHead(200, {
+        'Content-Type':
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'Content-Disposition': `attachment; filename="${fileName}"`,
+        'Content-Length': xlsxBuf.length,
+        'Cache-Control': 'no-store'
+      });
+      return res.end(xlsxBuf);
+    }
+
+    if (
+      (pathname === '/api/excel/dry-run' || pathname === '/api/excel/commit') &&
+      method === 'POST'
+    ) {
+      if (authUser.role === 'EXECUTIVE') {
+        return sendJson(res, 403, {
+          error: 'Akses ditolak (RBAC 403): Role Executive (BOD) hanya memiliki akses Read-Only.'
+        });
+      }
+
+      const body = await parseJsonBody(req);
+      const numYear = Number(body.year || 2026);
+      const numMonth = Number(body.month || 11);
+      if (
+        !Number.isInteger(numYear) ||
+        numYear < 2020 ||
+        numYear > 2100 ||
+        !Number.isInteger(numMonth) ||
+        numMonth < 1 ||
+        numMonth > 12
+      ) {
+        return sendJson(res, 400, { error: 'Periode tahun atau bulan tidak valid.' });
+      }
+
+      const fileBase64 = String(body.fileBase64 || '').trim();
+      if (!fileBase64) {
+        return sendJson(res, 400, { error: 'Berkas Excel (.xlsx) wajib diunggah.' });
+      }
+
+      let parsedSheet;
+      try {
+        const cleanB64 = fileBase64.includes(',') ? fileBase64.split(',').pop() : fileBase64;
+        const buffer = Buffer.from(cleanB64, 'base64');
+        parsedSheet = parseXlsxBuffer(buffer);
+      } catch (parseErr) {
+        return sendJson(res, 400, {
+          error: `Gagal membaca berkas .xlsx: ${parseErr.message || 'Format berkas tidak valid.'}`
+        });
+      }
+
+      const [kpis, existingRows] = await Promise.all([
+        db.all(
+          `SELECT k.*, d.code as department_code
+           FROM kpi_dictionary k
+           JOIN departments d ON d.id = k.department_id
+           WHERE k.is_active = 1`
+        ),
+        db.all(
+          `SELECT * FROM kpi_monthly_records WHERE period_year = ? AND period_month = ?`,
+          numYear,
+          numMonth
+        )
+      ]);
+      const existingByKpi = new Map(existingRows.map((r) => [r.kpi_id, r]));
+
+      const validation = validateExcelImportRows({
+        rows: parsedSheet.rows,
+        kpis,
+        existingRecordsByKpiId: existingByKpi,
+        authUser
+      });
+
+      if (validation.fatalError) {
+        return sendJson(res, 400, { error: validation.fatalError });
+      }
+
+      if (pathname === '/api/excel/dry-run') {
+        return sendJson(res, 200, {
+          message: validation.summary.canCommit
+            ? `Dry-Run berhasil: ${validation.summary.validCount} baris KPI valid dan siap disimpan ke PostgreSQL.`
+            : `Dry-Run mendeteksi ${validation.summary.errorCount} baris bermasalah. Perbaiki berkas Excel sebelum commit.`,
+          sheetName: parsedSheet.sheetName,
+          ...validation
+        });
+      }
+
+      // POST /api/excel/commit
+      if (!validation.summary.canCommit) {
+        return sendJson(res, 422, {
+          error:
+            validation.summary.errorCount > 0
+              ? `Commit ditolak: terdapat ${validation.summary.errorCount} baris yang gagal validasi Dry-Run.`
+              : 'Commit ditolak: tidak ada baris KPI yang memiliki nilai Actual untuk diimpor.',
+          ...validation
+        });
+      }
+
+      const validRows = validation.rows.filter((r) => r.status === 'VALID');
+      const client = await db.pool.connect();
+      try {
+        await client.query('BEGIN');
+        for (const r of validRows) {
+          const existing = existingByKpi.get(r.kpiId);
+          if (existing) {
+            await client.query(
+              `UPDATE kpi_monthly_records
+               SET target_value = $1,
+                   actual_value = $2,
+                   achievement_pct = $3,
+                   weighted_score = $4,
+                   status_color = $5,
+                   problem_identification = $6,
+                   corrective_action = $7,
+                   need_support = $8,
+                   is_draft = 0,
+                   updated_by = $9,
+                   updated_at = CURRENT_TIMESTAMP::TEXT
+               WHERE id = $10`,
+              [
+                r.targetValue,
+                r.actualValue,
+                r.achievementPct,
+                r.weightedScore,
+                r.statusColor,
+                r.problemIdentification,
+                r.correctiveAction,
+                r.needSupport,
+                authUser.name,
+                existing.id
+              ]
+            );
+          } else {
+            const recId = `rec-${r.kpiId}-${numYear}-${numMonth}`;
+            await client.query(
+              `INSERT INTO kpi_monthly_records (
+                id, kpi_id, period_year, period_month, target_value, actual_value,
+                achievement_pct, weighted_score, status_color,
+                problem_identification, corrective_action, need_support, mitigation_tags,
+                is_draft, is_locked, updated_by
+              ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, '[]', 0, 0, $13)`,
+              [
+                recId,
+                r.kpiId,
+                numYear,
+                numMonth,
+                r.targetValue,
+                r.actualValue,
+                r.achievementPct,
+                r.weightedScore,
+                r.statusColor,
+                r.problemIdentification,
+                r.correctiveAction,
+                r.needSupport,
+                authUser.name
+              ]
+            );
+          }
+        }
+        await client.query('COMMIT');
+      } catch (txErr) {
+        await client.query('ROLLBACK').catch(() => {});
+        throw txErr;
+      } finally {
+        client.release();
+      }
+
+      return sendJson(res, 200, {
+        message: `Smart Excel Import berhasil: ${validRows.length} indikator KPI telah disimpan ke PostgreSQL.`,
+        importedCount: validRows.length
       });
     }
 
@@ -1373,12 +1695,46 @@ const server = http.createServer(async (req, res) => {
       return res.end('Forbidden');
     }
 
-    if (fs.existsSync(resolvedPath) && fs.statSync(resolvedPath).isFile()) {
-      const ext = path.extname(resolvedPath).toLowerCase();
-      const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-      applySecurityHeaders(res);
-      res.writeHead(200, { 'Content-Type': contentType, 'Cache-Control': 'no-cache' });
-      return fs.createReadStream(resolvedPath).pipe(res);
+    if (fs.existsSync(resolvedPath)) {
+      const stat = fs.statSync(resolvedPath);
+      if (stat.isFile()) {
+        const ext = path.extname(resolvedPath).toLowerCase();
+        const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+        const etag = `W/"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`;
+        const cacheControl = IMMUTABLE_ASSET_EXTS.has(ext)
+          ? 'public, max-age=86400'
+          : 'public, max-age=0, must-revalidate';
+
+        applySecurityHeaders(res);
+
+        if (req.headers['if-none-match'] === etag) {
+          res.writeHead(304, { ETag: etag, 'Cache-Control': cacheControl });
+          return res.end();
+        }
+
+        const acceptEncoding = String(req.headers['accept-encoding'] || '');
+        const shouldGzip =
+          COMPRESSIBLE_EXTS.has(ext) && stat.size > 1024 && acceptEncoding.includes('gzip');
+
+        if (shouldGzip) {
+          res.writeHead(200, {
+            'Content-Type': contentType,
+            'Content-Encoding': 'gzip',
+            'Vary': 'Accept-Encoding',
+            'Cache-Control': cacheControl,
+            ETag: etag
+          });
+          return fs.createReadStream(resolvedPath).pipe(zlib.createGzip()).pipe(res);
+        }
+
+        res.writeHead(200, {
+          'Content-Type': contentType,
+          'Content-Length': stat.size,
+          'Cache-Control': cacheControl,
+          ETag: etag
+        });
+        return fs.createReadStream(resolvedPath).pipe(res);
+      }
     }
 
     applySecurityHeaders(res);

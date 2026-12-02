@@ -61,8 +61,16 @@ async function captureApplicationScreenshots(browser) {
   await page.waitForTimeout(350);
   await page.screenshot({ path: path.join(SCREENSHOTS_DIR, '02-login-rbac.png') });
 
-  // Login menggunakan tombol cepat CPMD Admin
-  await page.click('.uat-cred-btn[data-role="CPMD_ADMIN"]');
+  // Login sebagai CPMD Admin (berfungsi di mode development maupun production)
+  const demoBtn = await page.$('.uat-cred-btn[data-role="CPMD_ADMIN"]');
+  const demoVisible = demoBtn ? await demoBtn.isVisible() : false;
+  if (demoVisible) {
+    await demoBtn.click();
+  } else {
+    await page.fill('#loginEmail', 'nadia.cpmd@gsi.co.id');
+    await page.fill('#loginPassword', 'rahma2026');
+    await page.click('#btnLoginSubmit');
+  }
   await page.waitForURL('**/app**', { timeout: 15000 });
   await page.waitForSelector('#corporateGaugeContainer svg', { timeout: 15000 });
   await page.waitForTimeout(600);
@@ -90,7 +98,17 @@ async function captureApplicationScreenshots(browser) {
     document.querySelectorAll('.toast').forEach((t) => t.remove());
   });
 
-  console.log('📸 [6/10] Mengambil screenshot Drawer Perincian Individu KPI (12 Bulan)...');
+  console.log('📸 [6/11] Mengambil screenshot Modal Perincian Divisi & Grafik Bulanan Interaktif...');
+  const firstDeptBtn = await page.$('.mini-dept-card[data-detail-dept]');
+  if (firstDeptBtn) {
+    await firstDeptBtn.click();
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: path.join(SCREENSHOTS_DIR, '06b-dept-detail-modal.png') });
+    await page.click('[data-close-modal="deptDetailModalOverlay"]');
+    await page.waitForTimeout(300);
+  }
+
+  console.log('📸 [7/11] Mengambil screenshot Drawer Perincian Individu KPI (12 Bulan)...');
   const firstKpiBtn = await page.$('[data-detail-kpi]');
   if (firstKpiBtn) {
     await firstKpiBtn.click();
@@ -165,7 +183,7 @@ async function renderManualPdf(browser) {
     `,
     footerTemplate: `
       <div style="width:100%;font-family:'Segoe UI',Arial,sans-serif;font-size:8pt;color:#475569;padding:0 15mm;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #E2E8F0;padding-top:4px;">
-        <span>Dokumen Operasional Internal &bull; Rilis PostgreSQL v1.0</span>
+        <span>Dokumen Operasional Internal &bull; Rilis Next.js 16 + PostgreSQL 18 v2.0</span>
         <span style="font-weight:700;color:#0F172A;">Halaman <span class="pageNumber"></span> dari <span class="totalPages"></span></span>
       </div>
     `
@@ -184,7 +202,9 @@ async function renderManualPdf(browser) {
   });
 
   try {
-    await captureApplicationScreenshots(browser);
+    if (!process.argv.includes('--pdf-only')) {
+      await captureApplicationScreenshots(browser);
+    }
     await renderManualPdf(browser);
   } finally {
     await browser.close();

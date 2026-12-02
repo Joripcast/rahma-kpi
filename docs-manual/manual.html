@@ -8,39 +8,21 @@
   <title>Buku Panduan Pengguna (User Manual) — RAHMA KPI Monitoring System | PT Global Service Indonesia</title>
   <style>
     @font-face {
-      font-family: 'Commissioner';
-      src: url('../public/fonts/Commissioner-VariableFont.ttf') format('truetype');
-      font-weight: 100 900;
+      font-family: 'Figtree';
+      src: url('../public/fonts/Figtree-VariableFont_wght.ttf') format('truetype');
+      font-weight: 300 900;
       font-style: normal;
     }
     @font-face {
-      font-family: 'Sarabun';
-      src: url('../public/fonts/Sarabun/Sarabun-Regular.ttf') format('truetype');
-      font-weight: 400;
-      font-style: normal;
-    }
-    @font-face {
-      font-family: 'Sarabun';
-      src: url('../public/fonts/Sarabun/Sarabun-Medium.ttf') format('truetype');
-      font-weight: 500;
-      font-style: normal;
-    }
-    @font-face {
-      font-family: 'Sarabun';
-      src: url('../public/fonts/Sarabun/Sarabun-SemiBold.ttf') format('truetype');
-      font-weight: 600;
-      font-style: normal;
-    }
-    @font-face {
-      font-family: 'Sarabun';
-      src: url('../public/fonts/Sarabun/Sarabun-Bold.ttf') format('truetype');
-      font-weight: 700;
-      font-style: normal;
+      font-family: 'Figtree';
+      src: url('../public/fonts/Figtree-Italic-VariableFont_wght.ttf') format('truetype');
+      font-weight: 300 900;
+      font-style: italic;
     }
 
     :root {
-      --font-title: 'Commissioner', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-sans: 'Sarabun', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-title: 'Figtree', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: 'Figtree', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-code: 'IBM Plex Mono', 'Consolas', 'SFMono-Regular', ui-monospace, monospace;
 
       /* RAHMA Design Language Tokens (No Violet/Slop Gradients) */
@@ -612,7 +594,7 @@
       <div class="cover-meta-grid">
         <div class="meta-cell">
           <span>Versi Sistem</span>
-          <strong>v1.0.0 (PostgreSQL 18)</strong>
+          <strong>v2.0.0 (Next.js 16 + PostgreSQL 18)</strong>
         </div>
         <div class="meta-cell">
           <span>Pemilik Proses</span>
@@ -908,12 +890,52 @@ node server.js
           </p>
         </div>
         <div class="feature-card">
-          <h4>4. One-Click Executive PDF (A4 Landscape)</h4>
+          <h4>4. One-Click Executive PDF, Skor Company/CLA (*) &amp; Tab Scope</h4>
           <p>
-            Klik tombol biru <strong>One-Click Executive PDF</strong> untuk mencetak atau menyimpan ringkasan dashboard
-            dan tabel eskalasi ke dalam dokumen PDF berorientasi <em>A4 Landscape (16:9)</em>.
+            Klik tombol biru <strong>One-Click Executive PDF</strong> untuk mencetak ringkasan dashboard ke dokumen PDF
+            <em>A4 Landscape</em>. Kartu Corporate Gauge juga menampilkan skor khusus <strong>KPI Company / CLA (*)</strong>,
+            dan di atas daftar indikator tersedia <strong>Tab Scope Interaktif</strong> dengan penghitung otomatis:
+            <strong>Semua KPI</strong>, <strong>★ KPI Company (+Campuran)</strong>, <strong>KPI Departemen (+Campuran)</strong>,
+            <strong>★ Khusus Campuran</strong>, serta <strong>*CLA GSI 2026</strong> (indikator bertipe <em>Campuran</em>
+            otomatis tampil di kelompok Company maupun Departemen).
           </p>
         </div>
+      </div>
+
+      <div class="callout callout-tip">
+        <div class="callout-head">Panduan Cepat Interaktif (Quick Tutorial) &amp; Rilis Bertahap (Phased Rollout)</div>
+        <p>
+          Saat masuk ke <code>/app</code> untuk pertama kali pada setiap fase, sistem otomatis menampilkan
+          <strong>Panduan Cepat Interaktif</strong> sesuai peran Anda (<code>CPMD_ADMIN</code>, <code>DIV_LEADER</code>,
+          atau <code>EXECUTIVE</code>). Anda dapat memutar ulang tur ini kapan saja melalui tombol <strong>Panduan
+          Cepat</strong> di bilah atas (navigasi keyboard: <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> dan <kbd>Esc</kbd>).
+          Fitur bertahap (<code>RAHMA_ROLLOUT_PHASE=1|2|3</code>) yang ditandai <span class="pill pill-blue">Segera Hadir</span>
+          dapat langsung diuji coba melalui tombol <strong>Aktifkan Pratinjau Fitur Ini</strong> atau toggle
+          <strong>Mode Penuh</strong> di Pengaturan Akun.
+        </p>
+      </div>
+
+      <div class="callout callout-note">
+        <div class="callout-head">Menu Khusus Direksi: BOD Support Hub (Eskalasi Bantuan Manajemen)</div>
+        <p>
+          Untuk peran <code>EXECUTIVE</code> dan <code>CPMD_ADMIN</code>, tersedia tab khusus <strong>BOD Support Hub</strong>
+          di sidebar kiri yang menghimpun seluruh permintaan <strong>Need Support BOD</strong> dari semua departemen
+          (termasuk tiket <em>carry-over</em> yang belum <em>Closed</em>), lengkap dengan filter departemen dan status tiket
+          (<code>Open</code> / <code>In Progress</code> / <code>Closed</code>).
+        </p>
+      </div>
+
+      <div class="callout callout-tip">
+        <div class="callout-head">Panduan Cepat Interaktif (Quick Tutorial) &amp; Rilis Bertahap (Phased Rollout)</div>
+        <p>
+          Saat masuk ke <code>/app</code> untuk pertama kali pada setiap fase, sistem otomatis menampilkan
+          <strong>Panduan Cepat Interaktif</strong> sesuai peran Anda (<code>CPMD_ADMIN</code>, <code>DIV_LEADER</code>,
+          atau <code>EXECUTIVE</code>). Anda dapat memutar ulang tur ini kapan saja melalui tombol <strong>Panduan
+          Cepat</strong> di bilah atas (navigasi keyboard: <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> dan <kbd>Esc</kbd>).
+          Fitur bertahap (<code>RAHMA_ROLLOUT_PHASE=1|2|3</code>) yang ditandai <span class="pill pill-blue">Segera Hadir</span>
+          dapat langsung diuji coba melalui tombol <strong>Aktifkan Pratinjau Fitur Ini</strong> atau toggle
+          <strong>Mode Penuh</strong> di Pengaturan Akun.
+        </p>
       </div>
 
       <div class="callout callout-note">
@@ -937,6 +959,34 @@ node server.js
       <div class="step-list">
         <div class="step-block">
           <div class="step-num-badge primary">01</div>
+          <div class="step-content">
+            <h4>Membuka Modal Perincian Divisi, Grafik Bulanan Interaktif &amp; Cetak Laporan Divisi</h4>
+            <p>
+              Klik salah satu tombol kartu divisi (misal: <strong>Divisi COM</strong>, <strong>Divisi DS</strong>,
+              <strong>Divisi FAT</strong>, <strong>Divisi HC</strong>, atau <strong>Divisi OPS</strong>), baris pada
+              <em>Bar Chart Perbandingan</em>, atau sel <em>Heatmap 12 Bulan</em> untuk membuka <strong>Modal Perincian
+              Divisi</strong>. Di dalam modal ini tersedia:
+            </p>
+            <ul style="margin:6px 0 0 18px;font-size:12.5px;line-height:1.6;color:var(--ink-2)">
+              <li><strong>Speedometer &amp; Gauge Meter Divisi:</strong> Menampilkan skor aktif divisi beserta perbandingan <em>Bulan Ini vs Akumulasi YTD</em>, jumlah KPI <em>On Track / Warning / Critical</em>, dan status validasi <em>Total Bobot 100%</em>.</li>
+              <li><strong>Grafik Bar Progres Per Bulan Interaktif (Jan&ndash;Des):</strong> Klik batang bulan mana pun pada grafik untuk langsung menampilkan daftar KPI yang berstatus <strong>Warning (Kuning)</strong> atau <strong>Critical (Merah)</strong> beserta rincian <em>Problem Identification</em>, <em>Corrective Action</em>, dan <em>Need Support BOD</em> pada bulan tersebut.</li>
+              <li><strong>Daftar KPI Warning/Merah, Scorecard Lengkap &amp; Cetak Laporan Divisi:</strong> Klik tombol <strong>Cetak Laporan Divisi</strong> di bagian atas modal untuk mengekspor laporan PDF A4 Landscape khusus divisi tersebut, atau klik <strong>Input KPI Divisi</strong> untuk langsung menuju spreadsheet pengisian divisi terkait.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="manual-figure">
+        <div class="figure-bar">
+          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
+          <span>Modal Perincian Divisi &mdash; Speedometer Divisi, Grafik Bulanan Interaktif &amp; Cetak Laporan Divisi</span>
+        </div>
+        <img src="screenshots/06b-dept-detail-modal.png" alt="Modal Perincian Divisi dan Grafik Bulanan Interaktif" />
+      </div>
+
+      <div class="step-list">
+        <div class="step-block">
+          <div class="step-num-badge primary">02</div>
           <div class="step-content">
             <h4>Membuka Drawer Perincian Individu Indikator KPI (Histori 12 Bulan)</h4>
             <p>
@@ -1001,12 +1051,15 @@ node server.js
         <div class="step-block">
           <div class="step-num-badge primary">03</div>
           <div class="step-content">
-            <h4>Memilih Quick-Tag Chips &amp; Melengkapi 3 Kolom Wajib</h4>
+            <h4>Memilih Quick-Tag Chips &amp; Melengkapi Tiket Tindak Lanjut Mitigasi</h4>
             <p>
               Klik salah satu atau beberapa <strong>Quick-Tag Chips</strong> (misal: <code>Kendala Vendor / Sparepart</code>,
               <code>Keterbatasan Man-Power</code>, <code>Butuh Keputusan / Capex BOD</code>) untuk menempelkan tag
-              terstandar, lalu lengkapi ketiga kolom wajib: <strong>Problem Identification</strong>,
-              <strong>Corrective Action</strong>, dan <strong>Need Support (Eskalasi BOD)</strong>.
+              terstandar, lalu lengkapi <strong>Problem Identification</strong>, <strong>Corrective Action</strong>,
+              <strong>Need Support (Eskalasi BOD)</strong>, serta metadata tiket: <strong>PIC Tindak Lanjut</strong>,
+              <strong>Due Date</strong>, dan <strong>Status Tiket</strong> (<code>Open</code> / <code>In Progress</code> /
+              <code>Closed</code>). Tiket yang belum berstatus <code>Closed</code> akan otomatis muncul kembali sebagai
+              <strong>Pengingat Carry-Over</strong> pada bulan berikutnya.
             </p>
           </div>
         </div>
@@ -1014,11 +1067,13 @@ node server.js
         <div class="step-block">
           <div class="step-num-badge primary">04</div>
           <div class="step-content">
-            <h4>Menyimpan Draft vs Submit Final</h4>
+            <h4>Smart Excel Import (.xlsx) dengan Dry-Run Validation &amp; Submit Final</h4>
             <p>
-              Gunakan tombol <strong>Simpan Draft</strong> jika Anda masih mengumpulkan data pendukung (draf juga
-              tersimpan otomatis di browser). Klik <strong>Submit Final</strong> setelah seluruh data valid agar
-              tercatat di Executive Dashboard dan Papan Eskalasi BOD.
+              Selain input langsung, divisi dapat mengunduh format siap isi melalui tombol <strong>Template .XLSX</strong>
+              (sudah memuat kolom <code>Scope KPI</code>, <code>CLA (*)</code>, dan <code>Strategic Initiative</code>) lalu
+              mengunggahnya melalui <strong>Import Excel (.XLSX)</strong>. Sistem menjalankan <strong>Dry-Run Validation</strong>
+              (cek tipe data numerik, kesesuaian polaritas, isolasi RBAC, dan gerbang <code>&lt; 85%</code>) sebelum data
+              valid disimpan secara transaksional ke PostgreSQL.
             </p>
           </div>
         </div>
@@ -1095,10 +1150,12 @@ node server.js
         <div class="step-block">
           <div class="step-num-badge primary">03</div>
           <div class="step-content">
-            <h4>Mengelola Master Departemen &amp; Kamus KPI (Validasi Bobot 100%)</h4>
+            <h4>Mengelola Master Departemen &amp; Kamus KPI (Scope, CLA &amp; Validasi Bobot 100%)</h4>
             <p>
               Klik <strong>Tambah Departemen</strong> untuk mendaftarkan unit organisasi baru, atau klik
-              <strong>Tambah KPI</strong> untuk menyusun indikator baru beserta satuan, bobot (%), target default,
+              <strong>Tambah KPI</strong> untuk menyusun indikator baru beserta <strong>Scope KPI</strong>
+              (<code>KPI Company</code>, <code>Campuran (Company &amp; Departemen)</code>, atau <code>KPI Departemen</code>),
+              penanda <strong>CLA GSI 2026 (*)</strong>, <em>Strategic Initiative</em>, satuan, bobot (%), target default,
               polaritas (<code>MAXIMIZE</code> / <code>MINIMIZE</code>), metode YTD (<code>SUM</code> / <code>AVG</code> /
               <code>LAST_VALUE</code>), ambang merah, dan pilihan multi-atribut warna HEX.
             </p>
@@ -1222,7 +1279,7 @@ node server.js
           </tr>
           <tr>
             <td><strong>4. Preferensi &amp; Data</strong></td>
-            <td>Atur tema default (Mode Terang / Mode Malam), mode kalkulasi awal (<code>MONTHLY</code> / <code>YTD</code>), konfirmasi perpindahan menu saat ada ketikan belum disimpan, serta sinkronisasi antrean offline.</td>
+            <td>Atur tema default (Mode Terang / Mode Malam), mode kalkulasi awal (<code>MONTHLY</code> / <code>YTD</code>), konfirmasi perpindahan menu saat ada ketikan belum disimpan, toggle <strong>Tampilkan Semua Fitur (Mode Penuh)</strong> untuk membuka fitur Fase 2 &amp; Fase 3 lebih awal, serta sinkronisasi antrean offline.</td>
           </tr>
           <tr>
             <td><strong>5. Tentang Rahma &amp; Backup JSON</strong></td>
@@ -1230,6 +1287,19 @@ node server.js
           </tr>
         </tbody>
       </table>
+
+      <div class="callout callout-tip">
+        <div class="callout-head">Panduan Cepat Interaktif (Quick Tutorial) &amp; Rilis Bertahap (Phased Rollout)</div>
+        <p>
+          Saat masuk ke <code>/app</code> untuk pertama kali pada setiap fase, sistem otomatis menampilkan
+          <strong>Panduan Cepat Interaktif</strong> sesuai peran Anda (<code>CPMD_ADMIN</code>, <code>DIV_LEADER</code>,
+          atau <code>EXECUTIVE</code>). Anda dapat memutar ulang tur ini kapan saja melalui tombol <strong>Panduan
+          Cepat</strong> di bilah atas (navigasi keyboard: <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> dan <kbd>Esc</kbd>).
+          Fitur bertahap (<code>RAHMA_ROLLOUT_PHASE=1|2|3</code>) yang ditandai <span class="pill pill-blue">Segera Hadir</span>
+          dapat langsung diuji coba melalui tombol <strong>Aktifkan Pratinjau Fitur Ini</strong> atau toggle
+          <strong>Mode Penuh</strong> di Pengaturan Akun.
+        </p>
+      </div>
 
       <div class="callout callout-note">
         <div class="callout-head">Standar Visual Popup Notifikasi (Toast) &amp; Pintasan Keyboard</div>
