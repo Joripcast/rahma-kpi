@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAHMA — Code-Based Marketing Video &amp; Static Brand Banner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --petrol: #145b7f;
+      --ocean: #0a82bf;
+      --sky: #38bdf8;
+      --ice: #bae7ff;
+      --gold: #ffca05;
+      --ink: #0f172a;
+      --muted: #475569;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --font-hero: 'Bricolage Grotesque', 'Figtree', sans-serif;
+      --font-ui: 'Figtree', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 28px clamp(16px, 4vw, 48px) 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .studio-shell {
+      width: 100%;
+      max-width: 1160px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .studio-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .studio-header h1 {
+      font-family: var(--font-hero);
+      font-size: clamp(22px, 2.6vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--petrol);
+    }
+
+    .studio-header p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .palette-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .swatch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    .swatch-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+    }
+
+    .section-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-label-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .section-label-row h2 {
+      font-family: var(--font-ui);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(10, 130, 191, 0.1);
+      color: var(--ocean);
+    }
+
+    /* ========================================================================= */
+    /* 1. STATIC BANNER EXAMPLE (PURE SVG + CSS)                                 */
+    /* ========================================================================= */
+    .static-banner-frame {
+      width: 100%;
+      aspect-ratio: 1200 / 190;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--petrol);
+      box-shadow: 0 10px 26px rgba(20, 91, 127, 0.24);
+    }
+
+    .static-banner-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ========================================================================= */
+    /* 2. ANIMATED 16:9 VIDEO STAGE                                              */
+    /* ========================================================================= */
+    .video-stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--petrol);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+    }
+
+    #motionCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 4px;
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background: #f8fafc;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: #e2e8f0;
+    }
+
+    .btn.primary {
+      background: var(--ocean);
+      color: #ffffff;
+      border-color: var(--ocean);
+    }
+
+    .btn.primary:hover {
+      background: var(--petrol);
+    }
+
+    .btn.gold {
+      background: var(--gold);
+      color: #0f172a;
+      border-color: #eab308;
+    }
+
+    .btn.active {
+      background: var(--petrol);
+      color: #ffffff;
+      border-color: var(--petrol);
+    }
+
+    .timeline-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .timeline-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--ocean);
+      cursor: pointer;
+    }
+
+    .time-readout {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      min-width: 92px;
+      text-align: right;
+    }
+
+    .scene-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .scene-pill {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      background: #f8fafc;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .scene-pill.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--sky);
+      color: var(--petrol);
+    }
+
+    .export-status {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ocean);
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <header class="studio-header">
+      <div>
+        <h1>RAHMA &mdash; Code-Based Marketing Video &amp; Brand Motion Studio</h1>
+        <p>Deconstructed wordmark &amp; Venn-diagram curves &bull; Bricolage Grotesque (Hero) + Figtree (Headings)</p>
+      </div>
+      <div class="palette-strip" aria-label="Brand Color References">
+        <span class="swatch-pill"><span class="swatch-dot" style="background:#145b7f"></span>#145b7f</span>
+        <span class="swatch-pill"><span class="swatch-dot" style="background:#0a82bf"></span>#0a82bf</span>
+        <span class="swatch-pill"><span class="swatch-dot" style="background:#38bdf8"></span>#38bdf8</span>
+        <span class="swatch-pill"><span class="swatch-dot" style="background:#bae7ff"></span>#bae7ff</span>
+        <span class="swatch-pill"><span class="swatch-dot" style="background:#ffca05"></span>#ffca05</span>
+      </div>
+    </header>
+
+    <!-- 1. STATIC DISPLAY EXAMPLE -->
+    <section class="section-card">
+      <div class="section-label-row">
+        <h2>Static Display Example <span class="tag-chip">Vector SVG &bull; Venn Curve Deconstruction</span></h2>
+        <span style="font-size:12.5px;color:var(--muted);">Scalable static banner built from the deconstructed &ldquo;R&rdquo; &amp; &ldquo;a&rdquo; curves</span>
+      </div>
+      <div class="static-banner-frame">
+        <svg viewBox="0 0 1200 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Welcome to Rahma Static Banner">
+          <defs>
+            <clipPath id="bannerClip">
+              <rect width="1200" height="190" />
+            </clipPath>
+          </defs>
+          <g clip-path="url(#bannerClip)">
+            <rect width="1200" height="190" fill="#145b7f" />
+
+            <!-- Left Deconstructed Venn Curves (Ice Blue -> Ocean Blue -> Golden Yellow) -->
+            <circle cx="28" cy="-42" r="185" fill="#bae7ff" />
+            <circle cx="88" cy="188" r="178" fill="#0a82bf" />
+            <ellipse cx="38" cy="148" rx="168" ry="132" transform="rotate(-14 38 148)" fill="#ffca05" />
+            <path d="M 188 22 A 168 168 0 0 1 142 190 L 188 190 Z" fill="#0a82bf" opacity="0.28" />
+
+            <!-- Right Deconstructed Venn Curves (Ocean Blue -> Golden Yellow -> Ice Blue) -->
+            <circle cx="1165" cy="-18" r="145" fill="#0a82bf" />
+            <circle cx="1095" cy="215" r="165" fill="#ffca05" />
+            <circle cx="1148" cy="175" r="130" fill="#bae7ff" />
+            <path d="M 1035 45 A 130 130 0 0 1 1195 45 L 1195 190 L 1035 190 Z" fill="#38bdf8" opacity="0.16" />
+
+            <!-- Static Typographic Lockup -->
+            <text x="600" y="114" text-anchor="middle" font-family="'Figtree', sans-serif" font-size="66" font-weight="600" letter-spacing="-1.2">
+              <tspan fill="#ffffff">Welcome to </tspan>
+              <tspan fill="#38bdf8" font-weight="800">Rahma</tspan>
+            </text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 2. CODE-BASED ANIMATED VIDEO STAGE -->
+    <section class="section-card">
+      <div class="section-label-row">
+        <h2>Animated Campus Intro Video (16:9 &bull; 1920&times;1080) <span class="tag-chip">Live Code Animation</span></h2>
+        <div class="scene-pills" id="scenePills">
+          <button type="button" class="scene-pill active" data-time="0">1. Color Sweep Venn</button>
+          <button type="button" class="scene-pill" data-time="3.4">2. Wordmark Reveal</button>
+          <button type="button" class="scene-pill" data-time="6.8">3. Campus Hero Story</button>
+          <button type="button" class="scene-pill" data-time="10.8">4. Welcome End-Card</button>
+        </div>
+      </div>
+
+      <div class="video-stage-wrap">
+        <canvas id="motionCanvas" width="1920" height="1080"></canvas>
+      </div>
+
+      <div class="timeline-row">
+        <input type="range" id="scrubber" min="0" max="14" step="0.02" value="0" aria-label="Animation timeline scrubber" />
+        <span class="time-readout" id="timeReadout">0.00s / 14.00s</span>
+      </div>
+
+      <div class="controls-bar">
+        <div class="controls-group">
+          <button type="button" class="btn primary" id="btnPlayPause">Pause</button>
+          <button type="button" class="btn" id="btnRestart">Restart</button>
+          <button type="button" class="btn speed-btn" data-speed="0.5">0.5x</button>
+          <button type="button" class="btn speed-btn active" data-speed="1">1x</button>
+          <button type="button" class="btn speed-btn" data-speed="1.5">1.5x</button>
+        </div>
+        <div class="controls-group">
+          <span class="export-status" id="exportStatus"></span>
+          <button type="button" class="btn gold" id="btnExportVideo">Record &amp; Download .WebM Video</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const DURATION = 14.0;
+      const canvas = document.getElementById('motionCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = 1920;
+      const H = 1080;
+
+      const PALETTE = {
+        petrol: '#145b7f',
+        ocean: '#0a82bf',
+        sky: '#38bdf8',
+        ice: '#bae7ff',
+        gold: '#ffca05',
+        white: '#ffffff',
+        ink: '#0f172a'
+      };
+
+      const SWEEP_COLORS = [
+        PALETTE.petrol,
+        PALETTE.ocean,
+        PALETTE.sky,
+        PALETTE.ice,
+        PALETTE.gold
+      ];
+
+      let currentTime = 0;
+      let isPlaying = true;
+      let speed = 1;
+      let lastTs = null;
+      let isRecording = false;
+
+      const scrubber = document.getElementById('scrubber');
+      const timeReadout = document.getElementById('timeReadout');
+      const btnPlayPause = document.getElementById('btnPlayPause');
+      const btnRestart = document.getElementById('btnRestart');
+      const btnExportVideo = document.getElementById('btnExportVideo');
+      const exportStatus = document.getElementById('exportStatus');
+      const scenePills = document.querySelectorAll('.scene-pill');
+      const speedBtns = document.querySelectorAll('.speed-btn');
+
+      // Easing helpers
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+      const easeInOutCubic = (t) => {
+        const x = clamp01(t);
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      };
+      const prog = (t, start, end) => clamp01((t - start) / (end - start));
+
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        return {
+          r: parseInt(clean.slice(0, 2), 16),
+          g: parseInt(clean.slice(2, 4), 16),
+          b: parseInt(clean.slice(4, 6), 16)
+        };
+      }
+
+      function lerpColor(hexA, hexB, t) {
+        const a = hexToRgb(hexA);
+        const b = hexToRgb(hexB);
+        const x = clamp01(t);
+        const r = Math.round(lerp(a.r, b.r, x));
+        const g = Math.round(lerp(a.g, b.g, x));
+        const bl = Math.round(lerp(a.b, b.b, x));
+        return `rgb(${r}, ${g}, ${bl})`;
+      }
+
+      function samplePaletteSweep(phase) {
+        const p = ((phase % 1) + 1) % 1;
+        const scaled = p * (SWEEP_COLORS.length - 1);
+        const idx = Math.floor(scaled);
+        const frac = scaled - idx;
+        return lerpColor(SWEEP_COLORS[idx], SWEEP_COLORS[Math.min(idx + 1, SWEEP_COLORS.length - 1)], frac);
+      }
+
+      // Draw deconstructed "R" curve + "a" arch motif (from uploaded SVG geometry)
+      function drawDeconstructedRCurve(x, y, scale, fill, alpha = 1, rotDeg = 0) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate((rotDeg * Math.PI) / 180);
+        ctx.scale(scale, scale);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        // Iconic rounded R-bowl & angled leg silhouette
+        ctx.moveTo(-220, -240);
+        ctx.lineTo(10, -240);
+        ctx.bezierCurveTo(185, -240, 255, -145, 255, -35);
+        ctx.bezierCurveTo(255, 55, 195, 120, 105, 145);
+        ctx.lineTo(245, 340);
+        ctx.lineTo(95, 340);
+        ctx.lineTo(-25, 165);
+        ctx.lineTo(-95, 165);
+        ctx.lineTo(-95, 340);
+        ctx.lineTo(-220, 340);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawDeconstructedArchCurve(x, y, scale, fill, alpha = 1, rotDeg = 0) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate((rotDeg * Math.PI) / 180);
+        ctx.scale(scale, scale);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        // Rounded "a" / "h" dome arch curve
+        ctx.moveTo(-165, 240);
+        ctx.lineTo(-165, -35);
+        ctx.bezierCurveTo(-165, -185, -60, -245, 55, -245);
+        ctx.bezierCurveTo(185, -245, 260, -145, 260, -15);
+        ctx.lineTo(260, 240);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawVennCircle(x, y, r, fill, alpha = 1) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawRoundedRect(x, y, w, h, r, fill, stroke = null, alpha = 1) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function renderFrame(t) {
+        // Background transitions smoothly: Petrol Blue -> Deep Slate/Ice -> Petrol Blue
+        const bgSweep = t < 3.4
+          ? lerpColor(PALETTE.petrol, PALETTE.ocean, easeInOutCubic(prog(t, 0, 2.2)) * 0.45)
+          : t < 6.8
+          ? lerpColor(PALETTE.ocean, '#0b2f45', easeInOutCubic(prog(t, 3.4, 5.2)))
+          : t < 10.6
+          ? lerpColor('#0b2f45', '#f8fafc', easeInOutCubic(prog(t, 6.6, 7.6)))
+          : lerpColor('#f8fafc', PALETTE.petrol, easeInOutCubic(prog(t, 10.5, 11.4)));
+
+        ctx.fillStyle = bgSweep;
+        ctx.fillRect(0, 0, W, H);
+
+        // =====================================================================
+        // SCENE 1 (0.0s - 3.6s): VENN DIAGRAM CURVES SWEEPING THROUGH COLORS
+        // =====================================================================
+        if (t < 4.2) {
+          const s1Fade = t > 3.2 ? 1 - easeOutCubic(prog(t, 3.2, 4.2)) : 1;
+          const sweep = easeInOutCubic(prog(t, 0, 3.2));
+
+          // 5 overlapping Venn curves sweeping across screen through Petrol -> Ocean -> Sky -> Ice -> Gold
+          const curves = [
+            { x0: -480, x1: 1580, y: 490, r: 520, colorOffset: 0.0, type: 'circle', alpha: 0.88 },
+            { x0: 2350, x1: 320, y: 620, r: 470, colorOffset: 0.25, type: 'circle', alpha: 0.85 },
+            { x0: -420, x1: 980, y: 540, s: 1.55, colorOffset: 0.5, type: 'R', rot: lerp(-18, 6, sweep), alpha: 0.92 },
+            { x0: 2240, x1: 1120, y: 540, s: 1.45, colorOffset: 0.75, type: 'arch', rot: lerp(14, -4, sweep), alpha: 0.86 },
+            { x0: 960, x1: 960, y: lerp(1360, 520, sweep), r: 360, colorOffset: 1.0, type: 'circle', alpha: 0.78 }
+          ];
+
+          curves.forEach((c) => {
+            const cx = lerp(c.x0, c.x1, sweep);
+            const col = samplePaletteSweep(sweep * 0.95 + c.colorOffset * 0.45);
+            if (c.type === 'circle') {
+              drawVennCircle(cx, c.y, c.r, col, c.alpha * s1Fade);
+            } else if (c.type === 'R') {
+              drawDeconstructedRCurve(cx, c.y, c.s, col, c.alpha * s1Fade, c.rot);
+            } else {
+              drawDeconstructedArchCurve(cx, c.y, c.s, col, c.alpha * s1Fade, c.rot);
+            }
+          });
+
+          // Subtle kinetic subtitle in Figtree
+          const introAlpha = easeOutCubic(prog(t, 0.4, 1.3)) * s1Fade;
+          ctx.save();
+          ctx.globalAlpha = introAlpha;
+          ctx.fillStyle = PALETTE.white;
+          ctx.font = '600 30px Figtree, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('CAMPUS PROJECT SHOWCASE', W / 2, H - 110);
+          ctx.restore();
+        }
+
+        // =====================================================================
+        // SCENE 2 (3.2s - 7.0s): DECONSTRUCTED WORDMARK ASSEMBLY -> "Rahma"
+        // =====================================================================
+        if (t >= 3.0 && t < 7.3) {
+          const enter = easeOutCubic(prog(t, 3.2, 4.7));
+          const exit = t > 6.4 ? 1 - easeInOutCubic(prog(t, 6.4, 7.3)) : 1;
+          const alpha = enter * exit;
+
+          // Framing Venn curves in corners
+          drawVennCircle(lerp(-220, 120, enter), 180, 320, PALETTE.ice, 0.88 * alpha);
+          drawVennCircle(lerp(-180, 180, enter), 960, 360, PALETTE.ocean, 0.85 * alpha);
+          drawVennCircle(lerp(-280, 95, enter), 860, 290, PALETTE.gold, 0.94 * alpha);
+
+          drawVennCircle(lerp(2200, 1820, enter), 140, 280, PALETTE.ocean, 0.85 * alpha);
+          drawVennCircle(lerp(2220, 1780, enter), 980, 310, PALETTE.ice, 0.9 * alpha);
+
+          // Deconstructed letters of "Rahma" flying in from color-swept offsets
+          const letters = [
+            { ch: 'R', dx: -420, dy: -160, col: PALETTE.sky },
+            { ch: 'a', dx: -180, dy: 210, col: PALETTE.ice },
+            { ch: 'h', dx: 0, dy: -220, col: PALETTE.gold },
+            { ch: 'm', dx: 180, dy: 210, col: PALETTE.sky },
+            { ch: 'a', dx: 420, dy: -160, col: PALETTE.white }
+          ];
+
+          ctx.save();
+          ctx.font = '800 220px Figtree, sans-serif';
+          ctx.textBaseline = 'middle';
+          const widths = letters.map((l) => ctx.measureText(l.ch).width);
+          const totalW = widths.reduce((a, b) => a + b, 0) + 24;
+          let cursorX = W / 2 - totalW / 2;
+
+          letters.forEach((l, i) => {
+            const localP = easeOutCubic(prog(t, 3.4 + i * 0.14, 4.9 + i * 0.14));
+            const lx = lerp(cursorX + l.dx, cursorX, localP);
+            const ly = lerp(H / 2 + l.dy, H / 2 - 20, localP);
+            const color = lerpColor(l.col, PALETTE.sky, easeInOutCubic(prog(t, 4.8, 5.8)));
+            ctx.globalAlpha = localP * exit;
+            ctx.fillStyle = color;
+            ctx.fillText(l.ch, lx, ly);
+            cursorX += widths[i] + 6;
+          });
+
+          // Tagline in Figtree
+          const tagAlpha = easeOutCubic(prog(t, 5.0, 5.8)) * exit;
+          ctx.globalAlpha = tagAlpha;
+          ctx.fillStyle = PALETTE.ice;
+          ctx.font = '600 36px Figtree, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Real-time Analytical Hub for Management & Accountability', W / 2, H / 2 + 135);
+          ctx.restore();
+        }
+
+        // =====================================================================
+        // SCENE 3 (6.8s - 11.2s): CAMPUS PROJECT HERO STORY (BRICOLAGE GROTESQUE)
+        // =====================================================================
+        if (t >= 6.8 && t < 11.2) {
+          const enter = easeOutCubic(prog(t, 7.0, 7.9));
+          const exit = t > 10.3 ? 1 - easeInOutCubic(prog(t, 10.3, 11.2)) : 1;
+          const alpha = enter * exit;
+
+          // Subtle Venn curves behind light-mode hero story
+          drawDeconstructedRCurve(lerp(-180, 160, enter), 240, 1.15, PALETTE.ice, 0.55 * alpha, -12);
+          drawDeconstructedArchCurve(lerp(2100, 1780, enter), 860, 1.25, PALETTE.gold, 0.35 * alpha, 8);
+          drawVennCircle(1760, 220, 210, PALETTE.sky, 0.16 * alpha);
+
+          // Eyebrow badge (Figtree)
+          drawRoundedRect(W / 2 - 210, 200, 420, 52, 26, 'rgba(10, 130, 191, 0.12)', 'rgba(10, 130, 191, 0.25)', alpha);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = PALETTE.ocean;
+          ctx.font = '700 22px Figtree, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('CAMPUS PROJECT • KPI & ACCOUNTABILITY HUB', W / 2, 234);
+
+          // Hero Title in Bricolage Grotesque
+          const heroP = easeOutCubic(prog(t, 7.3, 8.2));
+          ctx.globalAlpha = heroP * exit;
+          ctx.fillStyle = PALETTE.ink;
+          ctx.font = '800 84px "Bricolage Grotesque", sans-serif';
+          ctx.fillText('From Scattered Spreadsheets', W / 2, lerp(395, 360, heroP));
+          ctx.fillStyle = PALETTE.ocean;
+          ctx.fillText('to Real-Time Accountability.', W / 2, lerp(495, 460, heroP));
+
+          // 3 Feature Cards sweeping in left-to-right (Figtree headings)
+          const cards = [
+            { title: '1-Glance Speedometer', sub: 'Green • Yellow • Red Composition', accent: PALETTE.ocean, delay: 7.9 },
+            { title: 'Smart Excel Dry-Run', sub: 'Catch Errors Before Saving', accent: PALETTE.petrol, delay: 8.2 },
+            { title: 'Mitigation Gate < 85%', sub: 'Root Cause, Action & Owner', accent: PALETTE.gold, delay: 8.5 }
+          ];
+
+          const cardW = 460;
+          const gap = 40;
+          const startX = (W - (cardW * 3 + gap * 2)) / 2;
+
+          cards.forEach((c, idx) => {
+            const cp = easeOutCubic(prog(t, c.delay, c.delay + 0.7));
+            const cx = startX + idx * (cardW + gap);
+            const cy = lerp(690, 610, cp);
+            drawRoundedRect(cx, cy, cardW, 210, 24, '#ffffff', 'rgba(15, 23, 42, 0.08)', cp * exit);
+            drawRoundedRect(cx + 28, cy + 28, 58, 10, 5, c.accent, null, cp * exit);
+
+            ctx.globalAlpha = cp * exit;
+            ctx.textAlign = 'left';
+            ctx.fillStyle = PALETTE.ink;
+            ctx.font = '700 32px Figtree, sans-serif';
+            ctx.fillText(c.title, cx + 28, cy + 95);
+            ctx.fillStyle = '#475569';
+            ctx.font = '500 24px Figtree, sans-serif';
+            ctx.fillText(c.sub, cx + 28, cy + 145);
+          });
+          ctx.restore();
+        }
+
+        // =====================================================================
+        // SCENE 4 (10.8s - 14.0s): "WELCOME TO RAHMA" END-CARD LOCKUP
+        // =====================================================================
+        if (t >= 10.6) {
+          const enter = easeOutCubic(prog(t, 10.8, 12.1));
+
+          // Signature Venn corners matching static banner
+          drawVennCircle(lerp(-240, 80, enter), 40, 390, PALETTE.ice, 0.95 * enter);
+          drawVennCircle(lerp(-200, 170, enter), 1040, 440, PALETTE.ocean, 0.92 * enter);
+          drawVennCircle(lerp(-280, 90, enter), 910, 360, PALETTE.gold, 0.98 * enter);
+
+          drawVennCircle(lerp(2200, 1840, enter), 60, 330, PALETTE.ocean, 0.92 * enter);
+          drawVennCircle(lerp(2240, 1680, enter), 1060, 400, PALETTE.gold, 0.96 * enter);
+          drawVennCircle(lerp(2240, 1810, enter), 960, 340, PALETTE.ice, 0.94 * enter);
+
+          ctx.save();
+          const titleP = easeOutCubic(prog(t, 11.3, 12.3));
+          ctx.globalAlpha = titleP;
+          ctx.textAlign = 'center';
+          ctx.font = '800 108px "Bricolage Grotesque", sans-serif';
+
+          const welcomeText = 'Welcome to ';
+          const brandText = 'Rahma';
+          const w1 = ctx.measureText(welcomeText).width;
+          const w2 = ctx.measureText(brandText).width;
+          const xStart = W / 2 - (w1 + w2) / 2;
+          const yPos = lerp(550, 515, titleP);
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = PALETTE.white;
+          ctx.fillText(welcomeText, xStart, yPos);
+          ctx.fillStyle = PALETTE.sky;
+          ctx.fillText(brandText, xStart + w1, yPos);
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = PALETTE.ice;
+          ctx.font = '600 34px Figtree, sans-serif';
+          ctx.fillText('One Hub for Targets, Progress & Action', W / 2, yPos + 92);
+          ctx.restore();
+        }
+      }
+
+      function syncUi() {
+        scrubber.value = currentTime.toFixed(2);
+        timeReadout.textContent = `${currentTime.toFixed(2)}s / ${DURATION.toFixed(2)}s`;
+        btnPlayPause.textContent = isPlaying ? 'Pause' : 'Play';
+
+        let activeIdx = 0;
+        if (currentTime >= 10.8) activeIdx = 3;
+        else if (currentTime >= 6.8) activeIdx = 2;
+        else if (currentTime >= 3.4) activeIdx = 1;
+        scenePills.forEach((pill, i) => pill.classList.toggle('active', i === activeIdx));
+      }
+
+      function tick(ts) {
+        if (lastTs === null) lastTs = ts;
+        const dt = (ts - lastTs) / 1000;
+        lastTs = ts;
+
+        if (isPlaying) {
+          currentTime += dt * speed;
+          if (currentTime >= DURATION) {
+            if (isRecording) {
+              currentTime = DURATION;
+              isPlaying = false;
+            } else {
+              currentTime = currentTime % DURATION;
+            }
+          }
+        }
+
+        renderFrame(currentTime);
+        syncUi();
+        requestAnimationFrame(tick);
+      }
+
+      btnPlayPause.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        syncUi();
+      });
+
+      btnRestart.addEventListener('click', () => {
+        currentTime = 0;
+        isPlaying = true;
+        syncUi();
+      });
+
+      scrubber.addEventListener('input', () => {
+        currentTime = Number(scrubber.value);
+        isPlaying = false;
+        renderFrame(currentTime);
+        syncUi();
+      });
+
+      scenePills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          currentTime = Number(pill.dataset.time || 0);
+          isPlaying = true;
+          renderFrame(currentTime);
+          syncUi();
+        });
+      });
+
+      speedBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          speed = Number(btn.dataset.speed || 1);
+          speedBtns.forEach((b) => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      // 1-Click WebM Video Export using Canvas CaptureStream + MediaRecorder
+      btnExportVideo.addEventListener('click', async () => {
+        if (isRecording) return;
+        if (typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+          exportStatus.textContent = 'Browser does not support MediaRecorder WebM export.';
+          return;
+        }
+
+        await document.fonts.ready;
+        isRecording = true;
+        btnExportVideo.disabled = true;
+        exportStatus.textContent = 'Recording 14s video at 60fps...';
+
+        const stream = canvas.captureStream(60);
+        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+          ? 'video/webm;codecs=vp9'
+          : 'video/webm';
+        const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 8_000_000 });
+        const chunks = [];
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'rahma-campus-intro.webm';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          isRecording = false;
+          btnExportVideo.disabled = false;
+          exportStatus.textContent = 'Exported rahma-campus-intro.webm!';
+          isPlaying = true;
+        };
+
+        speed = 1;
+        speedBtns.forEach((b) => b.classList.toggle('active', b.dataset.speed === '1'));
+        currentTime = 0;
+        isPlaying = true;
+        recorder.start();
+
+        const checkDone = setInterval(() => {
+          if (currentTime >= DURATION - 0.03) {
+            clearInterval(checkDone);
+            recorder.stop();
+          }
+        }, 100);
+      });
+
+      document.fonts.ready.then(() => {
+        renderFrame(0);
+        requestAnimationFrame(tick);
+      });
+    })();
+  </script>
+</body>
+</html>
