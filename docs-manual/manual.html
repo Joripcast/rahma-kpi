@@ -867,11 +867,12 @@ node server.js
 
       <div class="feature-grid-2">
         <div class="feature-card">
-          <h4>1. Speedometer &amp; Gauge Bar Terkalibrasi</h4>
+          <h4>1. Speedometer Komposisi KPI &amp; Gauge Bar</h4>
           <p>
             Busur setengah lingkaran (<code>-90&deg;</code> s/d <code>+90&deg;</code>) dan pita horizontal di bawahnya
-            memetakan rentang <code>0%&ndash;120%</code> secara presisi: <span class="pill pill-red">Merah &lt;85%</span>,
-            <span class="pill pill-yellow">Kuning 85&ndash;99.9%</span>, dan <span class="pill pill-green">Hijau 100&ndash;120%</span>.
+            menampilkan <strong>komposisi proporsional jumlah KPI</strong> berurutan dari
+            <span class="pill pill-green">Hijau (On Track)</span>, <span class="pill pill-yellow">Kuning (Warning)</span>,
+            hingga <span class="pill pill-red">Merah (Critical)</span>, sementara jarum tetap menunjuk skor agregat pada rentang <code>0%&ndash;120%</code>.
           </p>
         </div>
         <div class="feature-card">
@@ -908,10 +909,10 @@ node server.js
           Saat masuk ke <code>/app</code> untuk pertama kali pada setiap fase, sistem otomatis menampilkan
           <strong>Panduan Cepat Interaktif</strong> sesuai peran Anda (<code>CPMD_ADMIN</code>, <code>DIV_LEADER</code>,
           atau <code>EXECUTIVE</code>). Anda dapat memutar ulang tur ini kapan saja melalui tombol <strong>Panduan
-          Cepat</strong> di bilah atas (navigasi keyboard: <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> dan <kbd>Esc</kbd>).
-          Fitur bertahap (<code>RAHMA_ROLLOUT_PHASE=1|2|3</code>) yang ditandai <span class="pill pill-blue">Segera Hadir</span>
-          dapat langsung diuji coba melalui tombol <strong>Aktifkan Pratinjau Fitur Ini</strong> atau toggle
-          <strong>Mode Penuh</strong> di Pengaturan Akun.
+          Cepat</strong> di bilah atas atau membuka <code>/app?reset=1</code> (navigasi keyboard: <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> dan <kbd>Esc</kbd>).
+          Pada <strong>Fase 1</strong>, antarmuka menggunakan <strong>Light Mode &amp; Night-Comfort Dark Mode</strong> yang bersih dengan warna atribut standar terkunci
+          (<span class="pill pill-blue">1. Finance</span>, <span class="pill pill-blue">2. Customer</span>, <span class="pill pill-blue">3. Internal Process</span>, <span class="pill pill-blue">4. Learning &amp; Growth</span>).
+          Fitur Fase 2 dapat dicoba melalui tombol <strong>Preview Fitur Fase Selanjutnya</strong>, sedangkan fitur Fase 3 tetap terkunci hingga Fase 2 diimplementasikan.
         </p>
       </div>
 
@@ -931,10 +932,10 @@ node server.js
           Saat masuk ke <code>/app</code> untuk pertama kali pada setiap fase, sistem otomatis menampilkan
           <strong>Panduan Cepat Interaktif</strong> sesuai peran Anda (<code>CPMD_ADMIN</code>, <code>DIV_LEADER</code>,
           atau <code>EXECUTIVE</code>). Anda dapat memutar ulang tur ini kapan saja melalui tombol <strong>Panduan
-          Cepat</strong> di bilah atas (navigasi keyboard: <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> dan <kbd>Esc</kbd>).
-          Fitur bertahap (<code>RAHMA_ROLLOUT_PHASE=1|2|3</code>) yang ditandai <span class="pill pill-blue">Segera Hadir</span>
-          dapat langsung diuji coba melalui tombol <strong>Aktifkan Pratinjau Fitur Ini</strong> atau toggle
-          <strong>Mode Penuh</strong> di Pengaturan Akun.
+          Cepat</strong> di bilah atas atau membuka <code>/app?reset=1</code> (navigasi keyboard: <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> dan <kbd>Esc</kbd>).
+          Pada <strong>Fase 1</strong>, antarmuka menggunakan <strong>Light Mode &amp; Night-Comfort Dark Mode</strong> yang bersih dengan warna atribut standar terkunci
+          (<span class="pill pill-blue">1. Finance</span>, <span class="pill pill-blue">2. Customer</span>, <span class="pill pill-blue">3. Internal Process</span>, <span class="pill pill-blue">4. Learning &amp; Growth</span>).
+          Fitur Fase 2 dapat dicoba melalui tombol <strong>Preview Fitur Fase Selanjutnya</strong>, sedangkan fitur Fase 3 tetap terkunci hingga Fase 2 diimplementasikan.
         </p>
       </div>
 
@@ -968,9 +969,9 @@ node server.js
               Divisi</strong>. Di dalam modal ini tersedia:
             </p>
             <ul style="margin:6px 0 0 18px;font-size:12.5px;line-height:1.6;color:var(--ink-2)">
-              <li><strong>Speedometer &amp; Gauge Meter Divisi:</strong> Menampilkan skor aktif divisi beserta perbandingan <em>Bulan Ini vs Akumulasi YTD</em>, jumlah KPI <em>On Track / Warning / Critical</em>, dan status validasi <em>Total Bobot 100%</em>.</li>
-              <li><strong>Grafik Bar Progres Per Bulan Interaktif (Jan&ndash;Des):</strong> Klik batang bulan mana pun pada grafik untuk langsung menampilkan daftar KPI yang berstatus <strong>Warning (Kuning)</strong> atau <strong>Critical (Merah)</strong> beserta rincian <em>Problem Identification</em>, <em>Corrective Action</em>, dan <em>Need Support BOD</em> pada bulan tersebut.</li>
-              <li><strong>Daftar KPI Warning/Merah, Scorecard Lengkap &amp; Cetak Laporan Divisi:</strong> Klik tombol <strong>Cetak Laporan Divisi</strong> di bagian atas modal untuk mengekspor laporan PDF A4 Landscape khusus divisi tersebut, atau klik <strong>Input KPI Divisi</strong> untuk langsung menuju spreadsheet pengisian divisi terkait.</li>
+              <li><strong>Speedometer &amp; Gauge Meter Divisi:</strong> Menampilkan skor aktif divisi beserta komposisi KPI Hijau&ndash;Kuning&ndash;Merah, perbandingan <em>Bulan Ini vs Akumulasi YTD</em>, dan status validasi <em>Total Bobot 100%</em>.</li>
+              <li><strong>Grafik Bar Progres Per Bulan &amp; Heatmap Skor KPI (Jan&ndash;Des):</strong> Klik batang bulan pada grafik untuk melihat daftar KPI <strong>Warning</strong> / <strong>Critical</strong> beserta rincian <em>Need Support (BOD / Divisi / PIC)</em>, atau tinjau <strong>Heatmap Skor KPI Bulanan</strong> divisi (juga tersedia via tab divisi pada Heatmap Executive Dashboard).</li>
+              <li><strong>Scorecard Mendatar, Hide/Show Tagging &amp; Cetak Laporan Divisi:</strong> Nama KPI &amp; atribut tampil mendatar dan metrik tersusun kiri-ke-kanan, dilengkapi tombol <strong>Sembunyikan / Tampilkan Tagging</strong>, <strong>Cetak Laporan Divisi</strong> (PDF A4 Landscape), dan <strong>Input KPI Divisi</strong>.</li>
             </ul>
           </div>
         </div>
@@ -1056,9 +1057,9 @@ node server.js
               Klik salah satu atau beberapa <strong>Quick-Tag Chips</strong> (misal: <code>Kendala Vendor / Sparepart</code>,
               <code>Keterbatasan Man-Power</code>, <code>Butuh Keputusan / Capex BOD</code>) untuk menempelkan tag
               terstandar, lalu lengkapi <strong>Problem Identification</strong>, <strong>Corrective Action</strong>,
-              <strong>Need Support (Eskalasi BOD)</strong>, serta metadata tiket: <strong>PIC Tindak Lanjut</strong>,
+              <strong>Need Support (BOD / Departemen / Divisi / PIC Langsung)</strong> dengan tombol pilihan target cepat, serta metadata tiket: <strong>PIC Tindak Lanjut</strong>,
               <strong>Due Date</strong>, dan <strong>Status Tiket</strong> (<code>Open</code> / <code>In Progress</code> /
-              <code>Closed</code>). Tiket yang belum berstatus <code>Closed</code> akan otomatis muncul kembali sebagai
+              <code>Closed</code>). Di kolom Target juga tersedia tombol <strong>Kunci / Buka Kunci Target</strong> tahunan dan <strong>Revisi Darurat (s/d Des)</strong> untuk memperbarui target dari bulan berjalan hingga Desember. Tiket yang belum berstatus <code>Closed</code> otomatis muncul kembali sebagai
               <strong>Pengingat Carry-Over</strong> pada bulan berikutnya.
             </p>
           </div>
@@ -1294,10 +1295,10 @@ node server.js
           Saat masuk ke <code>/app</code> untuk pertama kali pada setiap fase, sistem otomatis menampilkan
           <strong>Panduan Cepat Interaktif</strong> sesuai peran Anda (<code>CPMD_ADMIN</code>, <code>DIV_LEADER</code>,
           atau <code>EXECUTIVE</code>). Anda dapat memutar ulang tur ini kapan saja melalui tombol <strong>Panduan
-          Cepat</strong> di bilah atas (navigasi keyboard: <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> dan <kbd>Esc</kbd>).
-          Fitur bertahap (<code>RAHMA_ROLLOUT_PHASE=1|2|3</code>) yang ditandai <span class="pill pill-blue">Segera Hadir</span>
-          dapat langsung diuji coba melalui tombol <strong>Aktifkan Pratinjau Fitur Ini</strong> atau toggle
-          <strong>Mode Penuh</strong> di Pengaturan Akun.
+          Cepat</strong> di bilah atas atau membuka <code>/app?reset=1</code> (navigasi keyboard: <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> dan <kbd>Esc</kbd>).
+          Pada <strong>Fase 1</strong>, antarmuka menggunakan <strong>Light Mode &amp; Night-Comfort Dark Mode</strong> yang bersih dengan warna atribut standar terkunci
+          (<span class="pill pill-blue">1. Finance</span>, <span class="pill pill-blue">2. Customer</span>, <span class="pill pill-blue">3. Internal Process</span>, <span class="pill pill-blue">4. Learning &amp; Growth</span>).
+          Fitur Fase 2 dapat dicoba melalui tombol <strong>Preview Fitur Fase Selanjutnya</strong>, sedangkan fitur Fase 3 tetap terkunci hingga Fase 2 diimplementasikan.
         </p>
       </div>
 
