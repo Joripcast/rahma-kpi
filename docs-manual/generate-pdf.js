@@ -73,7 +73,14 @@ async function captureApplicationScreenshots(browser) {
   }
   await page.waitForURL('**/app**', { timeout: 15000 });
   await page.waitForSelector('#corporateGaugeContainer svg', { timeout: 15000 });
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(700);
+
+  // Tutup Quick Tutorial otomatis jika muncul saat kunjungan pertama
+  await page.evaluate(() => {
+    const skipBtn = document.getElementById('btnTutorialSkip');
+    if (skipBtn) skipBtn.click();
+  });
+  await page.waitForTimeout(250);
 
   // Pastikan Mode Terang aktif terlebih dahulu
   await page.evaluate(() => {
@@ -134,14 +141,10 @@ async function captureApplicationScreenshots(browser) {
   await page.waitForTimeout(500);
   await page.screenshot({ path: path.join(SCREENSHOTS_DIR, '08-cpmd-hub-kamus.png') });
 
-  console.log('📸 [9/10] Mengambil screenshot Menu Atribut KPI & Studio Warna HEX...');
+  console.log('📸 [9/10] Mengambil screenshot Menu Atribut KPI & Warna Standar...');
   await page.click('.nav-btn[data-tab="attributes"]');
   await page.waitForTimeout(450);
-  await page.click('#btnOpenNewAttrModal');
-  await page.waitForTimeout(400);
   await page.screenshot({ path: path.join(SCREENSHOTS_DIR, '09-attributes-hex-studio.png') });
-  await page.click('[data-close-modal="attrCrudModalOverlay"]');
-  await page.waitForTimeout(300);
 
   console.log('📸 [10/10] Mengambil screenshot Modal Pengaturan Akun & Keamanan OTP...');
   await page.click('#userProfileCard');
