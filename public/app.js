@@ -5401,32 +5401,32 @@ function positionTutorialStep() {
     spotlight.style.width = `${sWidth}px`;
     spotlight.style.height = `${sHeight}px`;
 
-    // Position 4 blur/dim panes around the spotlight cutout so the target stays 100% sharp
-    if (dimTop && dimBottom && dimLeft && dimRight) {
+    // Use an evenodd rounded-rect clip-path cutout on a single full-screen blur pane
+    // so the unblurred clear area matches the rounded spotlight border-radius (15px)
+    if (dimTop) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const r = Math.min(15, sWidth / 2, sHeight / 2);
+      const x = sLeft;
+      const y = sTop;
+      const w = sWidth;
+      const h = sHeight;
+      const outer = `M0,0 H${vw} V${vh} H0 Z`;
+      const inner =
+        `M${x + r},${y} H${x + w - r} ` +
+        `A${r},${r} 0 0 1 ${x + w},${y + r} ` +
+        `V${y + h - r} ` +
+        `A${r},${r} 0 0 1 ${x + w - r},${y + h} ` +
+        `H${x + r} ` +
+        `A${r},${r} 0 0 1 ${x},${y + h - r} ` +
+        `V${y + r} ` +
+        `A${r},${r} 0 0 1 ${x + r},${y} Z`;
       dimTop.style.display = 'block';
-      dimTop.style.top = '0px';
-      dimTop.style.left = '0px';
-      dimTop.style.width = '100vw';
-      dimTop.style.height = `${sTop}px`;
-
-      dimBottom.style.display = 'block';
-      dimBottom.style.top = `${sBottom}px`;
-      dimBottom.style.left = '0px';
-      dimBottom.style.width = '100vw';
-      dimBottom.style.height = `${Math.max(0, window.innerHeight - sBottom)}px`;
-
-      dimLeft.style.display = 'block';
-      dimLeft.style.top = `${sTop}px`;
-      dimLeft.style.left = '0px';
-      dimLeft.style.width = `${sLeft}px`;
-      dimLeft.style.height = `${sHeight}px`;
-
-      dimRight.style.display = 'block';
-      dimRight.style.top = `${sTop}px`;
-      dimRight.style.left = `${sRight}px`;
-      dimRight.style.width = `${Math.max(0, window.innerWidth - sRight)}px`;
-      dimRight.style.height = `${sHeight}px`;
+      dimTop.style.clipPath = `path(evenodd, "${outer} ${inner}")`;
     }
+    if (dimBottom) dimBottom.style.display = 'none';
+    if (dimLeft) dimLeft.style.display = 'none';
+    if (dimRight) dimRight.style.display = 'none';
 
     const cardWidth = Math.min(440, window.innerWidth * 0.92);
     const cardHeight = card.offsetHeight || 220;
@@ -5443,16 +5443,13 @@ function positionTutorialStep() {
     card.style.transform = 'none';
   } else {
     if (spotlight) spotlight.style.display = 'none';
-    if (dimTop && dimBottom && dimLeft && dimRight) {
+    if (dimTop) {
       dimTop.style.display = 'block';
-      dimTop.style.top = '0px';
-      dimTop.style.left = '0px';
-      dimTop.style.width = '100vw';
-      dimTop.style.height = '100vh';
-      dimBottom.style.display = 'none';
-      dimLeft.style.display = 'none';
-      dimRight.style.display = 'none';
+      dimTop.style.clipPath = 'none';
     }
+    if (dimBottom) dimBottom.style.display = 'none';
+    if (dimLeft) dimLeft.style.display = 'none';
+    if (dimRight) dimRight.style.display = 'none';
     card.style.top = '50%';
     card.style.left = '50%';
     card.style.transform = 'translate(-50%, -50%)';
