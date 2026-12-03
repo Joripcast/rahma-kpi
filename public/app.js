@@ -1588,7 +1588,7 @@ function renderAttributesStudioView() {
   catalog.innerHTML = attrs
     .map((a) => {
       const acc = a.accent || computeClientHexAccent(a.hex_color);
-      const borderStyle = isPhase2Unlocked ? `border-left:6px solid ${acc.hex}` : 'border-left:4px solid var(--primary)';
+      const borderStyle = `border-left:6px solid ${acc.hex}`;
       const badgeMarkup = isPhase2Unlocked
         ? `
               <span class="attr-badge-solid" style="background:${acc.hex};color:${acc.textOnSolid}">
@@ -1599,7 +1599,7 @@ function renderAttributesStudioView() {
                 Soft Badge
               </span>`
         : `
-              <span class="attr-badge-solid" style="background:var(--primary);color:#ffffff">
+              <span class="attr-badge-solid" style="background:${acc.hex};color:${acc.textOnSolid}">
                 ${escapeHtml(a.name)}
               </span>
               <span class="phase-soon-pill">Terkunci &bull; Fase 1</span>`;

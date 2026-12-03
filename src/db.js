@@ -354,23 +354,23 @@ async function seedInitialDataIfEmpty() {
     {
       id: 'attr-fin',
       attribute_group: 'PERSPECTIVE',
-      name: 'Financial Perspective',
+      name: 'Finance',
       hex_color: '#0D9488',
-      description: 'Metrik pertumbuhan pendapatan, arus kas, dan efisiensi biaya PT GSI.'
+      description: '1. FINANCE — Metrik pertumbuhan pendapatan, arus kas, dan efisiensi biaya PT GSI.'
     },
     {
       id: 'attr-cust',
       attribute_group: 'PERSPECTIVE',
-      name: 'Customer & SLA',
+      name: 'Customer',
       hex_color: '#2563EB',
-      description: 'Kepuasan pelanggan B2B, ketepatan waktu layanan, dan retensi kontrak.'
+      description: '2. CUSTOMER — Kepuasan pelanggan B2B, ketepatan waktu layanan, dan retensi kontrak.'
     },
     {
       id: 'attr-ops',
       attribute_group: 'PERSPECTIVE',
-      name: 'Internal Process & Ops',
+      name: 'Internal Process',
       hex_color: '#7C3AED',
-      description: 'Kesiapan alat/armada, keandalan sistem, dan produktivitas proses internal.'
+      description: '3. INTERNAL PROCESS — Kesiapan alat/armada, keandalan sistem, dan produktivitas proses internal.'
     },
     {
       id: 'attr-hse',
@@ -780,11 +780,19 @@ async function syncStrategic2026Catalog() {
   const attrIdMap = new Map();
   for (const a of STRATEGIC_ATTRIBUTES) {
     const existingAttr = await db.get(
-      `SELECT id FROM kpi_attributes WHERE id = $1 OR LOWER(name) = LOWER($2) LIMIT 1`,
+      `SELECT id, name FROM kpi_attributes WHERE id = $1 OR LOWER(name) = LOWER($2) LIMIT 1`,
       a.id,
       a.name
     );
     if (existingAttr) {
+      if (['attr-fin', 'attr-cust', 'attr-ops', 'attr-lg'].includes(existingAttr.id)) {
+        await db.run(
+          `UPDATE kpi_attributes SET name = $1, description = $2 WHERE id = $3`,
+          a.name,
+          a.description,
+          existingAttr.id
+        );
+      }
       attrIdMap.set(a.id, existingAttr.id);
     } else {
       await db.run(
@@ -964,6 +972,35 @@ async function authenticateUser(email, password) {
   return safeUser;
 }
 
+const PERSPECTIVE_PRIORITY_ORDER = {
+  'attr-fin': 1,
+  'attr-cust': 2,
+  'attr-ops': 3,
+  'attr-lg': 4
+};
+
+function getAttributePriorityRank(attr) {
+  if (!attr) return 999;
+  if (PERSPECTIVE_PRIORITY_ORDER[attr.id] !== undefined) {
+    return PERSPECTIVE_PRIORITY_ORDER[attr.id];
+  }
+  const nameNorm = String(attr.name || '').trim().toLowerCase();
+  if (nameNorm === 'finance' || nameNorm === 'financial perspective') return 1;
+  if (nameNorm === 'customer' || nameNorm === 'customer & sla') return 2;
+  if (nameNorm === 'internal process' || nameNorm === 'internal process & ops') return 3;
+  if (nameNorm === 'learning & growth') return 4;
+  return 999;
+}
+
+function compareAttributesByPriority(a, b) {
+  const rankA = getAttributePriorityRank(a);
+  const rankB = getAttributePriorityRank(b);
+  if (rankA !== rankB) return rankA - rankB;
+  const groupCmp = String(a.attribute_group || '').localeCompare(String(b.attribute_group || ''));
+  if (groupCmp !== 0) return groupCmp;
+  return String(a.name || '').localeCompare(String(b.name || ''));
+}
+
 async function getAllAttributes() {
   const rows = await db.all(
     `SELECT a.*,
@@ -972,12 +1009,14 @@ async function getAllAttributes() {
      ORDER BY a.attribute_group ASC, a.name ASC`
   );
 
-  return rows.map((r) => ({
-    ...r,
-    usage_count: Number(r.usage_count || 0),
-    is_active: Boolean(r.is_active),
-    accent: computeHexAccentMeta(r.hex_color)
-  }));
+  return rows
+    .map((r) => ({
+      ...r,
+      usage_count: Number(r.usage_count || 0),
+      is_active: Boolean(r.is_active),
+      accent: computeHexAccentMeta(r.hex_color)
+    }))
+    .sort(compareAttributesByPriority);
 }
 
 async function getEnrichedKpis({ departmentId = null, year = 2026, month = 11 } = {}) {
@@ -1019,8 +1058,8 @@ async function getEnrichedKpis({ departmentId = null, year = 2026, month = 11 } 
     recordsByKpi.get(rec.kpi_id).push(rec);
   }
 
-  return kpis.map((kpi) => {
-    const attributes = assignByKpi.get(kpi.id) || [];
+  const enriched = kpis.map((kpi) => {
+    const attributes = (assignByKpi.get(kpi.id) || []).slice().sort(compareAttributesByPriority);
     const primaryAccent = attributes[0]?.accent || computeHexAccentMeta('#2563EB');
     const monthlyRecords = recordsByKpi.get(kpi.id) || [];
 
@@ -1158,6 +1197,15 @@ async function getEnrichedKpis({ departmentId = null, year = 2026, month = 11 } 
         };
       })
     };
+  });
+
+  return enriched.sort((a, b) => {
+    const rankA = getAttributePriorityRank(a.attributes?.[0]);
+    const rankB = getAttributePriorityRank(b.attributes?.[0]);
+    if (rankA !== rankB) return rankA - rankB;
+    const deptCmp = String(a.department_code || '').localeCompare(String(b.department_code || ''));
+    if (deptCmp !== 0) return deptCmp;
+    return String(a.code || '').localeCompare(String(b.code || ''));
   });
 }
 

@@ -9,21 +9,21 @@ const STRATEGIC_ATTRIBUTES = [
   {
     id: 'attr-fin',
     attribute_group: 'PERSPECTIVE',
-    name: 'Financial Perspective',
+    name: 'Finance',
     hex_color: '#0D9488',
-    description: '1. FINANCIAL — Pertumbuhan pendapatan, profitabilitas, dan kolektibilitas piutang (AR).'
+    description: '1. FINANCE — Pertumbuhan pendapatan, profitabilitas, dan kolektibilitas piutang (AR).'
   },
   {
     id: 'attr-cust',
     attribute_group: 'PERSPECTIVE',
-    name: 'Customer & SLA',
+    name: 'Customer',
     hex_color: '#2563EB',
     description: '2. CUSTOMER — Monetisasi produk digital, kepuasan pelanggan, dan ekspansi Non-AHEMCE.'
   },
   {
     id: 'attr-ops',
     attribute_group: 'PERSPECTIVE',
-    name: 'Internal Process & Ops',
+    name: 'Internal Process',
     hex_color: '#7C3AED',
     description: '3. INTERNAL PROCESS — Operational excellence, kepatuhan operasional, dan public contribution.'
   },
