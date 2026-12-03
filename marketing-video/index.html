@@ -174,7 +174,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 10px 18px;
       padding: 10px 14px;
       border-radius: 12px;
       background: #f8fafc;
@@ -189,12 +189,24 @@
     }
 
     .toolbar-label {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       color: var(--muted);
-      margin-right: 4px;
+      margin-right: 2px;
+    }
+
+    .btn.sm {
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 8px;
+    }
+
+    .stage-header-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     #motionCanvas {
@@ -371,8 +383,10 @@
 
     <!-- 2. CODE-BASED ANIMATED VIDEO STAGE -->
     <section class="section-card">
-      <div class="section-label-row">
-        <h2 id="stageHeading">Animated Campus Intro Video (16:9 &bull; 1920&times;1080) <span class="tag-chip">Hook &bull; Venn &bull; Micro-UI &bull; Cuts</span></h2>
+      <div class="stage-header-stack">
+        <div class="section-label-row">
+          <h2 id="stageHeading">RAHMA Governance Intro Video (16:9 &bull; 1920&times;1080) <span class="tag-chip">Hook &bull; Venn &bull; Micro-UI &bull; Cuts</span></h2>
+        </div>
         <div class="scene-pills" id="scenePills">
           <button type="button" class="scene-pill active" data-time="0">0. Hook</button>
           <button type="button" class="scene-pill" data-time="2.2">1. Venn Intro</button>
@@ -389,16 +403,22 @@
       <div class="studio-toolbar">
         <div class="toolbar-group" aria-label="Video Cut Mode">
           <span class="toolbar-label">Versi:</span>
-          <button type="button" class="btn mode-btn active" data-mode="full">Full (29.8s)</button>
-          <button type="button" class="btn mode-btn" data-mode="user">User / Divisi (12s)</button>
-          <button type="button" class="btn mode-btn" data-mode="cpmd">CPMD (12s)</button>
-          <button type="button" class="btn mode-btn" data-mode="bod">BOD / Direksi (12s)</button>
+          <button type="button" class="btn sm mode-btn active" data-mode="full">Full (29.8s)</button>
+          <button type="button" class="btn sm mode-btn" data-mode="user">User / Divisi (12s)</button>
+          <button type="button" class="btn sm mode-btn" data-mode="cpmd">CPMD (12s)</button>
+          <button type="button" class="btn sm mode-btn" data-mode="bod">BOD / Direksi (12s)</button>
         </div>
-        <div class="toolbar-group" aria-label="Aspect Ratio &amp; Audio">
+        <div class="toolbar-group" aria-label="Aspect Ratio">
           <span class="toolbar-label">Rasio:</span>
-          <button type="button" class="btn ratio-btn active" data-ratio="16:9">16:9</button>
-          <button type="button" class="btn ratio-btn" data-ratio="9:16">9:16 Reels</button>
-          <button type="button" class="btn" id="btnToggleAudio" title="Sync Web Audio beat &amp; cut SFX">SFX Audio: Off</button>
+          <button type="button" class="btn sm ratio-btn active" data-ratio="16:9">16:9</button>
+          <button type="button" class="btn sm ratio-btn" data-ratio="9:16">9:16 Reels</button>
+        </div>
+        <div class="toolbar-group" aria-label="Audio &amp; BGM">
+          <span class="toolbar-label">Audio:</span>
+          <button type="button" class="btn sm" id="btnToggleBgm" title="Nostalgic Fmaj9–Am9 Synth BGM (or custom track)">BGM: Off</button>
+          <button type="button" class="btn sm" id="btnUploadBgm" title="Upload custom MP3/WAV BGM">+ Custom BGM</button>
+          <input type="file" id="bgmFileInput" accept="audio/*" hidden />
+          <button type="button" class="btn sm" id="btnToggleAudio" title="Sync Web Audio beat &amp; cut SFX">SFX: Off</button>
         </div>
       </div>
 
@@ -454,11 +474,17 @@
       offTint.height = H;
       const ctxTint = offTint.getContext('2d');
 
-      // Web Audio API Beat & Hard-Cut SFX Synthesizer
+      // Web Audio API Beat, BGM & Hard-Cut SFX Synthesizer
       let audioEnabled = false;
+      let bgmEnabled = false;
+      let customBgmUrl = null;
+      let customBgmEl = null;
+      let customBgmSource = null;
+      let bgmGain = null;
       let audioCtx = null;
       let audioDest = null;
       let lastTriggerKey = '';
+      let lastBgmStep = -1;
 
       function ensureAudio() {
         if (!audioCtx) {
@@ -466,11 +492,130 @@
           if (!AudioCtor) return null;
           audioCtx = new AudioCtor();
           audioDest = audioCtx.createMediaStreamDestination();
+          bgmGain = audioCtx.createGain();
+          bgmGain.gain.value = 0.28;
+          bgmGain.connect(audioCtx.destination);
+          bgmGain.connect(audioDest);
         }
         if (audioCtx.state === 'suspended') {
           audioCtx.resume().catch(() => {});
         }
         return audioCtx;
+      }
+
+      function playBgmStep(stepIdx) {
+        if (!bgmEnabled || customBgmUrl || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          const stepInBar = stepIdx % 16; // 16 eighth-notes = 2 bars at 124 BPM
+          const barIdx = Math.floor(stepIdx / 8) % 4;
+
+          // Memorable, sincere, bigger-than-life & nostalgic progression:
+          // IVmaj9 (Fmaj9) -> I/3 (Cmaj7/E) -> V6 (G6) -> vi9 (Am9)
+          const bassFreqs = [174.61, 164.81, 196.00, 110.00];
+          const padChords = [
+            [220.00, 261.63, 329.63, 392.00], // Fmaj9 (A3-C4-E4-G4)
+            [196.00, 261.63, 329.63, 493.88], // Cmaj7/E (G3-C4-E4-B4)
+            [246.94, 293.66, 329.63, 392.00], // G6 (B3-D4-E4-G4)
+            [220.00, 261.63, 329.63, 493.88]  // Am9 (A3-C4-E4-B4)
+          ];
+          const arpChords = [
+            [349.23, 440.00, 523.25, 783.99], // Fmaj9 shimmer
+            [329.63, 392.00, 493.88, 659.25], // Cmaj7/E shimmer
+            [293.66, 392.00, 493.88, 659.25], // G6 shimmer
+            [329.63, 440.00, 493.88, 523.25]  // Am9 shimmer
+          ];
+
+          // 0. Lush bigger-than-life warm synth pad on the start of each chord (every 8 steps)
+          if (stepIdx % 8 === 0) {
+            padChords[barIdx].forEach((freq, pIdx) => {
+              const padOsc = audioCtx.createOscillator();
+              const padFilter = audioCtx.createBiquadFilter();
+              const padGain = audioCtx.createGain();
+              padOsc.type = pIdx % 2 === 0 ? 'sawtooth' : 'triangle';
+              padOsc.frequency.setValueAtTime(freq, now);
+              padOsc.detune.setValueAtTime(pIdx % 2 === 0 ? -6 : 6, now);
+              padFilter.type = 'lowpass';
+              padFilter.frequency.setValueAtTime(950, now);
+              padFilter.frequency.linearRampToValueAtTime(1450, now + 0.9);
+              padGain.gain.setValueAtTime(0.001, now);
+              padGain.gain.linearRampToValueAtTime(0.032, now + 0.35);
+              padGain.gain.exponentialRampToValueAtTime(0.001, now + 1.9);
+              padOsc.connect(padFilter);
+              padFilter.connect(padGain);
+              padGain.connect(bgmGain);
+              padOsc.start(now);
+              padOsc.stop(now + 1.95);
+            });
+          }
+
+          // 1. Punchy 4-on-the-floor kick on every quarter note (even steps)
+          if (stepInBar % 2 === 0) {
+            const kickOsc = audioCtx.createOscillator();
+            const kickGain = audioCtx.createGain();
+            kickOsc.type = 'sine';
+            kickOsc.frequency.setValueAtTime(118, now);
+            kickOsc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+            kickGain.gain.setValueAtTime(0.22, now);
+            kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            kickOsc.connect(kickGain);
+            kickGain.connect(bgmGain);
+            kickOsc.start(now);
+            kickOsc.stop(now + 0.14);
+          }
+
+          // 2. Crisp off-beat hi-hat on odd steps
+          if (stepInBar % 2 === 1) {
+            const bufLen = Math.floor(audioCtx.sampleRate * 0.045);
+            const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+            const hat = audioCtx.createBufferSource();
+            hat.buffer = buf;
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.value = 6500;
+            const hatGain = audioCtx.createGain();
+            hatGain.gain.setValueAtTime(0.08, now);
+            hatGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+            hat.connect(filter);
+            filter.connect(hatGain);
+            hatGain.connect(bgmGain);
+            hat.start(now);
+          }
+
+          // 3. Warm rhythmic bass pulse
+          if (stepInBar % 2 === 0 || stepInBar % 8 === 7) {
+            const bassOsc = audioCtx.createOscillator();
+            const bassGain = audioCtx.createGain();
+            bassOsc.type = 'triangle';
+            bassOsc.frequency.setValueAtTime(bassFreqs[barIdx], now);
+            bassGain.gain.setValueAtTime(0.14, now);
+            bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+            bassOsc.connect(bassGain);
+            bassGain.connect(bgmGain);
+            bassOsc.start(now);
+            bassOsc.stop(now + 0.2);
+          }
+
+          // 4. Bright arpeggiated synth pluck
+          const chord = arpChords[barIdx];
+          const noteFreq = chord[stepIdx % chord.length];
+          const arpOsc = audioCtx.createOscillator();
+          const arpFilter = audioCtx.createBiquadFilter();
+          const arpGain = audioCtx.createGain();
+          arpOsc.type = 'triangle';
+          arpOsc.frequency.setValueAtTime(noteFreq, now);
+          arpFilter.type = 'lowpass';
+          arpFilter.frequency.setValueAtTime(2200, now);
+          arpGain.gain.setValueAtTime(0.09, now);
+          arpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+          arpOsc.connect(arpFilter);
+          arpFilter.connect(arpGain);
+          arpGain.connect(bgmGain);
+          arpOsc.start(now);
+          arpOsc.stop(now + 0.22);
+        } catch (_) {}
       }
 
       function playCutSfx(kind = 'cut') {
@@ -805,6 +950,16 @@
         }
       }
 
+      function fillTextFit(text, x, y, maxWidth, weight, baseSize, family = 'Figtree, sans-serif') {
+        let size = baseSize;
+        ctx.font = `${weight} ${size}px ${family}`;
+        while (size > 14 && ctx.measureText(text).width > maxWidth) {
+          size -= 1;
+          ctx.font = `${weight} ${size}px ${family}`;
+        }
+        ctx.fillText(text, x, y);
+      }
+
       function drawMiniSpeedometer(cx, cy, r, progress) {
         const p = clamp01(progress);
         const startAng = Math.PI;
@@ -826,7 +981,7 @@
         const ang = startAng + val * Math.PI;
         ctx.beginPath();
         ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + Math.cos(ang) * (r * 0.78), cy + Math.sin(ang) * (r * 0.78));
+        ctx.lineTo(cx + Math.cos(ang) * (r * 0.72), cy + Math.sin(ang) * (r * 0.72));
         ctx.strokeStyle = PALETTE.ink;
         ctx.lineWidth = 4;
         ctx.lineCap = 'round';
@@ -839,8 +994,8 @@
 
         ctx.textAlign = 'center';
         ctx.fillStyle = PALETTE.petrol;
-        ctx.font = `800 ${Math.round(r * 0.36)}px "Bricolage Grotesque", sans-serif`;
-        ctx.fillText(`${Math.round(val * 100)}%`, cx, cy - r * 0.28);
+        ctx.font = `800 ${Math.round(r * 0.34)}px "Bricolage Grotesque", sans-serif`;
+        ctx.fillText(`${Math.round(val * 100)}%`, cx, cy + Math.round(r * 0.34));
         ctx.restore();
       }
 
@@ -1003,40 +1158,40 @@
         const isPortrait = H > W;
         const specs = {
           user: {
-            hook1: ['Masih kejar-kejaran', 'file Excel tiap bulan?'],
-            hook2: ['Upload salah format?', 'Revisi bolak-balik?'],
-            roleBadge: 'UNTUK USER / DIVISI',
-            hero1: 'Upload Excel Anti-Error,',
-            hero2: 'Langsung Tervalidasi.',
-            cardTitle: 'Smart Excel Dry-Run (.xlsx)',
-            cardSub: 'Cek format & angka otomatis sebelum disimpan',
+            hook1: ['Masih kejar-kejaran', 'kompilasi Excel & slide?'],
+            hook2: ['Upload salah format?', 'Tiket mitigasi tercecer?'],
+            roleBadge: 'DIV_LEADER • USER / DIVISI',
+            hero1: 'Smart Excel Dry-Run,',
+            hero2: 'Mitigasi & Carry-Over.',
+            cardTitle: 'Validasi .xlsx 2-Sheet & HTTP 422',
+            cardSub: 'Cek polaritas, skor Cap 120% & Quick-Tag sebelum commit',
             widget: 'dryrun',
-            slogans: ['TINGGAL INPUT!', 'GASPOL DATAMU!', '0 RIBET!'],
+            slogans: ['TINGGAL INPUT!', 'GASPOL DATAMU!', '0 ERROR!'],
             cta: 'Coba Dry-Run Excel Pertama Anda Hari Ini  •  rahma-kpi'
           },
           cpmd: {
-            hook1: ['Bobot KPI tidak 100%?', 'Scope divisi tercecer?'],
-            hook2: ['24 KPI. 12 Divisi.', 'Harus presisi!'],
-            roleBadge: 'UNTUK CPMD ADMIN',
-            hero1: 'Satu Katalog 24 KPI,',
-            hero2: 'Bobot 100% Terkunci.',
-            cardTitle: 'Heatmap 12 Bulan Terstruktur',
-            cardSub: 'Pantau kepatuhan & kelengkapan tiap divisi',
+            hook1: ['24 KPI Strategic 2026.', '*CLA & Campuran tercecer?'],
+            hook2: ['4 Perspektif GSI.', 'Harus presisi 100%!'],
+            roleBadge: 'CPMD_ADMIN • PT GSI',
+            hero1: 'Katalog *CLA GSI 2026,',
+            hero2: 'Target Lock s/d Desember.',
+            cardTitle: '4 Perspektif & Revisi Darurat',
+            cardSub: 'Company, Dept, Campuran • Lock/Unlock & Auto-Backup',
             widget: 'heatmap',
-            slogans: ['TERKONTROL PENUH!', 'DATAMU 120 KM/JAM', 'TANPA CELAH!'],
-            cta: 'Kelola Katalog & Lock Target KPI Sekarang  •  rahma-kpi'
+            slogans: ['TERKONTROL PENUH!', 'DATAMU 120 KM/JAM', 'CAP SCORE 120%!'],
+            cta: 'Kelola Katalog *CLA & Lock Target KPI  •  rahma-kpi'
           },
           bod: {
-            hook1: ['12 Sheet Excel.', 'Mana KPI yang merah?'],
-            hook2: ['Rapat Direksi sebentar lagi.', 'Butuh insight cepat!'],
-            roleBadge: 'UNTUK BOD / DIREKSI',
-            hero1: '1-Glance Speedometer,',
-            hero2: 'Keputusan Seketika.',
-            cardTitle: 'Speedometer & Mitigasi <85%',
-            cardSub: 'Fokus merah + Export Laporan PDF 1-Klik',
+            hook1: ['Slide kuartalan manual.', 'Mana KPI yang merah?'],
+            hook2: ['Butuh BOD Support Hub', '& insight real-time!'],
+            roleBadge: 'EXECUTIVE • BOD / DIREKSI',
+            hero1: 'Speedometer 0%–120%,',
+            hero2: 'BOD Support Hub Terpusat.',
+            cardTitle: 'Komposisi KPI, Fokus Merah & PDF',
+            cardSub: 'Need Support terpusat + One-Click Executive PDF',
             widget: 'speedo',
-            slogans: ['BUAT MEREKA BANGGA!', 'KAPAN LAGI?', '1-KLIK BERES!'],
-            cta: 'Pantau Dashboard & Export PDF 1-Klik  •  rahma-kpi'
+            slogans: ['BUAT MEREKA BANGGA!', 'KAPAN LAGI?', '1-KLIK PDF!'],
+            cta: 'Pantau BOD Support Hub & Export PDF  •  rahma-kpi'
           }
         };
         const sp = specs[mode];
@@ -1170,8 +1325,8 @@
         if (t < 2.2) {
           renderHookScene(
             t,
-            ['Masih kejar-kejaran', 'file Excel tiap bulan?'],
-            ['24 KPI. 12 Divisi.', 'Mana yang merah?']
+            ['Masih kejar-kejaran', 'kompilasi Excel & slide?'],
+            ['24 KPI *CLA GSI 2026.', 'Mana yang merah?']
           );
           return;
         }
@@ -1204,7 +1359,7 @@
             ctx.fillStyle = DARK_COLORS.has(cfg.color5) ? PALETTE.white : PALETTE.ink;
             ctx.font = '700 22px Figtree, sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('CAMPUS PROJECT SHOWCASE', W / 2, H - 70);
+            ctx.fillText('PT GLOBAL SERVICE INDONESIA (GSI)', W / 2, H - 70);
             ctx.restore();
           }
           return;
@@ -1332,9 +1487,9 @@
             ctx.fillText('User Divisi, dan Direksi (BOD).', contentCenterX, lerp(390, isPortrait ? 335 : 395, heroEnter) + yShift);
 
             const roleCards = [
-              { role: 'CPMD ADMIN', l1: 'Katalog 24 KPI & Scope', l2: 'Validasi Bobot 100% & Lock', accent: PALETTE.ocean, delay: 9.15 },
-              { role: 'USER / DIVISI', l1: 'Smart Excel Dry-Run (.xlsx)', l2: 'Input Aktual & Mitigasi <85%', accent: PALETTE.petrol, delay: 9.35 },
-              { role: 'BOD / DIREKSI', l1: 'Speedometer & Heatmap 12 Bln', l2: 'Fokus Merah & PDF 1-Klik', accent: PALETTE.gold, delay: 9.55 }
+              { role: 'CPMD_ADMIN', l1: '24 KPI *CLA GSI & 4 Perspektif', l2: 'Target Lock, Revisi & RBAC', accent: PALETTE.ocean, delay: 9.15 },
+              { role: 'DIV_LEADER', l1: 'Smart Excel (.xlsx) Dry-Run', l2: 'Mitigasi <85% & Carry-Over', accent: PALETTE.petrol, delay: 9.35 },
+              { role: 'EXECUTIVE / BOD', l1: 'BOD Support Hub & Merah', l2: 'Speedometer 120% & PDF 1-Klik', accent: PALETTE.gold, delay: 9.55 }
             ];
 
             if (isPortrait) {
@@ -1348,12 +1503,10 @@
                 drawRoundedRect(cx + 28, cy + 26, 64, 10, 5, c.accent);
                 ctx.textAlign = 'left';
                 ctx.fillStyle = PALETTE.ink;
-                ctx.font = '800 30px Figtree, sans-serif';
-                ctx.fillText(c.role, cx + 28, cy + 82);
+                fillTextFit(c.role, cx + 28, cy + 82, cardW - 56, 800, 30);
                 ctx.fillStyle = '#334155';
-                ctx.font = '600 23px Figtree, sans-serif';
-                ctx.fillText('• ' + c.l1, cx + 28, cy + 132);
-                ctx.fillText('• ' + c.l2, cx + 28, cy + 172);
+                fillTextFit('• ' + c.l1, cx + 28, cy + 132, cardW - 56, 600, 23);
+                fillTextFit('• ' + c.l2, cx + 28, cy + 172, cardW - 56, 600, 23);
               });
             } else {
               const cardW = 395;
@@ -1368,12 +1521,10 @@
                 drawRoundedRect(cx + 26, cy + 28, 64, 10, 5, c.accent);
                 ctx.textAlign = 'left';
                 ctx.fillStyle = PALETTE.ink;
-                ctx.font = '800 28px Figtree, sans-serif';
-                ctx.fillText(c.role, cx + 26, cy + 88);
+                fillTextFit(c.role, cx + 26, cy + 88, cardW - 52, 800, 27);
                 ctx.fillStyle = '#334155';
-                ctx.font = '600 21px Figtree, sans-serif';
-                ctx.fillText('• ' + c.l1, cx + 26, cy + 142);
-                ctx.fillText('• ' + c.l2, cx + 26, cy + 182);
+                fillTextFit('• ' + c.l1, cx + 26, cy + 142, cardW - 52, 600, 20);
+                fillTextFit('• ' + c.l2, cx + 26, cy + 182, cardW - 52, 600, 20);
               });
             }
             ctx.restore();
@@ -1559,9 +1710,9 @@
             ctx.save();
             const kineticColor = DARK_COLORS.has(cfg.bg) ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.10)';
             const rows = [
-              { words: ['CLARITY', '•', 'TELEMETRY', '•', 'ACCOUNTABILITY', '•'], y: (isPortrait ? 240 : 210) + yShift, dir: 1 },
-              { words: ['HEATMAPS', '•', 'TARGET LOCK', '•', 'EXECUTION', '•'], y: (isPortrait ? 335 : 315) + yShift, dir: -1 },
-              { words: ['TRANSPARENCY', '•', 'ACTION', '•', 'IMPACT', '•'], y: (isPortrait ? 430 : 420) + yShift, dir: 1 }
+              { words: ['*CLA GSI 2026', '•', 'CAP SCORE 120%', '•', 'YTD SUM/AVG', '•'], y: (isPortrait ? 240 : 210) + yShift, dir: 1 },
+              { words: ['CARRY-OVER', '•', 'TARGET LOCK', '•', 'BOD SUPPORT HUB', '•'], y: (isPortrait ? 335 : 315) + yShift, dir: -1 },
+              { words: ['HTTP 422 GUARD', '•', 'HMAC-SHA256', '•', 'NIGHT-COMFORT', '•'], y: (isPortrait ? 430 : 420) + yShift, dir: 1 }
             ];
 
             rows.forEach((row, rIdx) => {
@@ -1590,9 +1741,9 @@
             ctx.fillText('Transparansi Penuh, Kontrol Tanpa Celah', contentCenterX, (isPortrait ? 140 : 130) + yShift);
 
             const moreFeatures = [
-              { title: 'Heatmap Per Divisi', sub: 'Skor Bulanan Jan–Des Tiap KPI', accent: cfg.color5, delay: 20.2 },
-              { title: 'Need Support Terarah', sub: 'BOD, Divisi Lain & PIC Langsung', accent: PALETTE.gold, delay: 20.4 },
-              { title: 'Target Lock & Revisi', sub: 'Kunci Tahunan + Revisi s/d Des', accent: PALETTE.sky, delay: 20.6 }
+              { title: 'BOD Support Hub', sub: 'Eskalasi <85% & Carry-Over', accent: cfg.color5, delay: 20.2 },
+              { title: 'Target Lock & Revisi', sub: 'Kunci Tahunan + Revisi s/d Des', accent: PALETTE.gold, delay: 20.4 },
+              { title: 'Defense-in-Depth', sub: 'Next.js 16 • PostgreSQL 18 • RBAC', accent: PALETTE.sky, delay: 20.6 }
             ];
 
             if (isPortrait) {
@@ -1606,11 +1757,9 @@
                 drawRoundedRect(cx + 28, cy + 26, 60, 10, 5, c.accent);
                 ctx.textAlign = 'left';
                 ctx.fillStyle = PALETTE.ink;
-                ctx.font = '700 30px Figtree, sans-serif';
-                ctx.fillText(c.title, cx + 28, cy + 90);
+                fillTextFit(c.title, cx + 28, cy + 90, cardW - 56, 700, 30);
                 ctx.fillStyle = '#334155';
-                ctx.font = '500 22px Figtree, sans-serif';
-                ctx.fillText(c.sub, cx + 28, cy + 140);
+                fillTextFit(c.sub, cx + 28, cy + 140, cardW - 56, 500, 22);
               });
             } else {
               const cardW = 395;
@@ -1625,11 +1774,9 @@
                 drawRoundedRect(cx + 26, cy + 28, 60, 10, 5, c.accent);
                 ctx.textAlign = 'left';
                 ctx.fillStyle = PALETTE.ink;
-                ctx.font = '700 29px Figtree, sans-serif';
-                ctx.fillText(c.title, cx + 26, cy + 94);
+                fillTextFit(c.title, cx + 26, cy + 94, cardW - 52, 700, 26);
                 ctx.fillStyle = '#334155';
-                ctx.font = '500 21px Figtree, sans-serif';
-                ctx.fillText(c.sub, cx + 26, cy + 144);
+                fillTextFit(c.sub, cx + 26, cy + 144, cardW - 52, 500, 20);
               });
             }
             ctx.restore();
@@ -1697,9 +1844,9 @@
             ctx.fillText('Tajam Keputusannya.', contentCenterX, lerp(390, isPortrait ? 335 : 380, heroEnter) + yShift);
 
             const stats = [
-              { title: 'Smart Dry-Run', sub: '24 KPI Tervalidasi', widget: 'dryrun', accent: PALETTE.petrol, delay: 23.9 },
-              { title: 'Heatmap 12 Bln', sub: 'Tren Jan–Des Live', widget: 'heatmap', accent: PALETTE.ocean, delay: 24.1 },
-              { title: 'Speedometer BOD', sub: 'Laporan PDF 1-Klik', widget: 'speedo', accent: PALETTE.gold, delay: 24.3 }
+              { title: 'Smart Dry-Run (.xlsx)', sub: '24 KPI *CLA GSI 2026', widget: 'dryrun', accent: PALETTE.petrol, delay: 23.9 },
+              { title: 'Heatmap 12 Bulan', sub: 'Scope Co / Dept / Campuran', widget: 'heatmap', accent: PALETTE.ocean, delay: 24.1 },
+              { title: 'Speedometer 0–120%', sub: 'Komposisi & PDF 1-Klik', widget: 'speedo', accent: PALETTE.gold, delay: 24.3 }
             ];
 
             if (isPortrait) {
@@ -1745,7 +1892,7 @@
 
                 if (s.widget === 'dryrun') drawMiniDryRun(cx + 24, cy + 145, cardW - 48, 86, wp);
                 else if (s.widget === 'heatmap') drawMiniHeatmap(cx + 24, cy + 135, cardW - 48, 102, wp);
-                else drawMiniSpeedometer(cx + cardW / 2, cy + 236, 84, wp);
+                else drawMiniSpeedometer(cx + cardW / 2, cy + 214, 78, wp);
               });
             }
             ctx.restore();
@@ -1788,6 +1935,14 @@
       }
 
       function checkAudioTriggers(t) {
+        if (bgmEnabled && isPlaying && !customBgmUrl) {
+          // 124 BPM eighth-note step (~0.2419s)
+          const stepIdx = Math.floor(t / (60 / 124 / 2));
+          if (stepIdx !== lastBgmStep) {
+            lastBgmStep = stepIdx;
+            playBgmStep(stepIdx);
+          }
+        }
         if (!audioEnabled || !isPlaying) return;
         const cuts = videoMode === 'full'
           ? [0.0, 1.1, 2.2, 12.8, 14.05, 15.35, 16.6, 17.65, 18.7]
@@ -1839,8 +1994,8 @@
         offTint.width = W; offTint.height = H;
         document.getElementById('videoStageWrap').classList.toggle('portrait', ratio === '9:16');
         document.getElementById('stageHeading').innerHTML = ratio === '9:16'
-          ? 'Animated Reels / TikTok Video (9:16 &bull; 1080&times;1920) <span class="tag-chip">Hook &bull; Venn &bull; Micro-UI &bull; Cuts</span>'
-          : 'Animated Campus Intro Video (16:9 &bull; 1920&times;1080) <span class="tag-chip">Hook &bull; Venn &bull; Micro-UI &bull; Cuts</span>';
+          ? 'RAHMA Governance Reels Video (9:16 &bull; 1080&times;1920) <span class="tag-chip">Hook &bull; Venn &bull; Micro-UI &bull; Cuts</span>'
+          : 'RAHMA Governance Intro Video (16:9 &bull; 1920&times;1080) <span class="tag-chip">Hook &bull; Venn &bull; Micro-UI &bull; Cuts</span>';
         refreshSceneAnchors();
         renderFrame(currentTime);
       }
@@ -1868,7 +2023,53 @@
         });
       });
 
+      const btnToggleBgm = document.getElementById('btnToggleBgm');
+      const btnUploadBgm = document.getElementById('btnUploadBgm');
+      const bgmFileInput = document.getElementById('bgmFileInput');
       const btnToggleAudio = document.getElementById('btnToggleAudio');
+
+      function syncCustomBgmPlayback() {
+        if (!customBgmEl) return;
+        if (bgmEnabled && isPlaying) {
+          customBgmEl.play().catch(() => {});
+        } else {
+          customBgmEl.pause();
+        }
+      }
+
+      btnToggleBgm.addEventListener('click', () => {
+        bgmEnabled = !bgmEnabled;
+        if (bgmEnabled) {
+          ensureAudio();
+          lastBgmStep = -1;
+        }
+        syncCustomBgmPlayback();
+        btnToggleBgm.classList.toggle('active', bgmEnabled);
+        btnToggleBgm.textContent = bgmEnabled ? (customBgmUrl ? 'BGM: Custom On' : 'BGM: On') : 'BGM: Off';
+      });
+
+      btnUploadBgm.addEventListener('click', () => bgmFileInput.click());
+
+      bgmFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        ensureAudio();
+        if (customBgmUrl) URL.revokeObjectURL(customBgmUrl);
+        customBgmUrl = URL.createObjectURL(file);
+        if (!customBgmEl) {
+          customBgmEl = new Audio();
+          customBgmEl.loop = true;
+          customBgmSource = audioCtx.createMediaElementSource(customBgmEl);
+          customBgmSource.connect(bgmGain);
+        }
+        customBgmEl.src = customBgmUrl;
+        customBgmEl.currentTime = currentTime % (customBgmEl.duration || 30);
+        bgmEnabled = true;
+        btnToggleBgm.classList.add('active');
+        btnToggleBgm.textContent = 'BGM: Custom On';
+        syncCustomBgmPlayback();
+      });
+
       btnToggleAudio.addEventListener('click', () => {
         audioEnabled = !audioEnabled;
         if (audioEnabled) {
@@ -1876,12 +2077,13 @@
           playCutSfx('cut');
         }
         btnToggleAudio.classList.toggle('active', audioEnabled);
-        btnToggleAudio.textContent = audioEnabled ? 'SFX Audio: On' : 'SFX Audio: Off';
+        btnToggleAudio.textContent = audioEnabled ? 'SFX: On' : 'SFX: Off';
       });
 
       btnPlayPause.addEventListener('click', () => {
         isPlaying = !isPlaying;
-        if (isPlaying && audioEnabled) ensureAudio();
+        if (isPlaying && (audioEnabled || bgmEnabled)) ensureAudio();
+        syncCustomBgmPlayback();
         syncUi();
       });
 
@@ -1933,7 +2135,7 @@
         exportStatus.textContent = `Recording ${DURATION.toFixed(1)}s (${ratioMode} • ${videoMode}) at 60fps...`;
 
         const stream = canvas.captureStream(60);
-        if (audioEnabled) {
+        if (audioEnabled || bgmEnabled) {
           ensureAudio();
           if (audioDest && audioDest.stream) {
             audioDest.stream.getAudioTracks().forEach((tr) => stream.addTrack(tr));
