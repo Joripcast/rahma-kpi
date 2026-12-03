@@ -1750,8 +1750,10 @@ html[data-theme="dark"] .dept-month-alert-card.is-yellow {
 
 .attr-badges-wrap {
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  gap: 6px;
   margin-top: 6px;
 }
 
@@ -1759,15 +1761,75 @@ html[data-theme="dark"] .dept-month-alert-card.is-yellow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 36px;
+  gap: 6px;
+  min-height: 28px;
   height: auto;
-  padding: 6px 14px;
+  padding: 3px 10px;
   border-radius: var(--radius-ui);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   line-height: 1.3;
+  white-space: nowrap;
   border: 1px solid transparent;
+}
+
+.target-lock-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.btn-target-lock,
+.btn-target-revise {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--text-body);
+  transition: all 0.15s ease;
+}
+
+.btn-target-lock.is-locked {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: var(--warning-text);
+}
+
+.btn-target-revise {
+  background: rgba(220, 38, 38, 0.1);
+  border-color: rgba(220, 38, 38, 0.32);
+  color: var(--danger-text);
+}
+
+.support-target-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.support-target-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid rgba(0, 123, 200, 0.28);
+  background: rgba(0, 123, 200, 0.08);
+  color: var(--primary);
+}
+
+.support-target-chip.selected {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
 }
 
 .hex-dot {
@@ -2078,12 +2140,27 @@ html[data-theme="dark"] .tutorial-progress-pill {
   padding: 16px 20px 16px 24px;
   position: relative;
   display: grid;
-  grid-template-columns: 2.4fr 0.7fr 1.3fr 0.9fr 0.9fr auto;
+  grid-template-columns: 0.9fr 1.4fr 1fr 1fr auto;
   align-items: center;
-  gap: 14px;
+  gap: 10px 14px;
   cursor: pointer;
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
   overflow: hidden;
+}
+
+.kpi-standard-card > div:nth-child(2) {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+html[data-theme="dark"] .kpi-standard-card > div:nth-child(2) {
+  border-bottom-color: rgba(148, 163, 184, 0.16);
 }
 
 .kpi-standard-card:hover {
@@ -2502,19 +2579,30 @@ kbd,
 /* Align inputs across columns based on the tallest attribute label */
 .kpi-row-main {
   display: grid;
-  grid-template-columns: 2.1fr 0.85fr 0.95fr 1fr 1fr 164px;
-  gap: 14px;
+  grid-template-columns: 1fr 1fr 1fr 1fr 176px;
+  gap: 12px 14px;
   align-items: stretch;
 }
 
 .kpi-row-main>div {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: flex-start;
 }
 
 .kpi-row-main>div:first-child {
-  justify-content: center;
+  grid-column: 1 / -1;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+html[data-theme="dark"] .kpi-row-main>div:first-child {
+  border-bottom-color: rgba(148, 163, 184, 0.16);
 }
 
 .kpi-row-main>div>.micro-label {
@@ -3227,31 +3315,114 @@ tr.kpi-clickable-row:hover {
   -webkit-overflow-scrolling: touch;
 }
 
-.kpi-modal-body .detail-section-card table.data-table {
+#kpiDetailModalBody .detail-section-card table.data-table {
   table-layout: fixed;
   width: 100%;
   min-width: 680px;
   font-size: 11.5px;
 }
 
-.kpi-modal-body .detail-section-card table.data-table th,
-.kpi-modal-body .detail-section-card table.data-table td {
+#kpiDetailModalBody .detail-section-card table.data-table th,
+#kpiDetailModalBody .detail-section-card table.data-table td {
   padding: 7px 3px;
 }
 
-.kpi-modal-body .detail-section-card table.data-table th:first-child,
-.kpi-modal-body .detail-section-card table.data-table td:first-child {
+#kpiDetailModalBody .detail-section-card table.data-table th:first-child,
+#kpiDetailModalBody .detail-section-card table.data-table td:first-child {
   width: 108px;
   white-space: normal;
   padding-left: 8px;
 }
 
-.kpi-modal-body .detail-section-card table.data-table .heat-cell {
+#kpiDetailModalBody .detail-section-card table.data-table .heat-cell {
   min-width: 0 !important;
   width: 100%;
   padding: 4px 2px !important;
   font-size: 10.5px;
   min-height: 28px !important;
+}
+
+/* Department Modal 2-Tier Horizontal Scorecard (Nama KPI + Atribut Mendatar, Data Kiri-ke-Kanan) */
+.dept-scorecard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dept-scorecard-item {
+  position: relative;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 12px 16px 12px 18px;
+  background: rgba(255, 255, 255, 0.72);
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.dept-scorecard-item:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="dark"] .dept-scorecard-item {
+  background: rgba(15, 23, 42, 0.65);
+}
+
+.dept-scorecard-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.dept-scorecard-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-h1);
+}
+
+.dept-scorecard-metrics {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 10px;
+  align-items: center;
+  padding-top: 10px;
+}
+
+.dept-scorecard-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dept-scorecard-metric .m-lbl {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-caption);
+}
+
+.dept-scorecard-metric .m-val {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-h1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 900px) {
+  .dept-scorecard-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .detail-section-card h4 {

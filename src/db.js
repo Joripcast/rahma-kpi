@@ -169,6 +169,7 @@ async function initSchema() {
       kpi_scope TEXT NOT NULL DEFAULT 'DEPARTMENT',
       is_cla INTEGER NOT NULL DEFAULT 0,
       strategic_initiative TEXT DEFAULT '',
+      target_locked INTEGER NOT NULL DEFAULT 0,
       is_active INTEGER DEFAULT 1,
       created_at TEXT DEFAULT CURRENT_TIMESTAMP::TEXT
     );
@@ -176,6 +177,7 @@ async function initSchema() {
     ALTER TABLE kpi_dictionary ADD COLUMN IF NOT EXISTS kpi_scope TEXT NOT NULL DEFAULT 'DEPARTMENT';
     ALTER TABLE kpi_dictionary ADD COLUMN IF NOT EXISTS is_cla INTEGER NOT NULL DEFAULT 0;
     ALTER TABLE kpi_dictionary ADD COLUMN IF NOT EXISTS strategic_initiative TEXT DEFAULT '';
+    ALTER TABLE kpi_dictionary ADD COLUMN IF NOT EXISTS target_locked INTEGER NOT NULL DEFAULT 0;
 
     CREATE TABLE IF NOT EXISTS kpi_attribute_assignments (
       kpi_id TEXT NOT NULL REFERENCES kpi_dictionary(id) ON DELETE CASCADE,
@@ -1198,6 +1200,7 @@ async function getEnrichedKpis({ departmentId = null, year = 2026, month = 11 } 
 
     return {
       ...kpi,
+      target_locked: Boolean(kpi.target_locked),
       attributes,
       primaryAccent,
       current: {

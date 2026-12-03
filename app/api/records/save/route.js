@@ -73,12 +73,24 @@ export async function POST(req) {
       return jsonError('Periode pelaporan untuk KPI ini telah dikunci oleh Divisi CPMD.', 423);
     }
 
+    const currentSavedTarget = existing ? Number(existing.target_value) : Number(kpi.baseline_target);
     const effectiveTarget =
       targetValue !== undefined && targetValue !== null && targetValue !== ''
         ? Number(targetValue)
-        : existing
-          ? Number(existing.target_value)
-          : Number(kpi.baseline_target);
+        : currentSavedTarget;
+
+    if (
+      Number(kpi.target_locked) === 1 &&
+      targetValue !== undefined &&
+      targetValue !== null &&
+      targetValue !== '' &&
+      Number(targetValue) !== currentSavedTarget
+    ) {
+      return jsonError(
+        'Target KPI ini sedang dikunci untuk tahun berjalan. Buka kunci target terlebih dahulu sebelum mengubah nilai target.',
+        423
+      );
+    }
 
     if (!Number.isFinite(effectiveTarget)) {
       return jsonError('Nilai Target KPI harus berupa angka yang valid.', 400);
