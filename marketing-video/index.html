@@ -507,26 +507,25 @@
 
       function renderFrame(t) {
         // =====================================================================
-        // SCENE 1 (0.0s - 3.6s): PETROL BG | TWO SHAPES ENLARGE INTO OVERSIZED SHAPES -> INTERSECTION EATS SCREEN (GOLD)
+        // SCENE 1 (0.0s - 3.6s): PETROL BG | TWO SHAPES ENLARGE -> VENN INTERSECTION FILLS SCREEN (GOLD)
         // =====================================================================
         if (t < 3.6) {
           ctx.fillStyle = PALETTE.petrol;
           ctx.fillRect(0, 0, W, H);
 
-          const growP = prog(t, 0.0, 3.55);
-          // Smoothly accelerate from small (1.1x) -> medium overlap -> giant oversized (22x)
-          const scaleA = 1.1 + easeInOutCubic(prog(t, 0.0, 2.0)) * 3.8 + easeInExpo(prog(t, 1.9, 3.55)) * 22;
-          const scaleB = 1.1 + easeInOutCubic(prog(t, 0.0, 2.0)) * 4.0 + easeInExpo(prog(t, 1.9, 3.55)) * 22;
+          const growP = prog(t, 0.0, 3.4);
+          const scaleA = 1.1 + easeInOutCubic(prog(t, 0.0, 1.9)) * 3.8 + easeInExpo(prog(t, 1.85, 3.4)) * 28;
+          const scaleB = 1.1 + easeInOutCubic(prog(t, 0.0, 1.9)) * 4.0 + easeInExpo(prog(t, 1.85, 3.4)) * 28;
 
           renderVennTransition(
-            { path: PATH_R, x: lerp(W * 0.32, W * 0.48, growP), y: H * 0.52, scale: scaleA, rot: -6 },
+            { path: PATH_R, x: lerp(W * 0.32, W * 0.5, growP), y: H * 0.52, scale: scaleA, rot: -6 },
             PALETTE.ocean,
-            { path: PATH_ARCH, x: lerp(W * 0.68, W * 0.52, growP), y: H * 0.48, scale: scaleB, rot: 8 },
+            { path: PATH_ARCH, x: lerp(W * 0.68, W * 0.5, growP), y: H * 0.48, scale: scaleB, rot: 8 },
             PALETTE.ice,
             PALETTE.gold
           );
 
-          if (growP < 0.6) {
+          if (growP < 0.55) {
             ctx.save();
             ctx.fillStyle = PALETTE.white;
             ctx.font = '700 28px Figtree, sans-serif';
@@ -538,7 +537,7 @@
         }
 
         // =====================================================================
-        // SCENE 2 (3.6s - 7.2s): GOLD BG | WORDMARK + GFX | PETROL ∩ OCEAN OVERSIZE -> ICE BLUE EATS SCREEN
+        // SCENE 2 (3.6s - 7.2s): GOLD BG (FULL) | WORDMARK | VENN WIPE -> ICE BLUE
         // =====================================================================
         if (t >= 3.6 && t < 7.2) {
           ctx.fillStyle = PALETTE.gold;
@@ -549,7 +548,6 @@
           const wordH = 220;
           const wordY = lerp(H / 2 + 120, H / 2 - 140, slideIn);
 
-          drawVectorShape(ctx, PATH_R, 110, H - 100, 1.5, PALETTE.petrol, -8);
           drawTintedImage(ctx, wordmarkImg, (W - wordW) / 2, wordY, wordW, wordH, PALETTE.petrol);
 
           ctx.save();
@@ -563,15 +561,15 @@
           );
           ctx.restore();
 
-          if (t >= 5.05) {
-            const wipeP = prog(t, 5.05, 7.15);
-            const sA = 0.8 + easeInOutCubic(prog(t, 5.05, 6.2)) * 3.8 + easeInExpo(prog(t, 6.1, 7.15)) * 22;
-            const sB = 0.8 + easeInOutCubic(prog(t, 5.05, 6.2)) * 3.8 + easeInExpo(prog(t, 6.1, 7.15)) * 22;
+          if (t >= 5.15) {
+            const wipeP = prog(t, 5.15, 7.05);
+            const sA = 0.8 + easeInOutCubic(prog(t, 5.15, 6.15)) * 3.8 + easeInExpo(prog(t, 6.05, 7.05)) * 28;
+            const sB = 0.8 + easeInOutCubic(prog(t, 5.15, 6.15)) * 3.8 + easeInExpo(prog(t, 6.05, 7.05)) * 28;
 
             renderVennTransition(
-              { path: PATH_ARCH, x: lerp(W * 0.30, W * 0.48, wipeP), y: H * 0.48, scale: sA, rot: -10 },
+              { path: PATH_ARCH, x: lerp(W * 0.30, W * 0.5, wipeP), y: H * 0.48, scale: sA, rot: -10 },
               PALETTE.petrol,
-              { path: PATH_R, x: lerp(W * 0.70, W * 0.52, wipeP), y: H * 0.52, scale: sB, rot: 8 },
+              { path: PATH_R, x: lerp(W * 0.70, W * 0.5, wipeP), y: H * 0.52, scale: sB, rot: 8 },
               PALETTE.ocean,
               PALETTE.ice
             );
@@ -580,15 +578,13 @@
         }
 
         // =====================================================================
-        // SCENE 3 (7.2s - 11.0s): ICE BG | BRICOLAGE HERO + FIGTREE CARDS | SKY ∩ GOLD OVERSIZE -> PETROL
+        // SCENE 3 (7.2s - 11.0s): ICE BG (FULL) | BRICOLAGE HERO + FIGTREE CARDS | VENN WIPE -> PETROL
         // =====================================================================
         if (t >= 7.2 && t < 11.0) {
           ctx.fillStyle = PALETTE.ice;
           ctx.fillRect(0, 0, W, H);
 
           const enter = easeOutCubic(prog(t, 7.2, 7.95));
-
-          drawVectorShape(ctx, PATH_ARCH, 105, 100, 1.35, PALETTE.ocean, 14);
 
           drawRoundedRect(W / 2 - 225, 165, 450, 52, 26, PALETTE.petrol);
           ctx.save();
@@ -629,15 +625,15 @@
           });
           ctx.restore();
 
-          if (t >= 8.9) {
-            const wipeP = prog(t, 8.9, 10.95);
-            const sA = 0.8 + easeInOutCubic(prog(t, 8.9, 10.05)) * 3.8 + easeInExpo(prog(t, 9.95, 10.95)) * 22;
-            const sB = 0.8 + easeInOutCubic(prog(t, 8.9, 10.05)) * 3.8 + easeInExpo(prog(t, 9.95, 10.95)) * 22;
+          if (t >= 9.0) {
+            const wipeP = prog(t, 9.0, 10.85);
+            const sA = 0.8 + easeInOutCubic(prog(t, 9.0, 10.0)) * 3.8 + easeInExpo(prog(t, 9.9, 10.85)) * 28;
+            const sB = 0.8 + easeInOutCubic(prog(t, 9.0, 10.0)) * 3.8 + easeInExpo(prog(t, 9.9, 10.85)) * 28;
 
             renderVennTransition(
-              { path: PATH_R, x: lerp(W * 0.30, W * 0.48, wipeP), y: H * 0.5, scale: sA, rot: -8 },
+              { path: PATH_R, x: lerp(W * 0.30, W * 0.5, wipeP), y: H * 0.5, scale: sA, rot: -8 },
               PALETTE.sky,
-              { path: PATH_ARCH, x: lerp(W * 0.70, W * 0.52, wipeP), y: H * 0.5, scale: sB, rot: 10 },
+              { path: PATH_ARCH, x: lerp(W * 0.70, W * 0.5, wipeP), y: H * 0.5, scale: sB, rot: 10 },
               PALETTE.gold,
               PALETTE.petrol
             );
@@ -646,29 +642,29 @@
         }
 
         // =====================================================================
-        // SCENE 4 (11.0s - 14.0s): PETROL BLUE END-CARD WITH ONLY THE 2 VECTOR VENN SHAPES + WORDMARK
+        // SCENE 4 (11.0s - 14.0s): PETROL BLUE END-CARD WITH VENN CORNERS & WORDMARK
         // =====================================================================
         ctx.fillStyle = PALETTE.petrol;
         ctx.fillRect(0, 0, W, H);
 
-        const endEnter = easeOutCubic(prog(t, 11.0, 12.0));
-
+        // Static Venn-esque corner frames (Ocean ∩ Ice = Yellow)
         renderVennTransition(
-          { path: PATH_R, x: lerp(-160, 175, endEnter), y: H - 140, scale: 2.6, rot: -8 },
+          { path: PATH_R, x: 175, y: H - 140, scale: 2.6, rot: -8 },
           PALETTE.ocean,
-          { path: PATH_ARCH, x: lerp(-160, 95, endEnter), y: 120, scale: 2.7, rot: 12 },
+          { path: PATH_ARCH, x: 95, y: 120, scale: 2.7, rot: 12 },
           PALETTE.ice,
           PALETTE.gold
         );
 
         renderVennTransition(
-          { path: PATH_R, x: lerp(W + 160, W - 120, endEnter), y: 130, scale: 2.5, rot: 165 },
+          { path: PATH_R, x: W - 120, y: 130, scale: 2.5, rot: 165 },
           PALETTE.ocean,
-          { path: PATH_ARCH, x: lerp(W + 160, W - 185, endEnter), y: H - 120, scale: 2.6, rot: -14 },
+          { path: PATH_ARCH, x: W - 185, y: H - 120, scale: 2.6, rot: -14 },
           PALETTE.ice,
           PALETTE.gold
         );
 
+        const endEnter = easeOutCubic(prog(t, 11.0, 11.9));
         const lockupY = lerp(H / 2 + 90, H / 2 - 50, endEnter);
         ctx.save();
         ctx.font = '700 96px "Bricolage Grotesque", sans-serif';
