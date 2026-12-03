@@ -6,7 +6,7 @@
   <title>RAHMA — Code-Based Venn Motion Video &amp; Static Brand Banner</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Figtree:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
       --petrol: #145b7f;
@@ -339,10 +339,12 @@
       <div class="section-label-row">
         <h2>Animated Campus Intro Video (16:9 &bull; 1920&times;1080) <span class="tag-chip">Venn Fuse &amp; Enlarge Wipe</span></h2>
         <div class="scene-pills" id="scenePills">
-          <button type="button" class="scene-pill active" data-time="0">1. Venn Fuse &rarr; Gold</button>
-          <button type="button" class="scene-pill" data-time="3.6">2. Wordmark &rarr; Ice</button>
-          <button type="button" class="scene-pill" data-time="7.2">3. Hero &rarr; Petrol</button>
-          <button type="button" class="scene-pill" data-time="11.0">4. Welcome Lockup</button>
+          <button type="button" class="scene-pill active" data-time="0">1. Venn Intro</button>
+          <button type="button" class="scene-pill" data-time="3.4">2. Wordmark</button>
+          <button type="button" class="scene-pill" data-time="6.6">3. CPMD / User / BOD</button>
+          <button type="button" class="scene-pill" data-time="10.6">4. Gaspol Datamu!</button>
+          <button type="button" class="scene-pill" data-time="14.2">5. Features &amp; Wave</button>
+          <button type="button" class="scene-pill" data-time="18.0">6. Welcome Lockup</button>
         </div>
       </div>
 
@@ -351,8 +353,8 @@
       </div>
 
       <div class="timeline-row">
-        <input type="range" id="scrubber" min="0" max="14" step="0.02" value="0" aria-label="Animation timeline scrubber" />
-        <span class="time-readout" id="timeReadout">0.00s / 14.00s</span>
+        <input type="range" id="scrubber" min="0" max="21" step="0.02" value="0" aria-label="Animation timeline scrubber" />
+        <span class="time-readout" id="timeReadout">0.00s / 21.00s</span>
       </div>
 
       <div class="controls-bar">
@@ -374,7 +376,7 @@
 
   <script>
     (() => {
-      const DURATION = 14.0;
+      const DURATION = 21.0;
       const canvas = document.getElementById('motionCanvas');
       const ctx = canvas.getContext('2d');
       const W = 1920;
@@ -479,14 +481,15 @@
       }
 
       function buildVennSceneConfig(bg, nextBg) {
-        const others = shuffle(ALL_BRAND_COLORS.filter((c) => c !== bg && c !== nextBg));
+        const remaining = shuffle(ALL_BRAND_COLORS.filter((c) => c !== bg && c !== nextBg));
         const anchor = EDGE_ANCHORS[Math.floor(Math.random() * EDGE_ANCHORS.length)];
         const randAngle = () => Math.round(Math.random() * 320 - 160);
         return {
           bg,
           nextBg,
-          colorA: others[0],
-          colorB: others[1],
+          colorA: remaining[0],
+          colorB: remaining[1],
+          color5: remaining[2],
           anchor,
           rotA0: randAngle(),
           rotA1: randAngle(),
@@ -502,25 +505,37 @@
           scenePlan = {
             s1: {
               bg: PALETTE.petrol, nextBg: PALETTE.gold,
-              colorA: PALETTE.ocean, colorB: PALETTE.ice,
+              colorA: PALETTE.ocean, colorB: PALETTE.ice, color5: PALETTE.sky,
               anchor: EDGE_ANCHORS[0],
               rotA0: -28, rotA1: 19, rotB0: 64, rotB1: -14
             },
             s2: {
               bg: PALETTE.gold, nextBg: PALETTE.ice,
-              colorA: PALETTE.petrol, colorB: PALETTE.ocean,
+              colorA: PALETTE.petrol, colorB: PALETTE.ocean, color5: PALETTE.sky,
               anchor: EDGE_ANCHORS[1],
               rotA0: 155, rotA1: -38, rotB0: -22, rotB1: 82
             },
             s3: {
               bg: PALETTE.ice, nextBg: PALETTE.petrol,
-              colorA: PALETTE.sky, colorB: PALETTE.gold,
+              colorA: PALETTE.sky, colorB: PALETTE.gold, color5: PALETTE.ocean,
               anchor: EDGE_ANCHORS[2],
               rotA0: -12, rotA1: 35, rotB0: 18, rotB1: -88
             },
             s4: {
-              bg: PALETTE.petrol, nextBg: PALETTE.petrol,
-              colorA: PALETTE.ocean, colorB: PALETTE.ice,
+              bg: PALETTE.petrol, nextBg: PALETTE.ocean,
+              colorA: PALETTE.ice, colorB: PALETTE.gold, color5: PALETTE.sky,
+              anchor: EDGE_ANCHORS[1],
+              rotA0: 24, rotA1: -42, rotB0: -32, rotB1: 68
+            },
+            s5: {
+              bg: PALETTE.ocean, nextBg: PALETTE.petrol,
+              colorA: PALETTE.ice, colorB: PALETTE.gold, color5: PALETTE.sky,
+              anchor: EDGE_ANCHORS[2],
+              rotA0: -18, rotA1: 42, rotB0: 26, rotB1: -64
+            },
+            s6: {
+              bg: PALETTE.petrol, nextBg: PALETTE.gold,
+              colorA: PALETTE.ocean, colorB: PALETTE.ice, color5: PALETTE.sky,
               anchor: EDGE_ANCHORS[0],
               rotA0: -14, rotA1: -14, rotB0: 16, rotB1: 16
             }
@@ -528,19 +543,14 @@
           return;
         }
 
-        const bg1 = ALL_BRAND_COLORS[Math.floor(Math.random() * ALL_BRAND_COLORS.length)];
-        const bg2Pool = ALL_BRAND_COLORS.filter((c) => c !== bg1);
-        const bg2 = bg2Pool[Math.floor(Math.random() * bg2Pool.length)];
-        const bg3Pool = ALL_BRAND_COLORS.filter((c) => c !== bg2);
-        const bg3 = bg3Pool[Math.floor(Math.random() * bg3Pool.length)];
-        const bg4Pool = ALL_BRAND_COLORS.filter((c) => c !== bg3);
-        const bg4 = bg4Pool[Math.floor(Math.random() * bg4Pool.length)];
-
+        const bgCycle = shuffle(ALL_BRAND_COLORS);
         scenePlan = {
-          s1: buildVennSceneConfig(bg1, bg2),
-          s2: buildVennSceneConfig(bg2, bg3),
-          s3: buildVennSceneConfig(bg3, bg4),
-          s4: buildVennSceneConfig(bg4, bg1)
+          s1: buildVennSceneConfig(bgCycle[0], bgCycle[1]),
+          s2: buildVennSceneConfig(bgCycle[1], bgCycle[2]),
+          s3: buildVennSceneConfig(bgCycle[2], bgCycle[3]),
+          s4: buildVennSceneConfig(bgCycle[3], bgCycle[4]),
+          s5: buildVennSceneConfig(bgCycle[4], bgCycle[0]),
+          s6: buildVennSceneConfig(bgCycle[0], bgCycle[1])
         };
       }
 
@@ -638,20 +648,45 @@
         ctx.restore();
       }
 
+      /**
+       * Subtle, regular pulsing pattern of SHAPE_R & SHAPE_ARCH in a "dead" / muted
+       * tone-on-tone color close to the frame background.
+       */
+      function drawMutedPulsePattern(bgHex, t) {
+        const mutedColor = DARK_COLORS.has(bgHex)
+          ? 'rgba(255, 255, 255, 0.065)'
+          : 'rgba(15, 23, 42, 0.055)';
+        const cols = 7;
+        const rows = 4;
+        const cellW = W / cols;
+        const cellH = H / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const cx = (c + 0.5) * cellW;
+            const cy = (r + 0.5) * cellH;
+            const pulse = 0.5 + 0.5 * Math.sin(t * 2.6 + (r + c) * 0.65);
+            const sc = lerp(2.2, 4.6, pulse);
+            const shape = (r + c) % 2 === 0 ? SHAPE_R : SHAPE_ARCH;
+            const rot = ((r + c) % 4) * 15 - 22;
+            drawVectorShape(ctx, shape, cx, cy, sc, mutedColor, rot);
+          }
+        }
+      }
+
       function renderFrame(t) {
         // =====================================================================
-        // SCENE 1 (0.0s - 3.6s): RANDOMIZED 1-VENN ENTRY -> ENLARGES TO COVER SCREEN
+        // SCENE 1 (0.0s - 3.4s): RANDOMIZED 1-VENN ENTRY -> ENLARGES TO COVER SCREEN
         // =====================================================================
-        if (t < 3.6) {
+        if (t < 3.4) {
           const cfg = scenePlan.s1;
-          const theme = getContrastTheme(cfg.bg);
           ctx.fillStyle = cfg.bg;
           ctx.fillRect(0, 0, W, H);
+          drawMutedPulsePattern(cfg.bg, t);
 
-          const growP = prog(t, 0.0, 3.4);
+          const growP = prog(t, 0.0, 3.25);
           const diagP = easeInOutCubic(growP);
-          const scaleA = 36 + easeInOutCubic(prog(t, 0.0, 1.5)) * 22 + easeInExpo(prog(t, 1.6, 3.4)) * 310;
-          const scaleB = 38 + easeInOutCubic(prog(t, 0.0, 1.5)) * 22 + easeInExpo(prog(t, 1.6, 3.4)) * 310;
+          const scaleA = 36 + easeInOutCubic(prog(t, 0.0, 1.4)) * 22 + easeInExpo(prog(t, 1.5, 3.25)) * 310;
+          const scaleB = 38 + easeInOutCubic(prog(t, 0.0, 1.4)) * 22 + easeInExpo(prog(t, 1.5, 3.25)) * 310;
 
           renderVennTransition(
             { shape: SHAPE_R, x: lerp(cfg.anchor.ax, W * 0.5, diagP), y: lerp(cfg.anchor.ay, H * 0.5, diagP), scale: scaleA, rot: lerp(cfg.rotA0, cfg.rotA1, diagP) },
@@ -663,185 +698,445 @@
 
           if (growP < 0.5) {
             ctx.save();
-            ctx.fillStyle = theme.primaryText;
-            ctx.font = '700 28px Figtree, sans-serif';
+            drawRoundedRect(W / 2 - 220, H - 102, 440, 48, 24, cfg.color5);
+            ctx.fillStyle = DARK_COLORS.has(cfg.color5) ? PALETTE.white : PALETTE.ink;
+            ctx.font = '700 22px Figtree, sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('CAMPUS PROJECT SHOWCASE', W / 2, H - 72);
+            ctx.fillText('CAMPUS PROJECT SHOWCASE', W / 2, H - 70);
             ctx.restore();
           }
           return;
         }
 
         // =====================================================================
-        // SCENE 2 (3.6s - 7.2s): WORDMARK FADE-IN + 1 VENN -> ENLARGES TO COVER SCREEN
+        // SCENE 2 (3.4s - 6.6s): WORDMARK FADE-IN + 1 VENN -> ENLARGES TO COVER SCREEN
         // =====================================================================
-        if (t >= 3.6 && t < 7.2) {
+        if (t >= 3.4 && t < 6.6) {
           const cfg = scenePlan.s2;
           const theme = getContrastTheme(cfg.bg);
           ctx.fillStyle = cfg.bg;
           ctx.fillRect(0, 0, W, H);
+          drawMutedPulsePattern(cfg.bg, t);
 
-          const wordEnter = easeOutCubic(prog(t, 3.65, 4.4));
-          const subEnter = easeOutCubic(prog(t, 3.9, 4.6));
-          const vennEnter = easeOutCubic(prog(t, 3.65, 4.35));
+          const wordEnter = easeOutCubic(prog(t, 3.45, 4.15));
+          const subEnter = easeOutCubic(prog(t, 3.7, 4.35));
+          const vennEnter = easeOutCubic(prog(t, 3.45, 4.1));
 
           const onRight = cfg.anchor.name.includes('right');
-          const wordW = 680;
-          const wordH = 196;
-          const wordX = onRight ? 180 : W - wordW - 180;
-          const wordY = lerp(H / 2 - 110, H / 2 - 150, wordEnter);
+          const onBottom = cfg.anchor.name === 'bottom';
+          const onTop = cfg.anchor.name === 'top';
+          const wordW = 660;
+          const wordH = 190;
+          const wordX = onTop || onBottom ? (W - wordW) / 2 : onRight ? 160 : W - wordW - 160;
+          const baseWordY = onTop ? H * 0.52 : onBottom ? H * 0.24 : H / 2 - 150;
+          const wordY = lerp(baseWordY + 35, baseWordY, wordEnter);
 
-          ctx.save();
-          ctx.globalAlpha = wordEnter;
-          drawTintedImage(ctx, wordmarkImg, wordX, wordY, wordW, wordH, theme.wordmarkTint);
+          const isWiping = t >= 5.05;
+          const wipeP = isWiping ? easeInOutCubic(prog(t, 5.05, 6.45)) : 0;
+          const sA = lerp(24, 30, vennEnter) + easeInExpo(prog(t, 5.25, 6.45)) * 330;
+          const sB = lerp(25, 31, vennEnter) + easeInExpo(prog(t, 5.25, 6.45)) * 330;
 
-          ctx.globalAlpha = subEnter;
-          ctx.fillStyle = theme.primaryText;
-          ctx.font = '700 34px Figtree, sans-serif';
-          ctx.textAlign = onRight ? 'left' : 'right';
-          ctx.fillText(
-            'Real-time Analytical Hub for Management & Accountability',
-            onRight ? wordX : wordX + wordW,
-            wordY + wordH + 62
-          );
-          ctx.restore();
+          const drawS2Venn = () => {
+            ctx.save();
+            ctx.globalAlpha = vennEnter;
+            renderVennTransition(
+              { shape: SHAPE_R, x: lerp(cfg.anchor.ax, W * 0.5, wipeP), y: lerp(cfg.anchor.ay, H * 0.5, wipeP), scale: sA, rot: lerp(cfg.rotA0, cfg.rotA1, wipeP) },
+              cfg.colorA,
+              { shape: SHAPE_ARCH, x: lerp(cfg.anchor.bx, W * 0.5, wipeP), y: lerp(cfg.anchor.by, H * 0.5, wipeP), scale: sB, rot: lerp(cfg.rotB0, cfg.rotB1, wipeP) },
+              cfg.colorB,
+              cfg.nextBg
+            );
+            ctx.restore();
+          };
 
-          const wipeP = t >= 5.2 ? easeInOutCubic(prog(t, 5.2, 7.05)) : 0;
-          const sA = lerp(34, 46, vennEnter) + easeInExpo(prog(t, 5.5, 7.05)) * 320;
-          const sB = lerp(36, 48, vennEnter) + easeInExpo(prog(t, 5.5, 7.05)) * 320;
+          const drawS2Text = () => {
+            ctx.save();
+            ctx.globalAlpha = wordEnter;
+            drawTintedImage(ctx, wordmarkImg, wordX, wordY, wordW, wordH, theme.wordmarkTint);
 
-          ctx.save();
-          ctx.globalAlpha = vennEnter;
-          renderVennTransition(
-            { shape: SHAPE_R, x: lerp(cfg.anchor.ax, W * 0.5, wipeP), y: lerp(cfg.anchor.ay, H * 0.5, wipeP), scale: sA, rot: lerp(cfg.rotA0, cfg.rotA1, wipeP) },
-            cfg.colorA,
-            { shape: SHAPE_ARCH, x: lerp(cfg.anchor.bx, W * 0.5, wipeP), y: lerp(cfg.anchor.by, H * 0.5, wipeP), scale: sB, rot: lerp(cfg.rotB0, cfg.rotB1, wipeP) },
-            cfg.colorB,
-            cfg.nextBg
-          );
-          ctx.restore();
+            ctx.globalAlpha = subEnter;
+            ctx.fillStyle = theme.primaryText;
+            ctx.font = '700 34px Figtree, sans-serif';
+            ctx.textAlign = onTop || onBottom ? 'center' : onRight ? 'left' : 'right';
+            const subX = onTop || onBottom ? W / 2 : onRight ? wordX : wordX + wordW;
+            ctx.fillText(
+              'Real-time Analytical Hub for Management & Accountability',
+              subX,
+              wordY + wordH + 62
+            );
+            ctx.restore();
+          };
+
+          if (!isWiping) {
+            drawS2Venn();
+            drawS2Text();
+          } else {
+            drawS2Text();
+            drawS2Venn();
+          }
           return;
         }
 
         // =====================================================================
-        // SCENE 3 (7.2s - 11.0s): BRICOLAGE HERO + FIGTREE CARDS + 1 VENN -> ENLARGES TO COVER SCREEN
+        // SCENE 3 (6.6s - 10.6s): ROLE CLARITY FOR CPMD, USER / DIVISI, & BOD
         // =====================================================================
-        if (t >= 7.2 && t < 11.0) {
+        if (t >= 6.6 && t < 10.6) {
           const cfg = scenePlan.s3;
           const theme = getContrastTheme(cfg.bg);
           ctx.fillStyle = cfg.bg;
           ctx.fillRect(0, 0, W, H);
+          drawMutedPulsePattern(cfg.bg, t);
 
-          const vennEnter = easeOutCubic(prog(t, 7.25, 7.9));
-          const badgeEnter = easeOutCubic(prog(t, 7.25, 7.8));
-          const heroEnter = easeOutCubic(prog(t, 7.35, 8.05));
+          const vennEnter = easeOutCubic(prog(t, 6.65, 7.3));
+          const badgeEnter = easeOutCubic(prog(t, 6.65, 7.2));
+          const heroEnter = easeOutCubic(prog(t, 6.75, 7.45));
 
           const onRight = cfg.anchor.name.includes('right');
-          const contentCenterX = onRight ? W * 0.44 : W * 0.56;
+          const onTop = cfg.anchor.name === 'top';
+          const onBottom = cfg.anchor.name === 'bottom';
+          const contentCenterX = onTop || onBottom ? W * 0.5 : onRight ? W * 0.43 : W * 0.57;
+          const yShift = onTop ? 120 : onBottom ? -80 : 0;
 
-          ctx.save();
-          ctx.globalAlpha = badgeEnter;
-          drawRoundedRect(contentCenterX - 225, 165, 450, 52, 26, theme.badgeBg);
-          ctx.fillStyle = theme.badgeText;
-          ctx.font = '700 22px Figtree, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('KPI TELEMETRY & RISK MITIGATION HUB', contentCenterX, 199);
+          const isWiping = t >= 9.0;
+          const wipeP = isWiping ? easeInOutCubic(prog(t, 9.0, 10.45)) : 0;
+          const sA = lerp(24, 30, vennEnter) + easeInExpo(prog(t, 9.2, 10.45)) * 330;
+          const sB = lerp(25, 31, vennEnter) + easeInExpo(prog(t, 9.2, 10.45)) * 330;
 
-          ctx.globalAlpha = heroEnter;
-          ctx.fillStyle = theme.primaryText;
-          ctx.font = '800 80px "Bricolage Grotesque", sans-serif';
-          ctx.fillText('From Scattered Spreadsheets', contentCenterX, lerp(365, 330, heroEnter));
-          ctx.fillStyle = theme.accentText;
-          ctx.fillText('to Real-Time Accountability.', contentCenterX, lerp(465, 430, heroEnter));
+          const drawS3Venn = () => {
+            ctx.save();
+            ctx.globalAlpha = vennEnter;
+            renderVennTransition(
+              { shape: SHAPE_R, x: lerp(cfg.anchor.ax, W * 0.5, wipeP), y: lerp(cfg.anchor.ay, H * 0.5, wipeP), scale: sA, rot: lerp(cfg.rotA0, cfg.rotA1, wipeP) },
+              cfg.colorA,
+              { shape: SHAPE_ARCH, x: lerp(cfg.anchor.bx, W * 0.5, wipeP), y: lerp(cfg.anchor.by, H * 0.5, wipeP), scale: sB, rot: lerp(cfg.rotB0, cfg.rotB1, wipeP) },
+              cfg.colorB,
+              cfg.nextBg
+            );
+            ctx.restore();
+          };
 
-          const cards = [
-            { title: '1-Glance Speedometer', sub: 'Green • Yellow • Red Composition', accent: PALETTE.ocean, delay: 7.55 },
-            { title: 'Smart Excel Dry-Run', sub: 'Catch Errors Before Saving', accent: PALETTE.petrol, delay: 7.75 },
-            { title: 'Mitigation Gate < 85%', sub: 'Root Cause, Action & Owner', accent: PALETTE.gold, delay: 7.95 }
-          ];
-          const cardW = 410;
-          const gap = 30;
-          const startX = contentCenterX - (cardW * 3 + gap * 2) / 2;
+          const drawS3Content = () => {
+            ctx.save();
+            ctx.globalAlpha = badgeEnter;
+            drawRoundedRect(contentCenterX - 240, 150 + yShift, 480, 52, 26, theme.badgeBg);
+            ctx.fillStyle = theme.badgeText;
+            ctx.font = '700 22px Figtree, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('DIRANCANG JELAS UNTUK SETIAP PERAN', contentCenterX, 184 + yShift);
 
-          cards.forEach((c, idx) => {
-            const cp = easeOutCubic(prog(t, c.delay, c.delay + 0.55));
-            const cx = startX + idx * (cardW + gap);
-            const cy = lerp(610, 560, cp);
-            ctx.globalAlpha = cp;
-            drawRoundedRect(cx, cy, cardW, 215, 24, '#ffffff', 'rgba(15, 23, 42, 0.12)');
-            drawRoundedRect(cx + 26, cy + 28, 60, 10, 5, c.accent);
+            ctx.globalAlpha = heroEnter;
+            ctx.fillStyle = theme.primaryText;
+            ctx.font = '800 74px "Bricolage Grotesque", sans-serif';
+            ctx.fillText('Satu Sistem untuk CPMD,', contentCenterX, lerp(340, 305, heroEnter) + yShift);
+            ctx.fillStyle = theme.accentText;
+            ctx.fillText('User Divisi, dan Direksi (BOD).', contentCenterX, lerp(430, 395, heroEnter) + yShift);
 
-            ctx.textAlign = 'left';
-            ctx.fillStyle = PALETTE.ink;
-            ctx.font = '700 30px Figtree, sans-serif';
-            ctx.fillText(c.title, cx + 26, cy + 96);
-            ctx.fillStyle = '#334155';
-            ctx.font = '500 22px Figtree, sans-serif';
-            ctx.fillText(c.sub, cx + 26, cy + 148);
-          });
-          ctx.restore();
+            const roleCards = [
+              {
+                role: 'CPMD ADMIN',
+                l1: 'Katalog 24 KPI & Scope',
+                l2: 'Validasi Bobot 100% & Lock',
+                accent: PALETTE.ocean,
+                delay: 6.95
+              },
+              {
+                role: 'USER / DIVISI',
+                l1: 'Smart Excel Dry-Run (.xlsx)',
+                l2: 'Input Aktual & Mitigasi <85%',
+                accent: PALETTE.petrol,
+                delay: 7.15
+              },
+              {
+                role: 'BOD / DIREKSI',
+                l1: 'Speedometer & Heatmap 12 Bln',
+                l2: 'Fokus Merah & PDF 1-Klik',
+                accent: PALETTE.gold,
+                delay: 7.35
+              }
+            ];
+            const cardW = 395;
+            const gap = 28;
+            const startX = contentCenterX - (cardW * 3 + gap * 2) / 2;
 
-          const wipeP = t >= 9.05 ? easeInOutCubic(prog(t, 9.05, 10.85)) : 0;
-          const sA = lerp(32, 44, vennEnter) + easeInExpo(prog(t, 9.35, 10.85)) * 320;
-          const sB = lerp(34, 46, vennEnter) + easeInExpo(prog(t, 9.35, 10.85)) * 320;
+            roleCards.forEach((c, idx) => {
+              const cp = easeOutCubic(prog(t, c.delay, c.delay + 0.55));
+              const cx = startX + idx * (cardW + gap);
+              const cy = lerp(585, 530, cp) + yShift;
+              ctx.globalAlpha = cp;
+              drawRoundedRect(cx, cy, cardW, 235, 24, '#ffffff', 'rgba(15, 23, 42, 0.12)');
+              drawRoundedRect(cx + 26, cy + 28, 64, 10, 5, c.accent);
 
-          ctx.save();
-          ctx.globalAlpha = vennEnter;
-          renderVennTransition(
-            { shape: SHAPE_R, x: lerp(cfg.anchor.ax, W * 0.5, wipeP), y: lerp(cfg.anchor.ay, H * 0.5, wipeP), scale: sA, rot: lerp(cfg.rotA0, cfg.rotA1, wipeP) },
-            cfg.colorA,
-            { shape: SHAPE_ARCH, x: lerp(cfg.anchor.bx, W * 0.5, wipeP), y: lerp(cfg.anchor.by, H * 0.5, wipeP), scale: sB, rot: lerp(cfg.rotB0, cfg.rotB1, wipeP) },
-            cfg.colorB,
-            cfg.nextBg
-          );
-          ctx.restore();
+              ctx.textAlign = 'left';
+              ctx.fillStyle = PALETTE.ink;
+              ctx.font = '800 28px Figtree, sans-serif';
+              ctx.fillText(c.role, cx + 26, cy + 88);
+              ctx.fillStyle = '#334155';
+              ctx.font = '600 21px Figtree, sans-serif';
+              ctx.fillText('• ' + c.l1, cx + 26, cy + 142);
+              ctx.fillText('• ' + c.l2, cx + 26, cy + 182);
+            });
+            ctx.restore();
+          };
+
+          if (!isWiping) {
+            drawS3Venn();
+            drawS3Content();
+          } else {
+            drawS3Content();
+            drawS3Venn();
+          }
           return;
         }
 
         // =====================================================================
-        // SCENE 4 (11.0s - 14.0s): END-CARD WITH ONE CLEAN VENN DIAGRAM + FIGTREE LOCKUP
+        // SCENE 4 (10.6s - 14.2s): OVERSIZED KINETIC SLOGANS ("GASPOL DATAMU!", "KAPAN LAGI?", "BUAT MEREKA BANGGA!")
         // =====================================================================
-        const cfg4 = scenePlan.s4;
-        const theme4 = getContrastTheme(cfg4.bg);
-        ctx.fillStyle = cfg4.bg;
+        if (t >= 10.6 && t < 14.2) {
+          const cfg = scenePlan.s4;
+          const theme = getContrastTheme(cfg.bg);
+          ctx.fillStyle = cfg.bg;
+          ctx.fillRect(0, 0, W, H);
+          drawMutedPulsePattern(cfg.bg, t);
+
+          const vennEnter = easeOutCubic(prog(t, 10.65, 11.2));
+          const isWiping = t >= 12.65;
+          const wipeP = isWiping ? easeInOutCubic(prog(t, 12.65, 14.05)) : 0;
+          const sA = lerp(24, 30, vennEnter) + easeInExpo(prog(t, 12.85, 14.05)) * 330;
+          const sB = lerp(25, 31, vennEnter) + easeInExpo(prog(t, 12.85, 14.05)) * 330;
+
+          const drawS4Venn = () => {
+            ctx.save();
+            ctx.globalAlpha = vennEnter;
+            renderVennTransition(
+              { shape: SHAPE_R, x: lerp(cfg.anchor.ax, W * 0.5, wipeP), y: lerp(cfg.anchor.ay, H * 0.5, wipeP), scale: sA, rot: lerp(cfg.rotA0, cfg.rotA1, wipeP) },
+              cfg.colorA,
+              { shape: SHAPE_ARCH, x: lerp(cfg.anchor.bx, W * 0.5, wipeP), y: lerp(cfg.anchor.by, H * 0.5, wipeP), scale: sB, rot: lerp(cfg.rotB0, cfg.rotB1, wipeP) },
+              cfg.colorB,
+              cfg.nextBg
+            );
+            ctx.restore();
+          };
+
+          const drawS4Slogans = () => {
+            const beats = [
+              { text: 'GASPOL DATAMU!', start: 10.6, end: 11.8, size: 122 },
+              { text: 'KAPAN LAGI?', start: 11.8, end: 12.95, size: 132 },
+              { text: 'BUAT MEREKA BANGGA!', start: 12.95, end: 14.2, size: 96 }
+            ];
+
+            const activeBeat = beats.find((b) => t >= b.start && t < b.end) || beats[beats.length - 1];
+            const localP = easeOutCubic(prog(t, activeBeat.start, activeBeat.start + 0.35));
+            const stackOffsets = [-2, -1, 0, 1, 2];
+            const rowSpacing = activeBeat.size * 1.12;
+
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            stackOffsets.forEach((offset, idx) => {
+              const dist = Math.abs(offset);
+              const echoAlpha = dist === 0 ? 1.0 : dist === 1 ? 0.42 : 0.16;
+              const weightWave = Math.sin(t * 5.6 - idx * 0.75);
+              const weight = Math.round(500 + 300 * weightWave);
+              const yPos = H / 2 + offset * rowSpacing + lerp(28, 0, localP);
+
+              ctx.globalAlpha = localP * echoAlpha;
+              ctx.font = `${weight} ${activeBeat.size}px "Bricolage Grotesque", sans-serif`;
+
+              if (dist === 0) {
+                ctx.fillStyle = DARK_COLORS.has(cfg.bg) === DARK_COLORS.has(cfg.color5)
+                  ? theme.primaryText
+                  : cfg.color5;
+                ctx.fillText(activeBeat.text, W / 2, yPos);
+              } else if (dist === 1) {
+                ctx.fillStyle = theme.primaryText;
+                ctx.fillText(activeBeat.text, W / 2, yPos);
+              } else {
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = theme.primaryText;
+                ctx.strokeText(activeBeat.text, W / 2, yPos);
+              }
+            });
+            ctx.restore();
+          };
+
+          if (!isWiping) {
+            drawS4Venn();
+            drawS4Slogans();
+          } else {
+            drawS4Slogans();
+            drawS4Venn();
+          }
+          return;
+        }
+
+        // =====================================================================
+        // SCENE 5 (14.2s - 18.0s): KINETIC BRICOLAGE VARIABLE-WEIGHT WAVE + FEATURE DETAILS
+        // =====================================================================
+        if (t >= 14.2 && t < 18.0) {
+          const cfg = scenePlan.s5;
+          const theme = getContrastTheme(cfg.bg);
+          ctx.fillStyle = cfg.bg;
+          ctx.fillRect(0, 0, W, H);
+          drawMutedPulsePattern(cfg.bg, t);
+
+          const vennEnter = easeOutCubic(prog(t, 14.25, 14.9));
+          const typeEnter = easeOutCubic(prog(t, 14.3, 14.95));
+
+          const onRight = cfg.anchor.name.includes('right');
+          const onTop = cfg.anchor.name === 'top';
+          const onBottom = cfg.anchor.name === 'bottom';
+          const contentCenterX = onTop || onBottom ? W * 0.5 : onRight ? W * 0.43 : W * 0.57;
+          const yShift = onTop ? 120 : onBottom ? -80 : 0;
+
+          const isWiping = t >= 16.4;
+          const wipeP = isWiping ? easeInOutCubic(prog(t, 16.4, 17.85)) : 0;
+          const sA = lerp(24, 30, vennEnter) + easeInExpo(prog(t, 16.6, 17.85)) * 330;
+          const sB = lerp(25, 31, vennEnter) + easeInExpo(prog(t, 16.6, 17.85)) * 330;
+
+          const drawS5Venn = () => {
+            ctx.save();
+            ctx.globalAlpha = vennEnter;
+            renderVennTransition(
+              { shape: SHAPE_R, x: lerp(cfg.anchor.ax, W * 0.5, wipeP), y: lerp(cfg.anchor.ay, H * 0.5, wipeP), scale: sA, rot: lerp(cfg.rotA0, cfg.rotA1, wipeP) },
+              cfg.colorA,
+              { shape: SHAPE_ARCH, x: lerp(cfg.anchor.bx, W * 0.5, wipeP), y: lerp(cfg.anchor.by, H * 0.5, wipeP), scale: sB, rot: lerp(cfg.rotB0, cfg.rotB1, wipeP) },
+              cfg.colorB,
+              cfg.nextBg
+            );
+            ctx.restore();
+          };
+
+          const drawS5Kinetic = () => {
+            ctx.save();
+            const kineticColor = DARK_COLORS.has(cfg.bg) ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.10)';
+            const rows = [
+              { words: ['CLARITY', '•', 'TELEMETRY', '•', 'ACCOUNTABILITY', '•'], y: 210 + yShift, dir: 1 },
+              { words: ['HEATMAPS', '•', 'TARGET LOCK', '•', 'EXECUTION', '•'], y: 315 + yShift, dir: -1 },
+              { words: ['TRANSPARENCY', '•', 'ACTION', '•', 'IMPACT', '•'], y: 420 + yShift, dir: 1 }
+            ];
+
+            rows.forEach((row, rIdx) => {
+              const drift = ((t - 14.2) * 55 * row.dir) % 360;
+              let cursorX = -180 + drift;
+              let wIdx = 0;
+              ctx.textBaseline = 'middle';
+              ctx.textAlign = 'left';
+              while (cursorX < W + 240) {
+                const word = row.words[wIdx % row.words.length];
+                const wave = Math.sin(t * 4.2 + rIdx * 1.1 + wIdx * 0.75);
+                const weight = Math.round(500 + 300 * wave);
+                ctx.globalAlpha = typeEnter;
+                ctx.font = `${weight} 72px "Bricolage Grotesque", sans-serif`;
+                ctx.fillStyle = kineticColor;
+                ctx.fillText(word, cursorX, row.y);
+                cursorX += ctx.measureText(word).width + 34;
+                wIdx++;
+              }
+            });
+
+            ctx.globalAlpha = typeEnter;
+            ctx.textAlign = 'center';
+            ctx.fillStyle = theme.primaryText;
+            ctx.font = '800 62px "Bricolage Grotesque", sans-serif';
+            ctx.fillText('Transparansi Penuh, Kontrol Tanpa Celah', contentCenterX, 130 + yShift);
+
+            const moreFeatures = [
+              { title: 'Heatmap Per Divisi', sub: 'Skor Bulanan Jan–Des Tiap KPI', accent: cfg.color5, delay: 14.6 },
+              { title: 'Need Support Terarah', sub: 'BOD, Divisi Lain & PIC Langsung', accent: PALETTE.gold, delay: 14.8 },
+              { title: 'Target Lock & Revisi', sub: 'Kunci Tahunan + Revisi s/d Des', accent: PALETTE.sky, delay: 15.0 }
+            ];
+            const cardW = 395;
+            const gap = 28;
+            const startX = contentCenterX - (cardW * 3 + gap * 2) / 2;
+
+            moreFeatures.forEach((c, idx) => {
+              const cp = easeOutCubic(prog(t, c.delay, c.delay + 0.55));
+              const cx = startX + idx * (cardW + gap);
+              const cy = lerp(610, 560, cp) + yShift;
+              ctx.globalAlpha = cp;
+              drawRoundedRect(cx, cy, cardW, 210, 24, '#ffffff', 'rgba(15, 23, 42, 0.14)');
+              drawRoundedRect(cx + 26, cy + 28, 60, 10, 5, c.accent);
+
+              ctx.textAlign = 'left';
+              ctx.fillStyle = PALETTE.ink;
+              ctx.font = '700 29px Figtree, sans-serif';
+              ctx.fillText(c.title, cx + 26, cy + 94);
+              ctx.fillStyle = '#334155';
+              ctx.font = '500 21px Figtree, sans-serif';
+              ctx.fillText(c.sub, cx + 26, cy + 144);
+            });
+            ctx.restore();
+          };
+
+          if (!isWiping) {
+            drawS5Venn();
+            drawS5Kinetic();
+          } else {
+            drawS5Kinetic();
+            drawS5Venn();
+          }
+          return;
+        }
+
+        // =====================================================================
+        // SCENE 6 (18.0s - 21.0s): END-CARD WITH ONE CLEAN VENN DIAGRAM + CENTERED FIGTREE LOCKUP
+        // =====================================================================
+        const cfg6 = scenePlan.s6;
+        const theme6 = getContrastTheme(cfg6.bg);
+        ctx.fillStyle = cfg6.bg;
         ctx.fillRect(0, 0, W, H);
+        drawMutedPulsePattern(cfg6.bg, t);
 
-        const cornerFade = easeOutCubic(prog(t, 11.05, 11.75));
-        const endEnter = easeOutCubic(prog(t, 11.2, 11.95));
-        const endSubEnter = easeOutCubic(prog(t, 11.45, 12.15));
+        const cornerFade = easeOutCubic(prog(t, 18.05, 18.75));
+        const endEnter = easeOutCubic(prog(t, 18.2, 18.95));
+        const endSubEnter = easeOutCubic(prog(t, 18.45, 19.15));
 
-        const vennScale = lerp(36, 48, cornerFade);
+        const vennScale = lerp(28, 34, cornerFade);
         ctx.save();
         ctx.globalAlpha = cornerFade;
         renderVennTransition(
-          { shape: SHAPE_R, x: cfg4.anchor.ax, y: cfg4.anchor.ay, scale: vennScale, rot: cfg4.rotA0 },
-          cfg4.colorA,
-          { shape: SHAPE_ARCH, x: cfg4.anchor.bx, y: cfg4.anchor.by, scale: vennScale * 1.04, rot: cfg4.rotB0 },
-          cfg4.colorB,
-          cfg4.nextBg
+          { shape: SHAPE_R, x: cfg6.anchor.ax, y: cfg6.anchor.ay, scale: vennScale, rot: cfg6.rotA0 },
+          cfg6.colorA,
+          { shape: SHAPE_ARCH, x: cfg6.anchor.bx, y: cfg6.anchor.by, scale: vennScale * 1.04, rot: cfg6.rotB0 },
+          cfg6.colorB,
+          cfg6.nextBg
         );
         ctx.restore();
 
-        const onRight4 = cfg4.anchor.name.includes('right');
-        const centerX = onRight4 ? W * 0.42 : W * 0.58;
-        const centerY = lerp(H / 2 - 20, H / 2 - 48, endEnter);
+        const onRight6 = cfg6.anchor.name.includes('right');
+        const onTop6 = cfg6.anchor.name === 'top';
+        const onBottom6 = cfg6.anchor.name === 'bottom';
+        const centerX = onTop6 || onBottom6 ? W * 0.5 : onRight6 ? W * 0.42 : W * 0.58;
+        const baseY6 = onTop6 ? H * 0.62 : onBottom6 ? H * 0.36 : H / 2 - 48;
+        const centerY = lerp(baseY6 + 28, baseY6, endEnter);
         const wordW = 410;
         const wordH = 112;
+        const s6WordmarkColor =
+          DARK_COLORS.has(cfg6.bg) === DARK_COLORS.has(cfg6.color5)
+            ? theme6.wordmarkTint
+            : cfg6.color5;
         ctx.save();
         ctx.globalAlpha = endEnter;
         ctx.font = '600 96px Figtree, sans-serif';
         ctx.textBaseline = 'middle';
-        ctx.textAlign = 'right';
-        ctx.fillStyle = theme4.primaryText;
-        ctx.fillText('Welcome to', centerX - 18, centerY + 6);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = theme6.primaryText;
 
-        drawTintedImage(ctx, wordmarkImg, centerX + 2, centerY - wordH / 2, wordW, wordH, theme4.wordmarkTint);
+        const welcomeTxt = 'Welcome to';
+        const welcomeW = ctx.measureText(welcomeTxt).width;
+        const lockupGap = 22;
+        const totalLockupW = welcomeW + lockupGap + wordW;
+        const lockupLeft = centerX - totalLockupW / 2;
+
+        ctx.fillText(welcomeTxt, lockupLeft, centerY + 6);
+        drawTintedImage(ctx, wordmarkImg, lockupLeft + welcomeW + lockupGap, centerY - wordH / 2, wordW, wordH, s6WordmarkColor);
 
         ctx.globalAlpha = endSubEnter;
         ctx.textAlign = 'center';
-        ctx.fillStyle = theme4.subText;
+        ctx.fillStyle = theme6.subText;
         ctx.font = '600 34px Figtree, sans-serif';
-        ctx.fillText('One Hub for Targets, Progress & Action', centerX, centerY + 125);
+        ctx.fillText('Gaspol Datamu • Satu Hub untuk Target, Progres & Aksi', centerX, centerY + 125);
         ctx.restore();
       }
 
@@ -851,9 +1146,11 @@
         btnPlayPause.textContent = isPlaying ? 'Pause' : 'Play';
 
         let activeIdx = 0;
-        if (currentTime >= 11.0) activeIdx = 3;
-        else if (currentTime >= 7.2) activeIdx = 2;
-        else if (currentTime >= 3.6) activeIdx = 1;
+        if (currentTime >= 18.0) activeIdx = 5;
+        else if (currentTime >= 14.2) activeIdx = 4;
+        else if (currentTime >= 10.6) activeIdx = 3;
+        else if (currentTime >= 6.6) activeIdx = 2;
+        else if (currentTime >= 3.4) activeIdx = 1;
         scenePills.forEach((pill, i) => pill.classList.toggle('active', i === activeIdx));
       }
 
