@@ -1,6 +1,6 @@
 # RAHMA — Platform Governance KPI & Mitigasi Risiko Korporasi
 
-![Logo RAHMA](public/images/rahma-logo.png)
+![Welcome to Rahma](public/images/rahma-banner.png)
 
 **RAHMA** (*Real-time Analytical Hub for Management & Accountability*) adalah sistem manajemen dan pemantauan *Key Performance Indicator* (KPI) korporasi berbasis **Next.js 16 (App Router)** dan **PostgreSQL 18** yang dirancang mandiri (*standalone*) dengan fokus pada **akurasi skoring otomatis**, **gerbang mitigasi risiko wajib**, **tata kelola akses berbasis peran (RBAC)** yang ketat, **keamanan *defense-in-depth***, serta **kenyamanan visual (*Light & Night-Comfort Dark Mode*)**.
 
