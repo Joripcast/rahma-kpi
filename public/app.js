@@ -5323,6 +5323,10 @@ function positionTutorialStep() {
   const overlay = document.getElementById('tutorialOverlay');
   const spotlight = document.getElementById('tutorialSpotlightBox');
   const card = document.getElementById('tutorialCard');
+  const dimTop = document.getElementById('tutDimTop');
+  const dimBottom = document.getElementById('tutDimBottom');
+  const dimLeft = document.getElementById('tutDimLeft');
+  const dimRight = document.getElementById('tutDimRight');
   if (!overlay || !card) return;
 
   const step = tutorialState.steps[tutorialState.index];
@@ -5341,8 +5345,38 @@ function positionTutorialStep() {
       tutorialState.index === tutorialState.steps.length - 1 ? 'Selesai' : 'Lanjut';
   }
 
-  const targetEl = step.target ? document.querySelector(step.target) : null;
-  const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+  let targetEl = step.target ? document.querySelector(step.target) : null;
+
+  // Auto-switch tab if target lives inside an inactive tab panel
+  if (targetEl) {
+    const tabPanel = targetEl.closest('.tab-panel');
+    if (tabPanel && !tabPanel.classList.contains('active') && tabPanel.id.startsWith('tab-')) {
+      const targetTab = tabPanel.id.replace('tab-', '');
+      if (typeof switchTab === 'function') {
+        switchTab(targetTab);
+      }
+    }
+    // Auto-expand sidebar if target is inside sidebar and sidebar is collapsed
+    if (targetEl.closest('.sidebar')) {
+      const shell = document.querySelector('.app-shell');
+      if (shell && shell.classList.contains('sidebar-collapsed')) {
+        shell.classList.remove('sidebar-collapsed');
+      }
+    }
+  }
+
+  let rect = targetEl ? targetEl.getBoundingClientRect() : null;
+  if (
+    targetEl &&
+    rect &&
+    rect.width > 0 &&
+    rect.height > 0 &&
+    (rect.top < 76 || rect.bottom > window.innerHeight - 24 || rect.left < 0 || rect.right > window.innerWidth)
+  ) {
+    targetEl.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' });
+    rect = targetEl.getBoundingClientRect();
+  }
+
   const isVisible =
     rect &&
     rect.width > 0 &&
@@ -5354,19 +5388,53 @@ function positionTutorialStep() {
 
   if (isVisible && spotlight) {
     const pad = 6;
+    const sTop = Math.max(4, rect.top - pad);
+    const sLeft = Math.max(4, rect.left - pad);
+    const sWidth = Math.min(window.innerWidth - sLeft - 4, rect.width + pad * 2);
+    const sHeight = Math.min(window.innerHeight - sTop - 4, rect.height + pad * 2);
+    const sBottom = sTop + sHeight;
+    const sRight = sLeft + sWidth;
+
     spotlight.style.display = 'block';
-    spotlight.style.top = `${Math.max(4, rect.top - pad)}px`;
-    spotlight.style.left = `${Math.max(4, rect.left - pad)}px`;
-    spotlight.style.width = `${rect.width + pad * 2}px`;
-    spotlight.style.height = `${rect.height + pad * 2}px`;
+    spotlight.style.top = `${sTop}px`;
+    spotlight.style.left = `${sLeft}px`;
+    spotlight.style.width = `${sWidth}px`;
+    spotlight.style.height = `${sHeight}px`;
+
+    // Position 4 blur/dim panes around the spotlight cutout so the target stays 100% sharp
+    if (dimTop && dimBottom && dimLeft && dimRight) {
+      dimTop.style.display = 'block';
+      dimTop.style.top = '0px';
+      dimTop.style.left = '0px';
+      dimTop.style.width = '100vw';
+      dimTop.style.height = `${sTop}px`;
+
+      dimBottom.style.display = 'block';
+      dimBottom.style.top = `${sBottom}px`;
+      dimBottom.style.left = '0px';
+      dimBottom.style.width = '100vw';
+      dimBottom.style.height = `${Math.max(0, window.innerHeight - sBottom)}px`;
+
+      dimLeft.style.display = 'block';
+      dimLeft.style.top = `${sTop}px`;
+      dimLeft.style.left = '0px';
+      dimLeft.style.width = `${sLeft}px`;
+      dimLeft.style.height = `${sHeight}px`;
+
+      dimRight.style.display = 'block';
+      dimRight.style.top = `${sTop}px`;
+      dimRight.style.left = `${sRight}px`;
+      dimRight.style.width = `${Math.max(0, window.innerWidth - sRight)}px`;
+      dimRight.style.height = `${sHeight}px`;
+    }
 
     const cardWidth = Math.min(440, window.innerWidth * 0.92);
     const cardHeight = card.offsetHeight || 220;
-    let top = rect.bottom + 14;
+    let top = sBottom + 14;
     if (top + cardHeight > window.innerHeight - 16) {
-      top = Math.max(16, rect.top - cardHeight - 14);
+      top = Math.max(16, sTop - cardHeight - 14);
     }
-    let left = rect.left;
+    let left = sLeft;
     if (left + cardWidth > window.innerWidth - 16) {
       left = Math.max(16, window.innerWidth - cardWidth - 16);
     }
@@ -5375,6 +5443,16 @@ function positionTutorialStep() {
     card.style.transform = 'none';
   } else {
     if (spotlight) spotlight.style.display = 'none';
+    if (dimTop && dimBottom && dimLeft && dimRight) {
+      dimTop.style.display = 'block';
+      dimTop.style.top = '0px';
+      dimTop.style.left = '0px';
+      dimTop.style.width = '100vw';
+      dimTop.style.height = '100vh';
+      dimBottom.style.display = 'none';
+      dimLeft.style.display = 'none';
+      dimRight.style.display = 'none';
+    }
     card.style.top = '50%';
     card.style.left = '50%';
     card.style.transform = 'translate(-50%, -50%)';

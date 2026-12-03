@@ -1984,22 +1984,31 @@ html[data-theme="dark"] .phase-soon-pill {
   inset: 0;
   z-index: 200;
   display: none;
-  background: rgba(15, 23, 42, 0.56);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
+  background: transparent;
 }
 
 .tutorial-overlay.open {
   display: block;
 }
 
+.tutorial-dim-pane {
+  position: fixed;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  pointer-events: auto;
+  z-index: 201;
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .tutorial-spotlight-box {
   position: fixed;
   border-radius: var(--radius-ui);
   border: 2.5px solid #008dd5;
-  box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.42), 0 0 24px rgba(0, 141, 213, 0.55);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.72), 0 0 24px rgba(0, 141, 213, 0.55);
   pointer-events: none;
-  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 203;
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   display: none;
 }
 
