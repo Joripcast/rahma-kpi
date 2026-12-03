@@ -1426,9 +1426,18 @@ function bindSpreadsheetInputEvents() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action, year: state.year, month: state.month })
         });
-        const data = await res.json();
+        const rawText = await res.text();
+        let data = {};
+        try {
+          data = rawText ? JSON.parse(rawText) : {};
+        } catch (_e) {
+          data = {};
+        }
         if (!res.ok) {
-          showToast(data.error || 'Gagal mengubah kunci target.', true);
+          showToast(
+            data.error || `Gagal mengubah kunci target (HTTP ${res.status}). Pastikan server sudah di-restart setelah build.`,
+            true
+          );
           return;
         }
         await loadBootstrapAndDashboard();
@@ -1472,9 +1481,18 @@ function bindSpreadsheetInputEvents() {
             relock: true
           })
         });
-        const data = await res.json();
+        const rawText = await res.text();
+        let data = {};
+        try {
+          data = rawText ? JSON.parse(rawText) : {};
+        } catch (_e) {
+          data = {};
+        }
         if (!res.ok) {
-          showToast(data.error || 'Gagal menyimpan revisi target darurat.', true);
+          showToast(
+            data.error || `Gagal menyimpan revisi target darurat (HTTP ${res.status}). Pastikan server sudah di-restart setelah build.`,
+            true
+          );
           return;
         }
         state.hasUnsavedInputChanges = false;
