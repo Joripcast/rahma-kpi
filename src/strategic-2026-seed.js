@@ -9,21 +9,21 @@ const STRATEGIC_ATTRIBUTES = [
   {
     id: 'attr-fin',
     attribute_group: 'PERSPECTIVE',
-    name: 'Financial Perspective',
+    name: 'Finance',
     hex_color: '#0D9488',
-    description: '1. FINANCIAL — Pertumbuhan pendapatan, profitabilitas, dan kolektibilitas piutang (AR).'
+    description: '1. FINANCE — Pertumbuhan pendapatan, profitabilitas, dan kolektibilitas piutang (AR).'
   },
   {
     id: 'attr-cust',
     attribute_group: 'PERSPECTIVE',
-    name: 'Customer & SLA',
+    name: 'Customer',
     hex_color: '#2563EB',
     description: '2. CUSTOMER — Monetisasi produk digital, kepuasan pelanggan, dan ekspansi Non-AHEMCE.'
   },
   {
     id: 'attr-ops',
     attribute_group: 'PERSPECTIVE',
-    name: 'Internal Process & Ops',
+    name: 'Internal Process',
     hex_color: '#7C3AED',
     description: '3. INTERNAL PROCESS — Operational excellence, kepatuhan operasional, dan public contribution.'
   },
@@ -660,7 +660,39 @@ const STRATEGIC_2026_KPIS = [
   }
 ];
 
+const STRATEGIC_KPI_ORDER = [
+  // 1. Finance
+  'kpi-fin-rev',
+  'kpi-fin-opm',
+  'kpi-fin-ar31',
+  // 2. Customer
+  'kpi-it-newprod',
+  'kpi-com-csi',
+  'kpi-com-newcust',
+  // 3. Internal Process
+  'kpi-it-bpr',
+  'kpi-it-innov',
+  'kpi-ops-mpr',
+  'kpi-ops-prodasset',
+  'kpi-fin-icsa',
+  'kpi-ops-gov',
+  'kpi-ops-afr',
+  'kpi-ops-agc',
+  'kpi-ops-afc',
+  'kpi-ops-acms',
+  'kpi-com-kbp',
+  'kpi-com-kbk',
+  // 4. Learning & Growth
+  'kpi-hc-devcov',
+  'kpi-hc-devhrs',
+  'kpi-hc-cert',
+  'kpi-hc-ehi',
+  'kpi-hc-eng',
+  'kpi-hc-cult'
+];
+
 module.exports = {
   STRATEGIC_ATTRIBUTES,
-  STRATEGIC_2026_KPIS
+  STRATEGIC_2026_KPIS,
+  STRATEGIC_KPI_ORDER
 };

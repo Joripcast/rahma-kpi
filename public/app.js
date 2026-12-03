@@ -244,37 +244,101 @@ function renderSparklineSvg(sparkline = []) {
   `;
 }
 
-function renderSpeedometerSvg(score = 0) {
+function polarToCartesian(cx, cy, r, angleDeg) {
+  const rad = (angleDeg * Math.PI) / 180;
+  return {
+    x: Number((cx + r * Math.sin(rad)).toFixed(2)),
+    y: Number((cy - r * Math.cos(rad)).toFixed(2))
+  };
+}
+
+function buildArcPath(cx, cy, r, startDeg, endDeg) {
+  const start = polarToCartesian(cx, cy, r, startDeg);
+  const end = polarToCartesian(cx, cy, r, endDeg);
+  const largeArc = endDeg - startDeg > 180 ? 1 : 0;
+  return `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 1 ${end.x} ${end.y}`;
+}
+
+function renderSpeedometerSvg(score = 0, composition = null) {
   const clamped = Math.max(0, Math.min(120, Number(score || 0)));
-  // Map 0..120% linearly to angle -90..+90 deg:
-  // 0% = -90 deg (46, 132), 85% = +37.5 deg (229.4, 41.6), 100% = +60 deg (258.7, 75.0), 120% = +90 deg (274, 132)
   const angleDeg = -90 + (clamped / 120) * 180;
   const barMarkerX = Math.round(20 + (clamped / 120) * 280);
 
+  const gCount = Number(composition?.green ?? 0);
+  const yCount = Number(composition?.yellow ?? 0);
+  const rCount = Number(composition?.red ?? 0);
+  const totalComp = gCount + yCount + rCount;
+
+  let arcMarkup = '';
+  let leftCapColor = '#fca5a5';
+  let rightCapColor = '#86efac';
+  let barMarkup = '';
+
+  if (composition && totalComp > 0) {
+    const segments = [
+      { key: 'green', count: gCount, color: '#86efac' },
+      { key: 'yellow', count: yCount, color: '#fde68a' },
+      { key: 'red', count: rCount, color: '#fca5a5' }
+    ].filter((s) => s.count > 0);
+
+    leftCapColor = segments[0].color;
+    rightCapColor = segments[segments.length - 1].color;
+
+    let cursorDeg = -90;
+    let cursorX = 20;
+    const totalBarW = 280;
+
+    segments.forEach((seg, idx) => {
+      const ratio = seg.count / totalComp;
+      const spanDeg = idx === segments.length - 1 ? 90 - cursorDeg : ratio * 180;
+      const endDeg = cursorDeg + spanDeg;
+      arcMarkup += `<path d="${buildArcPath(160, 132, 114, cursorDeg, endDeg)}" fill="none" stroke="${seg.color}" stroke-width="18" stroke-linecap="butt"/>`;
+
+      const segW = idx === segments.length - 1 ? Math.max(2, 300 - cursorX) : Math.max(2, Math.round(ratio * totalBarW));
+      barMarkup += `<rect x="${cursorX}" y="6" width="${segW}" height="10" rx="4" fill="${seg.color}" />`;
+      cursorDeg = endDeg;
+      cursorX += segW;
+    });
+  } else if (composition && totalComp === 0) {
+    leftCapColor = '#cbd5e1';
+    rightCapColor = '#cbd5e1';
+    arcMarkup = `<path d="M 46 132 A 114 114 0 0 1 274 132" fill="none" stroke="#cbd5e1" stroke-width="18" stroke-linecap="butt"/>`;
+    barMarkup = `<rect x="20" y="6" width="280" height="10" rx="5" fill="#cbd5e1" />`;
+  } else {
+    arcMarkup = `
+      <path d="M 46 132 A 114 114 0 0 1 229.4 41.6" fill="none" stroke="#fca5a5" stroke-width="18" stroke-linecap="butt"/>
+      <path d="M 229.4 41.6 A 114 114 0 0 1 258.7 75" fill="none" stroke="#fde68a" stroke-width="18" stroke-linecap="butt"/>
+      <path d="M 258.7 75 A 114 114 0 0 1 274 132" fill="none" stroke="#86efac" stroke-width="18" stroke-linecap="butt"/>
+    `;
+    barMarkup = `
+      <rect x="20" y="6" width="197" height="10" rx="5" fill="#fca5a5" />
+      <rect x="219" y="6" width="33" height="10" rx="4" fill="#fde68a" />
+      <rect x="254" y="6" width="46" height="10" rx="5" fill="#86efac" />
+    `;
+  }
+
+  const legendHtml = composition
+    ? `<div style="font-size:11px;font-weight:700;color:var(--text-caption);margin-top:-4px;margin-bottom:4px;">
+         Komposisi KPI: <span style="color:var(--success-text)">${gCount} Hijau</span> &bull;
+         <span style="color:var(--warning-text)">${yCount} Kuning</span> &bull;
+         <span style="color:var(--danger-text)">${rCount} Merah</span>
+       </div>`
+    : '';
+
   return `
     <svg width="320" height="148" viewBox="0 0 320 148" style="max-width:100%;height:auto;" aria-hidden="true">
-      <!-- Rounded outer end-caps at 0% and 120% so internal 85% & 100% boundaries stay exact (butt-joined) -->
-      <circle cx="46" cy="132" r="9" fill="#fca5a5" />
-      <circle cx="274" cy="132" r="9" fill="#86efac" />
-      <!-- Red Zone Arc (0 - 85%: -90 deg to +37.5 deg) -->
-      <path d="M 46 132 A 114 114 0 0 1 229.4 41.6" fill="none" stroke="#fca5a5" stroke-width="18" stroke-linecap="butt"/>
-      <!-- Yellow/Orange Zone Arc (85 - 100%: +37.5 deg to +60 deg) -->
-      <path d="M 229.4 41.6 A 114 114 0 0 1 258.7 75" fill="none" stroke="#fde68a" stroke-width="18" stroke-linecap="butt"/>
-      <!-- Green Zone Arc (100 - 120%: +60 deg to +90 deg) -->
-      <path d="M 258.7 75 A 114 114 0 0 1 274 132" fill="none" stroke="#86efac" stroke-width="18" stroke-linecap="butt"/>
-
-      <!-- Active Needle (Rounded Line + Pivot Hub matching Login Gauge) -->
+      <circle cx="46" cy="132" r="9" fill="${leftCapColor}" />
+      <circle cx="274" cy="132" r="9" fill="${rightCapColor}" />
+      ${arcMarkup}
       <g class="speedometer-needle" style="transform: rotate(${angleDeg}deg); transform-origin: 160px 132px; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);">
         <line x1="160" y1="132" x2="160" y2="42" stroke="#0F172A" stroke-width="5" stroke-linecap="round" />
         <circle cx="160" cy="132" r="8.5" fill="#0F172A" />
       </g>
     </svg>
     <div class="gauge-score-callout">${Number(score).toFixed(1)}%</div>
+    ${legendHtml}
     <svg width="320" height="44" viewBox="0 0 320 44" style="max-width:100%;height:auto;" aria-hidden="true">
-      <!-- Linear 0..120% across 280px (x=20..300): 85% = x:218.3, 100% = x:253.3 -->
-      <rect x="20" y="6" width="197" height="10" rx="5" fill="#fca5a5" />
-      <rect x="219" y="6" width="33" height="10" rx="4" fill="#fde68a" />
-      <rect x="254" y="6" width="46" height="10" rx="5" fill="#86efac" />
+      ${barMarkup}
       <rect class="speedometer-marker" x="${barMarkerX - 4}" y="2" width="8" height="18" rx="4" fill="#0F172A" />
       <text x="20" y="34" font-size="11" font-weight="600" fill="var(--danger-text)">0% (&lt;85%)</text>
       <text x="218" y="34" text-anchor="middle" font-size="11" font-weight="600" fill="var(--warning-text)">85%</text>
@@ -472,13 +536,170 @@ function renderAllViews() {
 // ============================================================================
 // VIEW 1: EXECUTIVE DASHBOARD
 // ============================================================================
+function renderDeptKpiHeatmapHtml(dept, deptKpis = []) {
+  if (!deptKpis || deptKpis.length === 0) {
+    return `<div style="padding:14px;color:var(--text-caption);font-size:13px;">Belum ada indikator KPI aktif pada Divisi ${escapeHtml(dept?.code || '')}.</div>`;
+  }
+  return `
+    <div class="table-responsive">
+      <table class="data-table dept-kpi-heatmap-table">
+        <thead>
+          <tr>
+            <th style="min-width:210px;">Indikator KPI (${escapeHtml(dept.code)})</th>
+            ${SHORT_MONTHS.map(
+              (mName, idx) =>
+                `<th style="text-align:center;${
+                  idx + 1 === state.month ? 'background:rgba(0,123,200,0.22);color:var(--text-h1)' : ''
+                }">${mName}</th>`
+            ).join('')}
+            <th style="text-align:center">YTD</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${deptKpis
+            .map((k) => {
+              const historyMap = new Map((k.monthlyHistory || []).map((h) => [Number(h.month), h]));
+              const ytdPct = k.ytd?.ytdAchievementPct;
+              const ytdStatus = k.ytd?.ytdStatusColor || 'UNREPORTED';
+              return `
+                <tr class="kpi-clickable-row" data-detail-kpi="${k.id}" title="Klik untuk melihat rincian ${escapeHtml(k.code)} — ${escapeHtml(k.title)}">
+                  <td>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <span style="width:4px;height:18px;border-radius:3px;background:${k.primaryAccent.hex};flex-shrink:0;"></span>
+                      <div>
+                        <strong style="font-size:12px;color:var(--text-h1);">${escapeHtml(k.code)}</strong>
+                        <div style="font-size:11.5px;color:var(--text-body);line-height:1.3;">${escapeHtml(k.title)}</div>
+                      </div>
+                    </div>
+                  </td>
+                  ${Array.from({ length: 12 }, (_, idx) => {
+                    const mNum = idx + 1;
+                    const rec = historyMap.get(mNum);
+                    const pct = rec && rec.achievement_pct !== null && rec.achievement_pct !== undefined ? rec.achievement_pct : null;
+                    const st = rec?.status_color || 'UNREPORTED';
+                    const tip = rec
+                      ? `${SHORT_MONTHS[idx]}: Target ${rec.target_value} | Actual ${rec.actual_value ?? '-'} | Skor ${pct !== null ? `${pct}%` : '-'}`
+                      : `${SHORT_MONTHS[idx]}: Belum ada data`;
+                    return `
+                      <td title="${escapeHtml(tip)}">
+                        <div class="heat-cell heat-${st}">
+                          ${pct !== null ? `${pct}%` : '-'}
+                        </div>
+                      </td>
+                    `;
+                  }).join('')}
+                  <td>
+                    <div class="heat-cell heat-${ytdStatus}">
+                      ${ytdPct !== null && ytdPct !== undefined ? `${ytdPct}%` : '-'}
+                    </div>
+                  </td>
+                </tr>
+              `;
+            })
+            .join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderExecutiveHeatmapSection(d) {
+  const heatmapEl = document.getElementById('heatmapContainer');
+  if (!heatmapEl) return;
+  const activeFilter = state.heatmapDeptFilter || 'ALL';
+  const filterTabsHtml = `
+    <div class="scope-tabs-bar" style="margin-bottom:12px;" role="tablist" aria-label="Filter Heatmap Divisi">
+      <button type="button" class="scope-tab-btn ${activeFilter === 'ALL' ? 'active' : ''}" data-heatmap-dept="ALL">
+        Semua Divisi (Ringkasan)
+      </button>
+      ${d.departments
+        .map(
+          (dept) => `
+        <button type="button" class="scope-tab-btn ${activeFilter === dept.id ? 'active' : ''}" data-heatmap-dept="${escapeHtml(dept.id)}">
+          Divisi ${escapeHtml(dept.code)}
+        </button>
+      `
+        )
+        .join('')}
+    </div>
+  `;
+
+  if (activeFilter !== 'ALL') {
+    const selectedDept = d.departments.find((dept) => dept.id === activeFilter);
+    const deptKpis = selectedDept ? d.kpis.filter((k) => k.department_id === selectedDept.id) : [];
+    heatmapEl.innerHTML = filterTabsHtml + (selectedDept ? renderDeptKpiHeatmapHtml(selectedDept, deptKpis) : '');
+    bindDetailTriggerButtons(heatmapEl);
+  } else {
+    heatmapEl.innerHTML =
+      filterTabsHtml +
+      `
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Divisi</th>
+              ${SHORT_MONTHS.map(
+                (mName, idx) =>
+                  `<th style="text-align:center;${
+                    idx + 1 === state.month ? 'background:rgba(0,123,200,0.22);color:var(--text-h1)' : ''
+                  }">${mName}</th>`
+              ).join('')}
+              <th style="text-align:center">YTD</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${d.departments
+              .map(
+                (dept) => `
+              <tr class="kpi-clickable-row" data-detail-dept="${escapeHtml(dept.id)}" title="Klik untuk membuka perincian Divisi ${escapeHtml(dept.code)}">
+                <td><strong style="color:var(--primary);text-decoration:underline;text-underline-offset:3px">Divisi ${escapeHtml(dept.code)}</strong></td>
+                ${dept.monthlyHeatmap
+                  .map(
+                    (cell) => `
+                  <td data-detail-dept="${escapeHtml(dept.id)}" data-detail-month="${cell.month}">
+                    <div class="heat-cell heat-${cell.status_color}">
+                      ${cell.score !== null ? `${cell.score}%` : '-'}
+                    </div>
+                  </td>
+                `
+                  )
+                  .join('')}
+                <td>
+                  <div class="heat-cell heat-${classifyClientStatus(dept.ytdScore)}">
+                    ${dept.ytdScore}%
+                  </div>
+                </td>
+              </tr>
+            `
+              )
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+    bindDetailTriggerButtons(heatmapEl);
+  }
+
+  heatmapEl.querySelectorAll('[data-heatmap-dept]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.heatmapDeptFilter = btn.dataset.heatmapDept || 'ALL';
+      renderExecutiveHeatmapSection(state.dashboard);
+    });
+  });
+}
+
 function renderExecutiveDashboard() {
   const d = state.dashboard;
   const corp = d.corporate;
 
   // 1. Corporate Speedometer (Section 9 Row 1 Left Card)
   document.getElementById('corporateGaugeContainer').innerHTML = renderSpeedometerSvg(
-    corp.activeScore
+    corp.activeScore,
+    {
+      green: corp.greenCount,
+      yellow: corp.yellowCount,
+      red: corp.redCount
+    }
   );
   document.getElementById('corpMonthlyVal').textContent = `Bulan Ini: ${corp.monthlyScore}%`;
   document.getElementById('corpYtdVal').textContent = `YTD: ${corp.ytdScore}%`;
@@ -575,50 +796,7 @@ function renderExecutiveDashboard() {
     .join('');
 
   // 3. 12-Month Performance Heatmap Matrix (Section 9 Row 3 Full-Width)
-  const heatmapEl = document.getElementById('heatmapContainer');
-  heatmapEl.innerHTML = `
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Divisi</th>
-          ${SHORT_MONTHS.map(
-            (mName, idx) =>
-              `<th style="text-align:center;${
-                idx + 1 === state.month ? 'background:rgba(0,123,200,0.22);color:var(--text-h1)' : ''
-              }">${mName}</th>`
-          ).join('')}
-          <th style="text-align:center">YTD</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${d.departments
-          .map(
-            (dept) => `
-          <tr class="kpi-clickable-row" data-detail-dept="${escapeHtml(dept.id)}" title="Klik untuk membuka perincian Divisi ${escapeHtml(dept.code)}">
-            <td><strong style="color:var(--primary);text-decoration:underline;text-underline-offset:3px">Divisi ${escapeHtml(dept.code)}</strong></td>
-            ${dept.monthlyHeatmap
-              .map(
-                (cell) => `
-              <td data-detail-dept="${escapeHtml(dept.id)}" data-detail-month="${cell.month}">
-                <div class="heat-cell heat-${cell.status_color}">
-                  ${cell.score !== null ? `${cell.score}%` : '-'}
-                </div>
-              </td>
-            `
-              )
-              .join('')}
-            <td>
-              <div class="heat-cell heat-${classifyClientStatus(dept.ytdScore)}">
-                ${dept.ytdScore}%
-              </div>
-            </td>
-          </tr>
-        `
-          )
-          .join('')}
-      </tbody>
-    </table>
-  `;
+  renderExecutiveHeatmapSection(d);
 
   // 4. Escalation & Need Support Board (Red KPIs — Essential Headline Summary + Drill-Down Button)
   const escBoard = document.getElementById('escalationBoardContainer');
@@ -666,7 +844,7 @@ function renderExecutiveDashboard() {
                 )}
               </div>
               <div class="esc-box support-box">
-                <strong>${phIcon('lifebuoy', 'ph-icon-sm')} Need Support BOD (Keputusan / Dukungan Manajemen)</strong>
+                <strong>${phIcon('lifebuoy', 'ph-icon-sm')} Need Support (BOD / Divisi / PIC)</strong>
                 ${escapeHtml(k.current.need_support || 'Belum dilengkapi')}
               </div>
             </div>
@@ -871,7 +1049,7 @@ function renderSpreadsheetInputView() {
               ${renderHexBadgesHtml(k.attributes)}
             </div>
 
-            <!-- Col 2: Target Bulan Ini -->
+            <!-- Col 2: Target Bulan Ini & Target Lock Tahunan -->
             <div>
               <span class="micro-label">Target (${escapeHtml(k.unit)})</span>
               <input
@@ -880,8 +1058,26 @@ function renderSpreadsheetInputView() {
                 class="input-control target-input"
                 data-kpi-id="${k.id}"
                 value="${k.current.target_value}"
-                ${locked ? 'disabled' : ''}
+                ${locked || k.target_locked ? 'disabled' : ''}
               />
+              ${
+                !locked
+                  ? `<div class="target-lock-actions">
+                       <button type="button" class="btn-target-lock ${k.target_locked ? 'is-locked' : ''}" data-kpi-id="${k.id}" data-locked="${k.target_locked ? '1' : '0'}" title="${k.target_locked ? 'Buka kunci target agar bisa direvisi' : 'Kunci target untuk tahun berjalan'}">
+                         ${k.target_locked ? '🔒 Target Terkunci' : '🔓 Kunci Target'}
+                       </button>
+                       ${
+                         !k.target_locked
+                           ? `<button type="button" class="btn-target-revise" data-kpi-id="${k.id}" title="Revisi darurat target dari bulan ini sampai Desember ${state.year}">
+                                Revisi Darurat (s/d Des)
+                              </button>`
+                           : ''
+                       }
+                     </div>`
+                  : k.target_locked
+                  ? `<div class="target-lock-actions"><span class="btn-target-lock is-locked" style="cursor:default;">🔒 Terkunci (${state.year})</span></div>`
+                  : ''
+              }
             </div>
 
             <!-- Col 3: Actual Spreadsheet Input -->
@@ -1011,11 +1207,16 @@ function renderSpreadsheetInputView() {
                 </span>
               </div>
               <div>
-                <label>3. Need Support (Bantuan / Keputusan Manajemen BOD) *</label>
+                <label>3. Need Support (BOD / Departemen / Divisi / PIC Langsung) *</label>
+                <div class="support-target-chips">
+                  <button type="button" class="support-target-chip" data-kpi-id="${k.id}" data-target-prefix="[BOD / Direksi]" ${locked ? 'disabled' : ''}>BOD / Direksi</button>
+                  <button type="button" class="support-target-chip" data-kpi-id="${k.id}" data-target-prefix="[Departemen / Divisi]" ${locked ? 'disabled' : ''}>Departemen / Divisi</button>
+                  <button type="button" class="support-target-chip" data-kpi-id="${k.id}" data-target-prefix="[PIC Langsung]" ${locked ? 'disabled' : ''}>PIC Langsung</button>
+                </div>
                 <textarea
                   rows="3"
                   id="supp-${k.id}"
-                  placeholder="Dukungan Lintas Divisi Atau Persetujuan Direksi Yang Dibutuhkan..."
+                  placeholder="Dukungan yang dibutuhkan dari BOD, Departemen/Divisi lain, atau PIC langsung..."
                   ${locked ? 'disabled' : ''}
                 >${escapeHtml(k.current.need_support || '')}</textarea>
                 <span class="input-error-helper" id="err-supp-${k.id}" style="display:none">
@@ -1189,6 +1390,118 @@ function bindSpreadsheetInputEvents() {
         }
       } else {
         probArea.value = probArea.value.replace(tagPrefix, '').replace(/^\s+/, '');
+      }
+    });
+  });
+
+  // Need Support Target Chips (BOD / Departemen/Divisi / PIC Langsung)
+  document.querySelectorAll('.support-target-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      state.hasUnsavedInputChanges = true;
+      const isNowSelected = chip.classList.toggle('selected');
+      const kpiId = chip.dataset.kpiId;
+      const prefix = chip.dataset.targetPrefix;
+      const suppArea = document.getElementById(`supp-${kpiId}`);
+      if (!suppArea) return;
+      if (isNowSelected) {
+        if (!suppArea.value.includes(prefix)) {
+          suppArea.value = suppArea.value.trim() ? `${prefix} ${suppArea.value}` : `${prefix} `;
+        }
+      } else {
+        suppArea.value = suppArea.value.replace(prefix, '').trimStart();
+      }
+      suppArea.focus();
+    });
+  });
+
+  // Target Lock / Unlock per Year
+  document.querySelectorAll('.btn-target-lock').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const kpiId = btn.dataset.kpiId;
+      const isCurrentlyLocked = btn.dataset.locked === '1';
+      const action = isCurrentlyLocked ? 'UNLOCK' : 'LOCK';
+      try {
+        const res = await fetch(`/api/kpis/${kpiId}/target-lock`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action, year: state.year, month: state.month })
+        });
+        const rawText = await res.text();
+        let data = {};
+        try {
+          data = rawText ? JSON.parse(rawText) : {};
+        } catch (_e) {
+          data = {};
+        }
+        if (!res.ok) {
+          showToast(
+            data.error || `Gagal mengubah kunci target (HTTP ${res.status}). Pastikan server sudah di-restart setelah build.`,
+            true
+          );
+          return;
+        }
+        await loadBootstrapAndDashboard();
+        showToast(
+          action === 'LOCK'
+            ? `Target KPI dikunci untuk tahun ${state.year}.`
+            : 'Kunci target dibuka. Anda kini dapat melakukan revisi darurat.'
+        );
+      } catch (_err) {
+        showToast('Gagal menghubungi server untuk mengunci target.', true);
+      }
+    });
+  });
+
+  // Emergency Target Revision (applies from current month through December)
+  document.querySelectorAll('.btn-target-revise').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const kpiId = btn.dataset.kpiId;
+      const card = document.getElementById(`row-card-${kpiId}`);
+      const targetInput = card?.querySelector('.target-input');
+      const currentVal = targetInput ? targetInput.value : '';
+      const rawNew = window.prompt(
+        `Masukkan nilai Target Revisi Darurat (berlaku dari ${MONTH_NAMES[state.month - 1]} hingga Desember ${state.year}):`,
+        currentVal
+      );
+      if (rawNew === null) return;
+      const newTarget = Number(rawNew);
+      if (rawNew.trim() === '' || !Number.isFinite(newTarget)) {
+        showToast('Nilai target revisi harus berupa angka yang valid.', true);
+        return;
+      }
+      try {
+        const res = await fetch(`/api/kpis/${kpiId}/target-lock`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'REVISE_TARGET',
+            year: state.year,
+            month: state.month,
+            newTarget,
+            relock: true
+          })
+        });
+        const rawText = await res.text();
+        let data = {};
+        try {
+          data = rawText ? JSON.parse(rawText) : {};
+        } catch (_e) {
+          data = {};
+        }
+        if (!res.ok) {
+          showToast(
+            data.error || `Gagal menyimpan revisi target darurat (HTTP ${res.status}). Pastikan server sudah di-restart setelah build.`,
+            true
+          );
+          return;
+        }
+        state.hasUnsavedInputChanges = false;
+        await loadBootstrapAndDashboard();
+        showToast(
+          `Revisi target darurat (${newTarget}) diterapkan untuk ${MONTH_NAMES[state.month - 1]}–Desember ${state.year} & dikunci kembali.`
+        );
+      } catch (_err) {
+        showToast('Gagal menghubungi server saat revisi target darurat.', true);
       }
     });
   });
@@ -1588,7 +1901,7 @@ function renderAttributesStudioView() {
   catalog.innerHTML = attrs
     .map((a) => {
       const acc = a.accent || computeClientHexAccent(a.hex_color);
-      const borderStyle = isPhase2Unlocked ? `border-left:6px solid ${acc.hex}` : 'border-left:4px solid var(--primary)';
+      const borderStyle = `border-left:6px solid ${acc.hex}`;
       const badgeMarkup = isPhase2Unlocked
         ? `
               <span class="attr-badge-solid" style="background:${acc.hex};color:${acc.textOnSolid}">
@@ -1599,7 +1912,7 @@ function renderAttributesStudioView() {
                 Soft Badge
               </span>`
         : `
-              <span class="attr-badge-solid" style="background:var(--primary);color:#ffffff">
+              <span class="attr-badge-solid" style="background:${acc.hex};color:${acc.textOnSolid}">
                 ${escapeHtml(a.name)}
               </span>
               <span class="phase-soon-pill">Terkunci &bull; Fase 1</span>`;
@@ -3106,7 +3419,7 @@ function renderDeptMonthDrilldownHtml(dept, deptKpis, selectedMonth) {
                             <div class="prob-input-text">${escapeHtml(rec.corrective_action || (isRed ? 'Belum dilengkapi' : '-'))}</div>
                           </div>
                           <div class="esc-box support-box">
-                            <strong>${phIcon('lifebuoy', 'ph-icon-sm')} Need Support BOD</strong>
+                            <strong>${phIcon('lifebuoy', 'ph-icon-sm')} Need Support (BOD / Divisi / PIC)</strong>
                             <div class="prob-input-text">${escapeHtml(rec.need_support || (isRed ? 'Belum dilengkapi' : '-'))}</div>
                           </div>
                         </div>`
@@ -3241,7 +3554,7 @@ function openDeptDetailModal(deptId, initialMonth = state.month) {
           <span class="pill-badge neutral" style="min-height:26px;padding:2px 10px;font-size:11px">${state.mode === 'YTD' ? 'Mode YTD' : `Bulan ${SHORT_MONTHS[state.month - 1]}`}</span>
         </div>
         <div class="gauge-wrapper" style="width:100%;margin-bottom:10px">
-          ${renderSpeedometerSvg(dept.activeScore)}
+          ${renderSpeedometerSvg(dept.activeScore, dept.counts)}
         </div>
         <div class="gauge-Compare-row" style="width:100%">
           <div class="gauge-metric-box">
@@ -3378,7 +3691,7 @@ function openDeptDetailModal(deptId, initialMonth = state.month) {
                           <div class="prob-input-text">${escapeHtml(k.current.corrective_action || (isRed ? 'Belum dilengkapi' : 'Pemantauan berkala oleh kepala divisi'))}</div>
                         </div>
                         <div class="esc-box support-box">
-                          <strong>${phIcon('lifebuoy', 'ph-icon-sm')} Need Support BOD (Keputusan Direksi)</strong>
+                          <strong>${phIcon('lifebuoy', 'ph-icon-sm')} Need Support (BOD / Divisi / PIC)</strong>
                           <div class="prob-input-text">${escapeHtml(k.current.need_support || (isRed ? 'Belum dilengkapi' : 'Tidak memerlukan eskalasi direksi'))}</div>
                         </div>
                       </div>
@@ -3390,54 +3703,84 @@ function openDeptDetailModal(deptId, initialMonth = state.month) {
       }
     </div>
 
+    <!-- 3B. HEATMAP SKOR PER KPI DIVISI (12 BULAN) -->
+    <div class="detail-section-card">
+      <h4>
+        <span style="display:inline-flex;align-items:center;gap:6px">
+          ${phIcon('squares-four')} Heatmap Skor KPI Bulanan Divisi ${escapeHtml(dept.code)} (Jan–Des ${state.year})
+        </span>
+        <span class="print-hide-hint" style="font-size:12px;color:var(--text-caption)">Klik baris KPI untuk membuka detail individu</span>
+      </h4>
+      ${renderDeptKpiHeatmapHtml(dept, deptKpis)}
+    </div>
+
     <!-- 4. SCORECARD LENGKAP SELURUH KPI DIVISI -->
     <div class="detail-section-card scorecard-section-card">
       <h4>
         <span style="display:inline-flex;align-items:center;gap:6px">
           ${phIcon('table')} Tabel Scorecard Lengkap Seluruh Indikator KPI Divisi ${escapeHtml(dept.code)} (${deptKpis.length} KPI)
         </span>
-        <span class="print-hide-hint" style="font-size:12px;color:var(--text-caption)">Klik baris KPI untuk membuka detail individu</span>
+        <span class="print-hide-hint" style="display:inline-flex;align-items:center;gap:10px;font-size:12px;color:var(--text-caption)">
+          <button type="button" class="btn-secondary" id="btnToggleDeptTags" style="min-height:30px;padding:4px 10px;font-size:11.5px;">
+            ${state.showDeptModalTags === false ? 'Tampilkan Tagging' : 'Sembunyikan Tagging'}
+          </button>
+          <span>Klik baris KPI untuk membuka detail individu</span>
+        </span>
       </h4>
-      <div class="table-responsive">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Kode &amp; Indikator KPI</th>
-              <th style="text-align:center">Bobot</th>
-              <th style="text-align:center">Target</th>
-              <th style="text-align:center">Actual</th>
-              <th style="text-align:center">Capaian (${SHORT_MONTHS[state.month - 1]})</th>
-              <th style="text-align:center">Skor Bobot</th>
-              <th style="text-align:center">Capaian YTD</th>
-              <th style="text-align:center">Tren 6 Bln</th>
-              <th style="text-align:center">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${deptKpis
-              .map((k) => {
-                const st = isYtd ? k.ytd.ytdStatusColor : k.current.status_color;
-                return `
-                  <tr class="kpi-clickable-row" data-detail-kpi="${k.id}" style="border-left:4px solid ${k.primaryAccent.hex}">
-                    <td>
-                      <strong>${escapeHtml(k.code)}</strong> — ${escapeHtml(k.title)}
-                      ${renderKpiScopeBadgeHtml(k)}
-                      ${renderHexBadgesHtml(k.attributes)}
-                    </td>
-                    <td style="text-align:center"><strong>${k.weight}%</strong></td>
-                    <td style="text-align:center">${k.current.target_value} ${escapeHtml(k.unit)}</td>
-                    <td style="text-align:center"><strong>${k.current.actual_value ?? '-'}</strong> ${escapeHtml(k.unit)}</td>
-                    <td style="text-align:center"><strong>${k.current.achievement_pct !== null ? `${k.current.achievement_pct}%` : '-'}</strong></td>
-                    <td style="text-align:center"><strong>${k.current.weighted_score ?? '-'}</strong></td>
-                    <td style="text-align:center"><strong>${k.ytd.ytdAchievementPct !== null ? `${k.ytd.ytdAchievementPct}%` : '-'}</strong> (${k.ytd.ytdWeightedScore ?? '-'})</td>
-                    <td style="text-align:center">${renderSparklineSvg(k.sparkline)}</td>
-                    <td style="text-align:center"><span class="status-pill status-${st}" style="min-height:28px;padding:3px 10px;font-size:11px">${st}</span></td>
-                  </tr>
-                `;
-              })
-              .join('')}
-          </tbody>
-        </table>
+      <div class="dept-scorecard-list">
+        ${deptKpis
+          .map((k) => {
+            const st = isYtd ? k.ytd.ytdStatusColor : k.current.status_color;
+            return `
+              <div class="dept-scorecard-item kpi-clickable-row" data-detail-kpi="${k.id}" style="border-left:5px solid ${k.primaryAccent.hex}">
+                <div class="dept-scorecard-head">
+                  <div class="dept-scorecard-title-row">
+                    <strong>${escapeHtml(k.code)}</strong>
+                    <span>&mdash; ${escapeHtml(k.title)}</span>
+                  </div>
+                  <div class="dept-modal-attr-tags" style="display:${state.showDeptModalTags === false ? 'none' : 'flex'};flex-wrap:wrap;align-items:center;gap:6px;">
+                    ${renderKpiScopeBadgeHtml(k)}
+                    ${renderHexBadgesHtml(k.attributes)}
+                  </div>
+                </div>
+                <div class="dept-scorecard-metrics">
+                  <div class="dept-scorecard-metric">
+                    <span class="m-lbl">Bobot</span>
+                    <span class="m-val">${k.weight}%</span>
+                  </div>
+                  <div class="dept-scorecard-metric">
+                    <span class="m-lbl">Target</span>
+                    <span class="m-val">${k.current.target_value} ${escapeHtml(k.unit)}</span>
+                  </div>
+                  <div class="dept-scorecard-metric">
+                    <span class="m-lbl">Actual</span>
+                    <span class="m-val">${k.current.actual_value ?? '-'} ${escapeHtml(k.unit)}</span>
+                  </div>
+                  <div class="dept-scorecard-metric">
+                    <span class="m-lbl">Capaian (${SHORT_MONTHS[state.month - 1]})</span>
+                    <span class="m-val">${k.current.achievement_pct !== null ? `${k.current.achievement_pct}%` : '-'}</span>
+                  </div>
+                  <div class="dept-scorecard-metric">
+                    <span class="m-lbl">Skor Bobot</span>
+                    <span class="m-val">${k.current.weighted_score ?? '-'}</span>
+                  </div>
+                  <div class="dept-scorecard-metric">
+                    <span class="m-lbl">Capaian YTD</span>
+                    <span class="m-val">${k.ytd.ytdAchievementPct !== null ? `${k.ytd.ytdAchievementPct}%` : '-'} (${k.ytd.ytdWeightedScore ?? '-'})</span>
+                  </div>
+                  <div class="dept-scorecard-metric">
+                    <span class="m-lbl">Tren 6 Bln</span>
+                    <span class="m-val">${renderSparklineSvg(k.sparkline)}</span>
+                  </div>
+                  <div class="dept-scorecard-metric" style="align-items:flex-end;">
+                    <span class="m-lbl">Status</span>
+                    <span class="status-pill status-${st}" style="min-height:26px;padding:2px 10px;font-size:11px">${st}</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('')}
       </div>
     </div>
   `;
@@ -3458,11 +3801,33 @@ function openDeptDetailModal(deptId, initialMonth = state.month) {
           bindDetailTriggerButtons(drillWrap);
         }
         bindDeptMonthBarListeners();
+  const btnToggleDeptTags = document.getElementById('btnToggleDeptTags');
+  if (btnToggleDeptTags) {
+    btnToggleDeptTags.addEventListener('click', () => {
+      state.showDeptModalTags = state.showDeptModalTags === false;
+      const show = state.showDeptModalTags !== false;
+      bodyEl.querySelectorAll('.dept-modal-attr-tags').forEach((el) => {
+        el.style.display = show ? 'flex' : 'none';
+      });
+      btnToggleDeptTags.textContent = show ? 'Sembunyikan Tagging' : 'Tampilkan Tagging';
+    });
+  }
       });
     });
   }
 
   bindDeptMonthBarListeners();
+  const btnToggleDeptTags = document.getElementById('btnToggleDeptTags');
+  if (btnToggleDeptTags) {
+    btnToggleDeptTags.addEventListener('click', () => {
+      state.showDeptModalTags = state.showDeptModalTags === false;
+      const show = state.showDeptModalTags !== false;
+      bodyEl.querySelectorAll('.dept-modal-attr-tags').forEach((el) => {
+        el.style.display = show ? 'flex' : 'none';
+      });
+      btnToggleDeptTags.textContent = show ? 'Sembunyikan Tagging' : 'Tampilkan Tagging';
+    });
+  }
   bindDetailTriggerButtons(bodyEl);
 
   overlay.classList.add('open');
@@ -3726,7 +4091,7 @@ function openKpiDetailModal(kpiId) {
           )}
         </div>
         <div class="esc-box support-box">
-          <strong>${phIcon('lifebuoy', 'ph-icon-sm')} 3. Need Support (Dukungan / Keputusan Manajemen BOD)</strong>
+          <strong>${phIcon('lifebuoy', 'ph-icon-sm')} 3. Need Support (BOD / Departemen / Divisi / PIC Langsung)</strong>
           ${escapeHtml(
             kpi.current.need_support || 'Tidak memerlukan eskalasi dukungan khusus dari Direksi.'
           )}
@@ -4709,7 +5074,7 @@ function renderBodSupportHubView() {
               </div>
               <div class="esc-boxes">
                 <div class="esc-box support-box">
-                  <strong>${phIcon('lifebuoy', 'ph-icon-sm')} Need Support BOD (Permintaan Dukungan Direksi)</strong>
+                  <strong>${phIcon('lifebuoy', 'ph-icon-sm')} Need Support (BOD / Divisi / PIC)</strong>
                   <div class="prob-input-text">${escapeHtml(r.need_support)}</div>
                 </div>
                 <div class="esc-box">
@@ -4958,6 +5323,10 @@ function positionTutorialStep() {
   const overlay = document.getElementById('tutorialOverlay');
   const spotlight = document.getElementById('tutorialSpotlightBox');
   const card = document.getElementById('tutorialCard');
+  const dimTop = document.getElementById('tutDimTop');
+  const dimBottom = document.getElementById('tutDimBottom');
+  const dimLeft = document.getElementById('tutDimLeft');
+  const dimRight = document.getElementById('tutDimRight');
   if (!overlay || !card) return;
 
   const step = tutorialState.steps[tutorialState.index];
@@ -4976,8 +5345,38 @@ function positionTutorialStep() {
       tutorialState.index === tutorialState.steps.length - 1 ? 'Selesai' : 'Lanjut';
   }
 
-  const targetEl = step.target ? document.querySelector(step.target) : null;
-  const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+  let targetEl = step.target ? document.querySelector(step.target) : null;
+
+  // Auto-switch tab if target lives inside an inactive tab panel
+  if (targetEl) {
+    const tabPanel = targetEl.closest('.tab-panel');
+    if (tabPanel && !tabPanel.classList.contains('active') && tabPanel.id.startsWith('tab-')) {
+      const targetTab = tabPanel.id.replace('tab-', '');
+      if (typeof switchTab === 'function') {
+        switchTab(targetTab);
+      }
+    }
+    // Auto-expand sidebar if target is inside sidebar and sidebar is collapsed
+    if (targetEl.closest('.sidebar')) {
+      const shell = document.querySelector('.app-shell');
+      if (shell && shell.classList.contains('sidebar-collapsed')) {
+        shell.classList.remove('sidebar-collapsed');
+      }
+    }
+  }
+
+  let rect = targetEl ? targetEl.getBoundingClientRect() : null;
+  if (
+    targetEl &&
+    rect &&
+    rect.width > 0 &&
+    rect.height > 0 &&
+    (rect.top < 76 || rect.bottom > window.innerHeight - 24 || rect.left < 0 || rect.right > window.innerWidth)
+  ) {
+    targetEl.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' });
+    rect = targetEl.getBoundingClientRect();
+  }
+
   const isVisible =
     rect &&
     rect.width > 0 &&
@@ -4989,19 +5388,53 @@ function positionTutorialStep() {
 
   if (isVisible && spotlight) {
     const pad = 6;
+    const sTop = Math.max(4, rect.top - pad);
+    const sLeft = Math.max(4, rect.left - pad);
+    const sWidth = Math.min(window.innerWidth - sLeft - 4, rect.width + pad * 2);
+    const sHeight = Math.min(window.innerHeight - sTop - 4, rect.height + pad * 2);
+    const sBottom = sTop + sHeight;
+    const sRight = sLeft + sWidth;
+
     spotlight.style.display = 'block';
-    spotlight.style.top = `${Math.max(4, rect.top - pad)}px`;
-    spotlight.style.left = `${Math.max(4, rect.left - pad)}px`;
-    spotlight.style.width = `${rect.width + pad * 2}px`;
-    spotlight.style.height = `${rect.height + pad * 2}px`;
+    spotlight.style.top = `${sTop}px`;
+    spotlight.style.left = `${sLeft}px`;
+    spotlight.style.width = `${sWidth}px`;
+    spotlight.style.height = `${sHeight}px`;
+
+    // Use an evenodd rounded-rect clip-path cutout on a single full-screen blur pane
+    // so the unblurred clear area matches the rounded spotlight border-radius (15px)
+    if (dimTop) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const r = Math.min(15, sWidth / 2, sHeight / 2);
+      const x = sLeft;
+      const y = sTop;
+      const w = sWidth;
+      const h = sHeight;
+      const outer = `M0,0 H${vw} V${vh} H0 Z`;
+      const inner =
+        `M${x + r},${y} H${x + w - r} ` +
+        `A${r},${r} 0 0 1 ${x + w},${y + r} ` +
+        `V${y + h - r} ` +
+        `A${r},${r} 0 0 1 ${x + w - r},${y + h} ` +
+        `H${x + r} ` +
+        `A${r},${r} 0 0 1 ${x},${y + h - r} ` +
+        `V${y + r} ` +
+        `A${r},${r} 0 0 1 ${x + r},${y} Z`;
+      dimTop.style.display = 'block';
+      dimTop.style.clipPath = `path(evenodd, "${outer} ${inner}")`;
+    }
+    if (dimBottom) dimBottom.style.display = 'none';
+    if (dimLeft) dimLeft.style.display = 'none';
+    if (dimRight) dimRight.style.display = 'none';
 
     const cardWidth = Math.min(440, window.innerWidth * 0.92);
     const cardHeight = card.offsetHeight || 220;
-    let top = rect.bottom + 14;
+    let top = sBottom + 14;
     if (top + cardHeight > window.innerHeight - 16) {
-      top = Math.max(16, rect.top - cardHeight - 14);
+      top = Math.max(16, sTop - cardHeight - 14);
     }
-    let left = rect.left;
+    let left = sLeft;
     if (left + cardWidth > window.innerWidth - 16) {
       left = Math.max(16, window.innerWidth - cardWidth - 16);
     }
@@ -5010,6 +5443,13 @@ function positionTutorialStep() {
     card.style.transform = 'none';
   } else {
     if (spotlight) spotlight.style.display = 'none';
+    if (dimTop) {
+      dimTop.style.display = 'block';
+      dimTop.style.clipPath = 'none';
+    }
+    if (dimBottom) dimBottom.style.display = 'none';
+    if (dimLeft) dimLeft.style.display = 'none';
+    if (dimRight) dimRight.style.display = 'none';
     card.style.top = '50%';
     card.style.left = '50%';
     card.style.transform = 'translate(-50%, -50%)';
@@ -5046,11 +5486,28 @@ function startQuickTutorial() {
 function maybeStartFirstTimeTutorial() {
   if (!state.currentUser?.id) return;
   const key = `rahma_tutorial_done_${state.currentUser.id}_phase_${state.rolloutPhase || 1}`;
+  const params = new URLSearchParams(window.location.search);
+  const forceReset = params.has('reset') || params.has('resetTutorial');
+  if (forceReset) {
+    try {
+      localStorage.removeItem(key);
+      localStorage.removeItem('rahma_full_access_override');
+      localStorage.removeItem('rahma_preview_phase2');
+    } catch (_e) {}
+    state.fullAccessOverride = false;
+    applyPhasedRolloutUi();
+    renderAllViews();
+    params.delete('reset');
+    params.delete('resetTutorial');
+    const cleanQuery = params.toString();
+    const cleanUrl = `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ''}${window.location.hash}`;
+    window.history.replaceState({}, '', cleanUrl);
+  }
   let seen = false;
   try {
     seen = localStorage.getItem(key) === '1';
   } catch (_e) {}
-  if (!seen) {
+  if (!seen || forceReset) {
     setTimeout(() => {
       if (!tutorialState.active) {
         startQuickTutorial();

@@ -172,7 +172,15 @@ const { buildKpiExcelTemplateBuffer, validateExcelImportRows } = require('../src
           '',
           ''
         ],
-        [summary.kpis[2].code, summary.kpis[2].polarity, 100, 60, 'Pendek', '', '']
+        [
+          summary.kpis[2].code,
+          summary.kpis[2].polarity,
+          100,
+          summary.kpis[2].polarity === 'MINIMIZE' ? 160 : 60,
+          'Pendek',
+          '',
+          ''
+        ]
       ]
     }
   ]);
