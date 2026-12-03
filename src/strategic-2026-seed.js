@@ -660,7 +660,39 @@ const STRATEGIC_2026_KPIS = [
   }
 ];
 
+const STRATEGIC_KPI_ORDER = [
+  // 1. Finance
+  'kpi-fin-rev',
+  'kpi-fin-opm',
+  'kpi-fin-ar31',
+  // 2. Customer
+  'kpi-it-newprod',
+  'kpi-com-csi',
+  'kpi-com-newcust',
+  // 3. Internal Process
+  'kpi-it-bpr',
+  'kpi-it-innov',
+  'kpi-ops-mpr',
+  'kpi-ops-prodasset',
+  'kpi-fin-icsa',
+  'kpi-ops-gov',
+  'kpi-ops-afr',
+  'kpi-ops-agc',
+  'kpi-ops-afc',
+  'kpi-ops-acms',
+  'kpi-com-kbp',
+  'kpi-com-kbk',
+  // 4. Learning & Growth
+  'kpi-hc-devcov',
+  'kpi-hc-devhrs',
+  'kpi-hc-cert',
+  'kpi-hc-ehi',
+  'kpi-hc-eng',
+  'kpi-hc-cult'
+];
+
 module.exports = {
   STRATEGIC_ATTRIBUTES,
-  STRATEGIC_2026_KPIS
+  STRATEGIC_2026_KPIS,
+  STRATEGIC_KPI_ORDER
 };

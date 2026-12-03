@@ -13,7 +13,11 @@ const {
   classifyStatusColor,
   calculateYtdMetrics
 } = require('./engine');
-const { STRATEGIC_ATTRIBUTES, STRATEGIC_2026_KPIS } = require('./strategic-2026-seed');
+const { STRATEGIC_ATTRIBUTES, STRATEGIC_2026_KPIS, STRATEGIC_KPI_ORDER } = require('./strategic-2026-seed');
+
+const STRATEGIC_KPI_ORDER_MAP = new Map(
+  STRATEGIC_KPI_ORDER.map((id, idx) => [id, idx])
+);
 
 // Parse PostgreSQL BIGINT (COUNT(*), OID 20) and NUMERIC (OID 1700) into native JS Numbers
 types.setTypeParser(20, (val) => (val === null ? null : Number(val)));
@@ -1203,6 +1207,9 @@ async function getEnrichedKpis({ departmentId = null, year = 2026, month = 11 } 
     const rankA = getAttributePriorityRank(a.attributes?.[0]);
     const rankB = getAttributePriorityRank(b.attributes?.[0]);
     if (rankA !== rankB) return rankA - rankB;
+    const orderA = STRATEGIC_KPI_ORDER_MAP.has(a.id) ? STRATEGIC_KPI_ORDER_MAP.get(a.id) : 9999;
+    const orderB = STRATEGIC_KPI_ORDER_MAP.has(b.id) ? STRATEGIC_KPI_ORDER_MAP.get(b.id) : 9999;
+    if (orderA !== orderB) return orderA - orderB;
     const deptCmp = String(a.department_code || '').localeCompare(String(b.department_code || ''));
     if (deptCmp !== 0) return deptCmp;
     return String(a.code || '').localeCompare(String(b.code || ''));
