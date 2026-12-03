@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RAHMA — Code-Based Marketing Video &amp; Static Brand Banner</title>
+  <title>RAHMA — Code-Based Venn Motion Video &amp; Static Brand Banner</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
@@ -23,11 +23,7 @@
       --font-mono: 'IBM Plex Mono', monospace;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: var(--font-ui);
@@ -138,10 +134,9 @@
       color: var(--ocean);
     }
 
-    /* ========================================================================= */
-    /* 1. STATIC BANNER EXAMPLE (PURE SVG + CSS)                                 */
-    /* ========================================================================= */
+    /* 1. STATIC DISPLAY EXAMPLE WITH TRUE VENN INTERSECTIONS & WORDMARK */
     .static-banner-frame {
+      position: relative;
       width: 100%;
       aspect-ratio: 1200 / 190;
       border-radius: 14px;
@@ -156,9 +151,7 @@
       display: block;
     }
 
-    /* ========================================================================= */
-    /* 2. ANIMATED 16:9 VIDEO STAGE                                              */
-    /* ========================================================================= */
+    /* 2. ANIMATED 16:9 VIDEO STAGE */
     .video-stage-wrap {
       position: relative;
       width: 100%;
@@ -207,9 +200,7 @@
       gap: 6px;
     }
 
-    .btn:hover {
-      background: #e2e8f0;
-    }
+    .btn:hover { background: #e2e8f0; }
 
     .btn.primary {
       background: var(--ocean);
@@ -217,9 +208,7 @@
       border-color: var(--ocean);
     }
 
-    .btn.primary:hover {
-      background: var(--petrol);
-    }
+    .btn.primary:hover { background: var(--petrol); }
 
     .btn.gold {
       background: var(--gold);
@@ -289,8 +278,8 @@
   <div class="studio-shell">
     <header class="studio-header">
       <div>
-        <h1>RAHMA &mdash; Code-Based Marketing Video &amp; Brand Motion Studio</h1>
-        <p>Deconstructed wordmark &amp; Venn-diagram curves &bull; Bricolage Grotesque (Hero) + Figtree (Headings)</p>
+        <h1>RAHMA &mdash; Venn Diagram Motion Video &amp; Brand Studio</h1>
+        <p>True Venn intersections + fuse-and-enlarge color wipes (no fades) &bull; Bricolage Grotesque + Figtree</p>
       </div>
       <div class="palette-strip" aria-label="Brand Color References">
         <span class="swatch-pill"><span class="swatch-dot" style="background:#145b7f"></span>#145b7f</span>
@@ -304,36 +293,38 @@
     <!-- 1. STATIC DISPLAY EXAMPLE -->
     <section class="section-card">
       <div class="section-label-row">
-        <h2>Static Display Example <span class="tag-chip">Vector SVG &bull; Venn Curve Deconstruction</span></h2>
-        <span style="font-size:12.5px;color:var(--muted);">Scalable static banner built from the deconstructed &ldquo;R&rdquo; &amp; &ldquo;a&rdquo; curves</span>
+        <h2>Static Display Example <span class="tag-chip">Vector SVG Shapes &bull; Ocean &cap; Ice = Yellow</span></h2>
+        <span style="font-size:12.5px;color:var(--muted);">Pure SVG vector paths of your 2 GFX shapes + Rahma wordmark</span>
       </div>
       <div class="static-banner-frame">
         <svg viewBox="0 0 1200 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Welcome to Rahma Static Banner">
           <defs>
-            <clipPath id="bannerClip">
-              <rect width="1200" height="190" />
+            <clipPath id="bannerClip"><rect width="1200" height="190" /></clipPath>
+            <path id="svgShapeArch" d="M -100,100 L -100,2 C -65,-42 -22,-100 18,-100 C 66,-100 100,-56 100,8 L 100,100 Z" />
+            <path id="svgShapeR" d="M -100,100 L -100,-90 C -55,-100 -12,-100 18,-100 C 72,-100 96,-64 96,-26 C 96,10 72,32 42,40 L 100,100 Z" />
+            <clipPath id="leftArchClip">
+              <use href="#svgShapeArch" transform="translate(48, 35) scale(1.45) rotate(10)" />
+            </clipPath>
+            <clipPath id="rightArchClip">
+              <use href="#svgShapeArch" transform="translate(1125, 145) scale(1.4) rotate(-14)" />
             </clipPath>
           </defs>
           <g clip-path="url(#bannerClip)">
             <rect width="1200" height="190" fill="#145b7f" />
 
-            <!-- Left Deconstructed Venn Curves (Ice Blue -> Ocean Blue -> Golden Yellow) -->
-            <circle cx="28" cy="-42" r="185" fill="#bae7ff" />
-            <circle cx="88" cy="188" r="178" fill="#0a82bf" />
-            <ellipse cx="38" cy="148" rx="168" ry="132" transform="rotate(-14 38 148)" fill="#ffca05" />
-            <path d="M 188 22 A 168 168 0 0 1 142 190 L 188 190 Z" fill="#0a82bf" opacity="0.28" />
+            <!-- Left Venn: Ocean Blue R-shape + Ice Blue Arch-shape -> Yellow intersection -->
+            <use href="#svgShapeR" transform="translate(95, 125) scale(1.45) rotate(-8)" fill="#0a82bf" />
+            <use href="#svgShapeArch" transform="translate(48, 35) scale(1.45) rotate(10)" fill="#bae7ff" />
+            <use href="#svgShapeR" transform="translate(95, 125) scale(1.45) rotate(-8)" fill="#ffca05" clip-path="url(#leftArchClip)" />
 
-            <!-- Right Deconstructed Venn Curves (Ocean Blue -> Golden Yellow -> Ice Blue) -->
-            <circle cx="1165" cy="-18" r="145" fill="#0a82bf" />
-            <circle cx="1095" cy="215" r="165" fill="#ffca05" />
-            <circle cx="1148" cy="175" r="130" fill="#bae7ff" />
-            <path d="M 1035 45 A 130 130 0 0 1 1195 45 L 1195 190 L 1035 190 Z" fill="#38bdf8" opacity="0.16" />
+            <!-- Right Venn: Ocean Blue R-shape + Ice Blue Arch-shape -> Yellow intersection -->
+            <use href="#svgShapeR" transform="translate(1145, 55) scale(1.38) rotate(165)" fill="#0a82bf" />
+            <use href="#svgShapeArch" transform="translate(1125, 145) scale(1.4) rotate(-14)" fill="#bae7ff" />
+            <use href="#svgShapeR" transform="translate(1145, 55) scale(1.38) rotate(165)" fill="#ffca05" clip-path="url(#rightArchClip)" />
 
-            <!-- Static Typographic Lockup -->
-            <text x="600" y="114" text-anchor="middle" font-family="'Figtree', sans-serif" font-size="66" font-weight="600" letter-spacing="-1.2">
-              <tspan fill="#ffffff">Welcome to </tspan>
-              <tspan fill="#38bdf8" font-weight="800">Rahma</tspan>
-            </text>
+            <!-- Welcome to + Uploaded Rahma Wordmark -->
+            <text x="485" y="114" text-anchor="end" font-family="'Figtree', sans-serif" font-size="60" font-weight="600" fill="#ffffff" letter-spacing="-1">Welcome to</text>
+            <image href="assets/rahma-wordmark.png" x="505" y="54" width="235" height="72" preserveAspectRatio="xMinYMid meet" />
           </g>
         </svg>
       </div>
@@ -342,12 +333,12 @@
     <!-- 2. CODE-BASED ANIMATED VIDEO STAGE -->
     <section class="section-card">
       <div class="section-label-row">
-        <h2>Animated Campus Intro Video (16:9 &bull; 1920&times;1080) <span class="tag-chip">Live Code Animation</span></h2>
+        <h2>Animated Campus Intro Video (16:9 &bull; 1920&times;1080) <span class="tag-chip">Venn Fuse &amp; Enlarge Wipe</span></h2>
         <div class="scene-pills" id="scenePills">
-          <button type="button" class="scene-pill active" data-time="0">1. Color Sweep Venn</button>
-          <button type="button" class="scene-pill" data-time="3.4">2. Wordmark Reveal</button>
-          <button type="button" class="scene-pill" data-time="6.8">3. Campus Hero Story</button>
-          <button type="button" class="scene-pill" data-time="10.8">4. Welcome End-Card</button>
+          <button type="button" class="scene-pill active" data-time="0">1. Venn Fuse &rarr; Gold</button>
+          <button type="button" class="scene-pill" data-time="3.6">2. Wordmark &rarr; Ice</button>
+          <button type="button" class="scene-pill" data-time="7.2">3. Hero &rarr; Petrol</button>
+          <button type="button" class="scene-pill" data-time="11.0">4. Welcome Lockup</button>
         </div>
       </div>
 
@@ -384,6 +375,22 @@
       const W = 1920;
       const H = 1080;
 
+      // Offscreen canvases for exact pixel-level Venn intersection (A ∩ B)
+      const offA = document.createElement('canvas');
+      offA.width = W;
+      offA.height = H;
+      const ctxA = offA.getContext('2d');
+
+      const offB = document.createElement('canvas');
+      offB.width = W;
+      offB.height = H;
+      const ctxB = offB.getContext('2d');
+
+      const offTint = document.createElement('canvas');
+      offTint.width = W;
+      offTint.height = H;
+      const ctxTint = offTint.getContext('2d');
+
       const PALETTE = {
         petrol: '#145b7f',
         ocean: '#0a82bf',
@@ -394,13 +401,12 @@
         ink: '#0f172a'
       };
 
-      const SWEEP_COLORS = [
-        PALETTE.petrol,
-        PALETTE.ocean,
-        PALETTE.sky,
-        PALETTE.ice,
-        PALETTE.gold
-      ];
+      // Load actual uploaded Rahma wordmark + crisp vector Path2D for the 2 GFX shapes
+      const wordmarkImg = new Image();
+      wordmarkImg.src = 'assets/rahma-wordmark.png';
+
+      const PATH_ARCH = new Path2D('M -100,100 L -100,2 C -65,-42 -22,-100 18,-100 C 66,-100 100,-56 100,8 L 100,100 Z');
+      const PATH_R = new Path2D('M -100,100 L -100,-90 C -55,-100 -12,-100 18,-100 C 72,-100 96,-64 96,-26 C 96,10 72,32 42,40 L 100,100 Z');
 
       let currentTime = 0;
       let isPlaying = true;
@@ -417,7 +423,6 @@
       const scenePills = document.querySelectorAll('.scene-pill');
       const speedBtns = document.querySelectorAll('.speed-btn');
 
-      // Easing helpers
       const clamp01 = (v) => Math.max(0, Math.min(1, v));
       const lerp = (a, b, t) => a + (b - a) * t;
       const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
@@ -425,92 +430,67 @@
         const x = clamp01(t);
         return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
       };
+      const easeInExpo = (t) => (t <= 0 ? 0 : Math.pow(2, 10 * clamp01(t) - 10));
       const prog = (t, start, end) => clamp01((t - start) / (end - start));
 
-      function hexToRgb(hex) {
-        const clean = hex.replace('#', '');
-        return {
-          r: parseInt(clean.slice(0, 2), 16),
-          g: parseInt(clean.slice(2, 4), 16),
-          b: parseInt(clean.slice(4, 6), 16)
-        };
+      // Draw a tinted version of any loaded PNG (e.g. Rahma wordmark or GFX curves)
+      function drawTintedImage(targetCtx, img, x, y, w, h, color, rotDeg = 0) {
+        if (!img.complete || img.naturalWidth === 0) return;
+        ctxTint.clearRect(0, 0, W, H);
+        ctxTint.save();
+        ctxTint.translate(x + w / 2, y + h / 2);
+        ctxTint.rotate((rotDeg * Math.PI) / 180);
+        ctxTint.drawImage(img, -w / 2, -h / 2, w, h);
+        ctxTint.globalCompositeOperation = 'source-in';
+        ctxTint.fillStyle = color;
+        ctxTint.fillRect(-w / 2 - 4, -h / 2 - 4, w + 8, h + 8);
+        ctxTint.restore();
+
+        targetCtx.drawImage(offTint, 0, 0);
       }
 
-      function lerpColor(hexA, hexB, t) {
-        const a = hexToRgb(hexA);
-        const b = hexToRgb(hexB);
-        const x = clamp01(t);
-        const r = Math.round(lerp(a.r, b.r, x));
-        const g = Math.round(lerp(a.g, b.g, x));
-        const bl = Math.round(lerp(a.b, b.b, x));
-        return `rgb(${r}, ${g}, ${bl})`;
+      // Draw crisp vector Path2D shape (PATH_R or PATH_ARCH) centered at (cx, cy)
+      function drawVectorShape(targetCtx, path2d, cx, cy, scale, color, rotDeg = 0) {
+        targetCtx.save();
+        targetCtx.translate(cx, cy);
+        targetCtx.rotate((rotDeg * Math.PI) / 180);
+        targetCtx.scale(scale, scale);
+        targetCtx.fillStyle = color;
+        targetCtx.fill(path2d);
+        targetCtx.restore();
       }
 
-      function samplePaletteSweep(phase) {
-        const p = ((phase % 1) + 1) % 1;
-        const scaled = p * (SWEEP_COLORS.length - 1);
-        const idx = Math.floor(scaled);
-        const frac = scaled - idx;
-        return lerpColor(SWEEP_COLORS[idx], SWEEP_COLORS[Math.min(idx + 1, SWEEP_COLORS.length - 1)], frac);
+      /**
+       * True Venn transition using ONLY the two vector SVG shapes (PATH_R & PATH_ARCH):
+       * Both shapes enlarge independently into oversized shapes until their natural
+       * overlapping Venn intersection (A ∩ B) eats up the entire 1920x1080 screen!
+       */
+      function renderVennTransition(shapeA, colorA, shapeB, colorB, intersectColor) {
+        ctxA.clearRect(0, 0, W, H);
+        ctxA.globalCompositeOperation = 'source-over';
+        drawVectorShape(ctxA, shapeA.path, shapeA.x, shapeA.y, shapeA.scale, colorA, shapeA.rot || 0);
+
+        ctxB.clearRect(0, 0, W, H);
+        ctxB.globalCompositeOperation = 'source-over';
+        drawVectorShape(ctxB, shapeB.path, shapeB.x, shapeB.y, shapeB.scale, colorB, shapeB.rot || 0);
+
+        // Draw both enlarging shapes onto main stage
+        ctx.drawImage(offA, 0, 0);
+        ctx.drawImage(offB, 0, 0);
+
+        // Compute exact Venn intersection (A ∩ B) in `offA` and fill with `intersectColor`
+        ctxA.globalCompositeOperation = 'source-in';
+        ctxA.drawImage(offB, 0, 0);
+        ctxA.fillStyle = intersectColor;
+        ctxA.fillRect(0, 0, W, H);
+        ctxA.globalCompositeOperation = 'source-over';
+
+        // Composite the natural intersection (which eats the whole screen as both shapes become oversized!)
+        ctx.drawImage(offA, 0, 0);
       }
 
-      // Draw deconstructed "R" curve + "a" arch motif (from uploaded SVG geometry)
-      function drawDeconstructedRCurve(x, y, scale, fill, alpha = 1, rotDeg = 0) {
+      function drawRoundedRect(x, y, w, h, r, fill, stroke = null) {
         ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate((rotDeg * Math.PI) / 180);
-        ctx.scale(scale, scale);
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = fill;
-        ctx.beginPath();
-        // Iconic rounded R-bowl & angled leg silhouette
-        ctx.moveTo(-220, -240);
-        ctx.lineTo(10, -240);
-        ctx.bezierCurveTo(185, -240, 255, -145, 255, -35);
-        ctx.bezierCurveTo(255, 55, 195, 120, 105, 145);
-        ctx.lineTo(245, 340);
-        ctx.lineTo(95, 340);
-        ctx.lineTo(-25, 165);
-        ctx.lineTo(-95, 165);
-        ctx.lineTo(-95, 340);
-        ctx.lineTo(-220, 340);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-
-      function drawDeconstructedArchCurve(x, y, scale, fill, alpha = 1, rotDeg = 0) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate((rotDeg * Math.PI) / 180);
-        ctx.scale(scale, scale);
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = fill;
-        ctx.beginPath();
-        // Rounded "a" / "h" dome arch curve
-        ctx.moveTo(-165, 240);
-        ctx.lineTo(-165, -35);
-        ctx.bezierCurveTo(-165, -185, -60, -245, 55, -245);
-        ctx.bezierCurveTo(185, -245, 260, -145, 260, -15);
-        ctx.lineTo(260, 240);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-
-      function drawVennCircle(x, y, r, fill, alpha = 1) {
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = fill;
-        ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      function drawRoundedRect(x, y, w, h, r, fill, stroke = null, alpha = 1) {
-        ctx.save();
-        ctx.globalAlpha = alpha;
         ctx.beginPath();
         ctx.roundRect(x, y, w, h, r);
         if (fill) {
@@ -526,211 +506,183 @@
       }
 
       function renderFrame(t) {
-        // Background transitions smoothly: Petrol Blue -> Deep Slate/Ice -> Petrol Blue
-        const bgSweep = t < 3.4
-          ? lerpColor(PALETTE.petrol, PALETTE.ocean, easeInOutCubic(prog(t, 0, 2.2)) * 0.45)
-          : t < 6.8
-          ? lerpColor(PALETTE.ocean, '#0b2f45', easeInOutCubic(prog(t, 3.4, 5.2)))
-          : t < 10.6
-          ? lerpColor('#0b2f45', '#f8fafc', easeInOutCubic(prog(t, 6.6, 7.6)))
-          : lerpColor('#f8fafc', PALETTE.petrol, easeInOutCubic(prog(t, 10.5, 11.4)));
-
-        ctx.fillStyle = bgSweep;
-        ctx.fillRect(0, 0, W, H);
-
         // =====================================================================
-        // SCENE 1 (0.0s - 3.6s): VENN DIAGRAM CURVES SWEEPING THROUGH COLORS
+        // SCENE 1 (0.0s - 3.6s): PETROL BG | TWO SHAPES ENLARGE INTO OVERSIZED SHAPES -> INTERSECTION EATS SCREEN (GOLD)
         // =====================================================================
-        if (t < 4.2) {
-          const s1Fade = t > 3.2 ? 1 - easeOutCubic(prog(t, 3.2, 4.2)) : 1;
-          const sweep = easeInOutCubic(prog(t, 0, 3.2));
+        if (t < 3.6) {
+          ctx.fillStyle = PALETTE.petrol;
+          ctx.fillRect(0, 0, W, H);
 
-          // 5 overlapping Venn curves sweeping across screen through Petrol -> Ocean -> Sky -> Ice -> Gold
-          const curves = [
-            { x0: -480, x1: 1580, y: 490, r: 520, colorOffset: 0.0, type: 'circle', alpha: 0.88 },
-            { x0: 2350, x1: 320, y: 620, r: 470, colorOffset: 0.25, type: 'circle', alpha: 0.85 },
-            { x0: -420, x1: 980, y: 540, s: 1.55, colorOffset: 0.5, type: 'R', rot: lerp(-18, 6, sweep), alpha: 0.92 },
-            { x0: 2240, x1: 1120, y: 540, s: 1.45, colorOffset: 0.75, type: 'arch', rot: lerp(14, -4, sweep), alpha: 0.86 },
-            { x0: 960, x1: 960, y: lerp(1360, 520, sweep), r: 360, colorOffset: 1.0, type: 'circle', alpha: 0.78 }
-          ];
+          const growP = prog(t, 0.0, 3.55);
+          // Smoothly accelerate from small (1.1x) -> medium overlap -> giant oversized (22x)
+          const scaleA = 1.1 + easeInOutCubic(prog(t, 0.0, 2.0)) * 3.8 + easeInExpo(prog(t, 1.9, 3.55)) * 22;
+          const scaleB = 1.1 + easeInOutCubic(prog(t, 0.0, 2.0)) * 4.0 + easeInExpo(prog(t, 1.9, 3.55)) * 22;
 
-          curves.forEach((c) => {
-            const cx = lerp(c.x0, c.x1, sweep);
-            const col = samplePaletteSweep(sweep * 0.95 + c.colorOffset * 0.45);
-            if (c.type === 'circle') {
-              drawVennCircle(cx, c.y, c.r, col, c.alpha * s1Fade);
-            } else if (c.type === 'R') {
-              drawDeconstructedRCurve(cx, c.y, c.s, col, c.alpha * s1Fade, c.rot);
-            } else {
-              drawDeconstructedArchCurve(cx, c.y, c.s, col, c.alpha * s1Fade, c.rot);
-            }
-          });
+          renderVennTransition(
+            { path: PATH_R, x: lerp(W * 0.32, W * 0.48, growP), y: H * 0.52, scale: scaleA, rot: -6 },
+            PALETTE.ocean,
+            { path: PATH_ARCH, x: lerp(W * 0.68, W * 0.52, growP), y: H * 0.48, scale: scaleB, rot: 8 },
+            PALETTE.ice,
+            PALETTE.gold
+          );
 
-          // Subtle kinetic subtitle in Figtree
-          const introAlpha = easeOutCubic(prog(t, 0.4, 1.3)) * s1Fade;
-          ctx.save();
-          ctx.globalAlpha = introAlpha;
-          ctx.fillStyle = PALETTE.white;
-          ctx.font = '600 30px Figtree, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('CAMPUS PROJECT SHOWCASE', W / 2, H - 110);
-          ctx.restore();
+          if (growP < 0.6) {
+            ctx.save();
+            ctx.fillStyle = PALETTE.white;
+            ctx.font = '700 28px Figtree, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('CAMPUS PROJECT SHOWCASE', W / 2, H - 72);
+            ctx.restore();
+          }
+          return;
         }
 
         // =====================================================================
-        // SCENE 2 (3.2s - 7.0s): DECONSTRUCTED WORDMARK ASSEMBLY -> "Rahma"
+        // SCENE 2 (3.6s - 7.2s): GOLD BG | WORDMARK + GFX | PETROL ∩ OCEAN OVERSIZE -> ICE BLUE EATS SCREEN
         // =====================================================================
-        if (t >= 3.0 && t < 7.3) {
-          const enter = easeOutCubic(prog(t, 3.2, 4.7));
-          const exit = t > 6.4 ? 1 - easeInOutCubic(prog(t, 6.4, 7.3)) : 1;
-          const alpha = enter * exit;
+        if (t >= 3.6 && t < 7.2) {
+          ctx.fillStyle = PALETTE.gold;
+          ctx.fillRect(0, 0, W, H);
 
-          // Framing Venn curves in corners
-          drawVennCircle(lerp(-220, 120, enter), 180, 320, PALETTE.ice, 0.88 * alpha);
-          drawVennCircle(lerp(-180, 180, enter), 960, 360, PALETTE.ocean, 0.85 * alpha);
-          drawVennCircle(lerp(-280, 95, enter), 860, 290, PALETTE.gold, 0.94 * alpha);
+          const slideIn = easeOutCubic(prog(t, 3.6, 4.35));
+          const wordW = 760;
+          const wordH = 220;
+          const wordY = lerp(H / 2 + 120, H / 2 - 140, slideIn);
 
-          drawVennCircle(lerp(2200, 1820, enter), 140, 280, PALETTE.ocean, 0.85 * alpha);
-          drawVennCircle(lerp(2220, 1780, enter), 980, 310, PALETTE.ice, 0.9 * alpha);
-
-          // Deconstructed letters of "Rahma" flying in from color-swept offsets
-          const letters = [
-            { ch: 'R', dx: -420, dy: -160, col: PALETTE.sky },
-            { ch: 'a', dx: -180, dy: 210, col: PALETTE.ice },
-            { ch: 'h', dx: 0, dy: -220, col: PALETTE.gold },
-            { ch: 'm', dx: 180, dy: 210, col: PALETTE.sky },
-            { ch: 'a', dx: 420, dy: -160, col: PALETTE.white }
-          ];
+          drawVectorShape(ctx, PATH_R, 110, H - 100, 1.5, PALETTE.petrol, -8);
+          drawTintedImage(ctx, wordmarkImg, (W - wordW) / 2, wordY, wordW, wordH, PALETTE.petrol);
 
           ctx.save();
-          ctx.font = '800 220px Figtree, sans-serif';
-          ctx.textBaseline = 'middle';
-          const widths = letters.map((l) => ctx.measureText(l.ch).width);
-          const totalW = widths.reduce((a, b) => a + b, 0) + 24;
-          let cursorX = W / 2 - totalW / 2;
+          ctx.fillStyle = PALETTE.petrol;
+          ctx.font = '700 38px Figtree, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(
+            'Real-time Analytical Hub for Management & Accountability',
+            W / 2,
+            wordY + wordH + 64
+          );
+          ctx.restore();
 
-          letters.forEach((l, i) => {
-            const localP = easeOutCubic(prog(t, 3.4 + i * 0.14, 4.9 + i * 0.14));
-            const lx = lerp(cursorX + l.dx, cursorX, localP);
-            const ly = lerp(H / 2 + l.dy, H / 2 - 20, localP);
-            const color = lerpColor(l.col, PALETTE.sky, easeInOutCubic(prog(t, 4.8, 5.8)));
-            ctx.globalAlpha = localP * exit;
-            ctx.fillStyle = color;
-            ctx.fillText(l.ch, lx, ly);
-            cursorX += widths[i] + 6;
-          });
+          if (t >= 5.05) {
+            const wipeP = prog(t, 5.05, 7.15);
+            const sA = 0.8 + easeInOutCubic(prog(t, 5.05, 6.2)) * 3.8 + easeInExpo(prog(t, 6.1, 7.15)) * 22;
+            const sB = 0.8 + easeInOutCubic(prog(t, 5.05, 6.2)) * 3.8 + easeInExpo(prog(t, 6.1, 7.15)) * 22;
 
-          // Tagline in Figtree
-          const tagAlpha = easeOutCubic(prog(t, 5.0, 5.8)) * exit;
-          ctx.globalAlpha = tagAlpha;
+            renderVennTransition(
+              { path: PATH_ARCH, x: lerp(W * 0.30, W * 0.48, wipeP), y: H * 0.48, scale: sA, rot: -10 },
+              PALETTE.petrol,
+              { path: PATH_R, x: lerp(W * 0.70, W * 0.52, wipeP), y: H * 0.52, scale: sB, rot: 8 },
+              PALETTE.ocean,
+              PALETTE.ice
+            );
+          }
+          return;
+        }
+
+        // =====================================================================
+        // SCENE 3 (7.2s - 11.0s): ICE BG | BRICOLAGE HERO + FIGTREE CARDS | SKY ∩ GOLD OVERSIZE -> PETROL
+        // =====================================================================
+        if (t >= 7.2 && t < 11.0) {
           ctx.fillStyle = PALETTE.ice;
-          ctx.font = '600 36px Figtree, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('Real-time Analytical Hub for Management & Accountability', W / 2, H / 2 + 135);
-          ctx.restore();
-        }
+          ctx.fillRect(0, 0, W, H);
 
-        // =====================================================================
-        // SCENE 3 (6.8s - 11.2s): CAMPUS PROJECT HERO STORY (BRICOLAGE GROTESQUE)
-        // =====================================================================
-        if (t >= 6.8 && t < 11.2) {
-          const enter = easeOutCubic(prog(t, 7.0, 7.9));
-          const exit = t > 10.3 ? 1 - easeInOutCubic(prog(t, 10.3, 11.2)) : 1;
-          const alpha = enter * exit;
+          const enter = easeOutCubic(prog(t, 7.2, 7.95));
 
-          // Subtle Venn curves behind light-mode hero story
-          drawDeconstructedRCurve(lerp(-180, 160, enter), 240, 1.15, PALETTE.ice, 0.55 * alpha, -12);
-          drawDeconstructedArchCurve(lerp(2100, 1780, enter), 860, 1.25, PALETTE.gold, 0.35 * alpha, 8);
-          drawVennCircle(1760, 220, 210, PALETTE.sky, 0.16 * alpha);
+          drawVectorShape(ctx, PATH_ARCH, 105, 100, 1.35, PALETTE.ocean, 14);
 
-          // Eyebrow badge (Figtree)
-          drawRoundedRect(W / 2 - 210, 200, 420, 52, 26, 'rgba(10, 130, 191, 0.12)', 'rgba(10, 130, 191, 0.25)', alpha);
+          drawRoundedRect(W / 2 - 225, 165, 450, 52, 26, PALETTE.petrol);
           ctx.save();
-          ctx.globalAlpha = alpha;
-          ctx.fillStyle = PALETTE.ocean;
+          ctx.fillStyle = PALETTE.white;
           ctx.font = '700 22px Figtree, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText('CAMPUS PROJECT • KPI & ACCOUNTABILITY HUB', W / 2, 234);
+          ctx.fillText('KPI TELEMETRY & RISK MITIGATION HUB', W / 2, 199);
 
-          // Hero Title in Bricolage Grotesque
-          const heroP = easeOutCubic(prog(t, 7.3, 8.2));
-          ctx.globalAlpha = heroP * exit;
           ctx.fillStyle = PALETTE.ink;
           ctx.font = '800 84px "Bricolage Grotesque", sans-serif';
-          ctx.fillText('From Scattered Spreadsheets', W / 2, lerp(395, 360, heroP));
-          ctx.fillStyle = PALETTE.ocean;
-          ctx.fillText('to Real-Time Accountability.', W / 2, lerp(495, 460, heroP));
+          ctx.fillText('From Scattered Spreadsheets', W / 2, lerp(410, 330, enter));
+          ctx.fillStyle = PALETTE.petrol;
+          ctx.fillText('to Real-Time Accountability.', W / 2, lerp(510, 430, enter));
 
-          // 3 Feature Cards sweeping in left-to-right (Figtree headings)
           const cards = [
-            { title: '1-Glance Speedometer', sub: 'Green • Yellow • Red Composition', accent: PALETTE.ocean, delay: 7.9 },
-            { title: 'Smart Excel Dry-Run', sub: 'Catch Errors Before Saving', accent: PALETTE.petrol, delay: 8.2 },
-            { title: 'Mitigation Gate < 85%', sub: 'Root Cause, Action & Owner', accent: PALETTE.gold, delay: 8.5 }
+            { title: '1-Glance Speedometer', sub: 'Green • Yellow • Red Composition', accent: PALETTE.ocean, delay: 7.45 },
+            { title: 'Smart Excel Dry-Run', sub: 'Catch Errors Before Saving', accent: PALETTE.petrol, delay: 7.7 },
+            { title: 'Mitigation Gate < 85%', sub: 'Root Cause, Action & Owner', accent: PALETTE.gold, delay: 7.95 }
           ];
-
           const cardW = 460;
           const gap = 40;
           const startX = (W - (cardW * 3 + gap * 2)) / 2;
 
           cards.forEach((c, idx) => {
-            const cp = easeOutCubic(prog(t, c.delay, c.delay + 0.7));
+            const cp = easeOutCubic(prog(t, c.delay, c.delay + 0.5));
             const cx = startX + idx * (cardW + gap);
-            const cy = lerp(690, 610, cp);
-            drawRoundedRect(cx, cy, cardW, 210, 24, '#ffffff', 'rgba(15, 23, 42, 0.08)', cp * exit);
-            drawRoundedRect(cx + 28, cy + 28, 58, 10, 5, c.accent, null, cp * exit);
+            const cy = lerp(900, 560, cp);
+            drawRoundedRect(cx, cy, cardW, 215, 24, '#ffffff', 'rgba(20, 91, 127, 0.14)');
+            drawRoundedRect(cx + 28, cy + 28, 64, 10, 5, c.accent);
 
-            ctx.globalAlpha = cp * exit;
             ctx.textAlign = 'left';
             ctx.fillStyle = PALETTE.ink;
             ctx.font = '700 32px Figtree, sans-serif';
-            ctx.fillText(c.title, cx + 28, cy + 95);
-            ctx.fillStyle = '#475569';
+            ctx.fillText(c.title, cx + 28, cy + 96);
+            ctx.fillStyle = '#334155';
             ctx.font = '500 24px Figtree, sans-serif';
-            ctx.fillText(c.sub, cx + 28, cy + 145);
+            ctx.fillText(c.sub, cx + 28, cy + 148);
           });
           ctx.restore();
+
+          if (t >= 8.9) {
+            const wipeP = prog(t, 8.9, 10.95);
+            const sA = 0.8 + easeInOutCubic(prog(t, 8.9, 10.05)) * 3.8 + easeInExpo(prog(t, 9.95, 10.95)) * 22;
+            const sB = 0.8 + easeInOutCubic(prog(t, 8.9, 10.05)) * 3.8 + easeInExpo(prog(t, 9.95, 10.95)) * 22;
+
+            renderVennTransition(
+              { path: PATH_R, x: lerp(W * 0.30, W * 0.48, wipeP), y: H * 0.5, scale: sA, rot: -8 },
+              PALETTE.sky,
+              { path: PATH_ARCH, x: lerp(W * 0.70, W * 0.52, wipeP), y: H * 0.5, scale: sB, rot: 10 },
+              PALETTE.gold,
+              PALETTE.petrol
+            );
+          }
+          return;
         }
 
         // =====================================================================
-        // SCENE 4 (10.8s - 14.0s): "WELCOME TO RAHMA" END-CARD LOCKUP
+        // SCENE 4 (11.0s - 14.0s): PETROL BLUE END-CARD WITH ONLY THE 2 VECTOR VENN SHAPES + WORDMARK
         // =====================================================================
-        if (t >= 10.6) {
-          const enter = easeOutCubic(prog(t, 10.8, 12.1));
+        ctx.fillStyle = PALETTE.petrol;
+        ctx.fillRect(0, 0, W, H);
 
-          // Signature Venn corners matching static banner
-          drawVennCircle(lerp(-240, 80, enter), 40, 390, PALETTE.ice, 0.95 * enter);
-          drawVennCircle(lerp(-200, 170, enter), 1040, 440, PALETTE.ocean, 0.92 * enter);
-          drawVennCircle(lerp(-280, 90, enter), 910, 360, PALETTE.gold, 0.98 * enter);
+        const endEnter = easeOutCubic(prog(t, 11.0, 12.0));
 
-          drawVennCircle(lerp(2200, 1840, enter), 60, 330, PALETTE.ocean, 0.92 * enter);
-          drawVennCircle(lerp(2240, 1680, enter), 1060, 400, PALETTE.gold, 0.96 * enter);
-          drawVennCircle(lerp(2240, 1810, enter), 960, 340, PALETTE.ice, 0.94 * enter);
+        renderVennTransition(
+          { path: PATH_R, x: lerp(-160, 175, endEnter), y: H - 140, scale: 2.6, rot: -8 },
+          PALETTE.ocean,
+          { path: PATH_ARCH, x: lerp(-160, 95, endEnter), y: 120, scale: 2.7, rot: 12 },
+          PALETTE.ice,
+          PALETTE.gold
+        );
 
-          ctx.save();
-          const titleP = easeOutCubic(prog(t, 11.3, 12.3));
-          ctx.globalAlpha = titleP;
-          ctx.textAlign = 'center';
-          ctx.font = '800 108px "Bricolage Grotesque", sans-serif';
+        renderVennTransition(
+          { path: PATH_R, x: lerp(W + 160, W - 120, endEnter), y: 130, scale: 2.5, rot: 165 },
+          PALETTE.ocean,
+          { path: PATH_ARCH, x: lerp(W + 160, W - 185, endEnter), y: H - 120, scale: 2.6, rot: -14 },
+          PALETTE.ice,
+          PALETTE.gold
+        );
 
-          const welcomeText = 'Welcome to ';
-          const brandText = 'Rahma';
-          const w1 = ctx.measureText(welcomeText).width;
-          const w2 = ctx.measureText(brandText).width;
-          const xStart = W / 2 - (w1 + w2) / 2;
-          const yPos = lerp(550, 515, titleP);
+        const lockupY = lerp(H / 2 + 90, H / 2 - 50, endEnter);
+        ctx.save();
+        ctx.font = '700 96px "Bricolage Grotesque", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillStyle = PALETTE.white;
+        ctx.fillText('Welcome to', W / 2 - 20, lockupY + 18);
 
-          ctx.textAlign = 'left';
-          ctx.fillStyle = PALETTE.white;
-          ctx.fillText(welcomeText, xStart, yPos);
-          ctx.fillStyle = PALETTE.sky;
-          ctx.fillText(brandText, xStart + w1, yPos);
+        drawTintedImage(ctx, wordmarkImg, W / 2 + 12, lockupY - 62, 430, 126, PALETTE.sky);
 
-          ctx.textAlign = 'center';
-          ctx.fillStyle = PALETTE.ice;
-          ctx.font = '600 34px Figtree, sans-serif';
-          ctx.fillText('One Hub for Targets, Progress & Action', W / 2, yPos + 92);
-          ctx.restore();
-        }
+        ctx.textAlign = 'center';
+        ctx.fillStyle = PALETTE.ice;
+        ctx.font = '600 34px Figtree, sans-serif';
+        ctx.fillText('One Hub for Targets, Progress & Action', W / 2, lockupY + 125);
+        ctx.restore();
       }
 
       function syncUi() {
@@ -739,9 +691,9 @@
         btnPlayPause.textContent = isPlaying ? 'Pause' : 'Play';
 
         let activeIdx = 0;
-        if (currentTime >= 10.8) activeIdx = 3;
-        else if (currentTime >= 6.8) activeIdx = 2;
-        else if (currentTime >= 3.4) activeIdx = 1;
+        if (currentTime >= 11.0) activeIdx = 3;
+        else if (currentTime >= 7.2) activeIdx = 2;
+        else if (currentTime >= 3.6) activeIdx = 1;
         scenePills.forEach((pill, i) => pill.classList.toggle('active', i === activeIdx));
       }
 
@@ -801,7 +753,6 @@
         });
       });
 
-      // 1-Click WebM Video Export using Canvas CaptureStream + MediaRecorder
       btnExportVideo.addEventListener('click', async () => {
         if (isRecording) return;
         if (typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
@@ -853,7 +804,10 @@
         }, 100);
       });
 
-      document.fonts.ready.then(() => {
+      Promise.all([
+        document.fonts.ready,
+        new Promise((res) => (wordmarkImg.complete ? res() : (wordmarkImg.onload = res, wordmarkImg.onerror = res)))
+      ]).then(() => {
         renderFrame(0);
         requestAnimationFrame(tick);
       });
