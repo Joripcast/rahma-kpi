@@ -536,6 +536,158 @@ function renderAllViews() {
 // ============================================================================
 // VIEW 1: EXECUTIVE DASHBOARD
 // ============================================================================
+function renderDeptKpiHeatmapHtml(dept, deptKpis = []) {
+  if (!deptKpis || deptKpis.length === 0) {
+    return `<div style="padding:14px;color:var(--text-caption);font-size:13px;">Belum ada indikator KPI aktif pada Divisi ${escapeHtml(dept?.code || '')}.</div>`;
+  }
+  return `
+    <div class="table-responsive">
+      <table class="data-table dept-kpi-heatmap-table">
+        <thead>
+          <tr>
+            <th style="min-width:210px;">Indikator KPI (${escapeHtml(dept.code)})</th>
+            ${SHORT_MONTHS.map(
+              (mName, idx) =>
+                `<th style="text-align:center;${
+                  idx + 1 === state.month ? 'background:rgba(0,123,200,0.22);color:var(--text-h1)' : ''
+                }">${mName}</th>`
+            ).join('')}
+            <th style="text-align:center">YTD</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${deptKpis
+            .map((k) => {
+              const historyMap = new Map((k.monthlyHistory || []).map((h) => [Number(h.month), h]));
+              const ytdPct = k.ytd?.ytdAchievementPct;
+              const ytdStatus = k.ytd?.ytdStatusColor || 'UNREPORTED';
+              return `
+                <tr class="kpi-clickable-row" data-detail-kpi="${k.id}" title="Klik untuk melihat rincian ${escapeHtml(k.code)} — ${escapeHtml(k.title)}">
+                  <td>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <span style="width:4px;height:18px;border-radius:3px;background:${k.primaryAccent.hex};flex-shrink:0;"></span>
+                      <div>
+                        <strong style="font-size:12px;color:var(--text-h1);">${escapeHtml(k.code)}</strong>
+                        <div style="font-size:11.5px;color:var(--text-body);line-height:1.3;">${escapeHtml(k.title)}</div>
+                      </div>
+                    </div>
+                  </td>
+                  ${Array.from({ length: 12 }, (_, idx) => {
+                    const mNum = idx + 1;
+                    const rec = historyMap.get(mNum);
+                    const pct = rec && rec.achievement_pct !== null && rec.achievement_pct !== undefined ? rec.achievement_pct : null;
+                    const st = rec?.status_color || 'UNREPORTED';
+                    const tip = rec
+                      ? `${SHORT_MONTHS[idx]}: Target ${rec.target_value} | Actual ${rec.actual_value ?? '-'} | Skor ${pct !== null ? `${pct}%` : '-'}`
+                      : `${SHORT_MONTHS[idx]}: Belum ada data`;
+                    return `
+                      <td title="${escapeHtml(tip)}">
+                        <div class="heat-cell heat-${st}">
+                          ${pct !== null ? `${pct}%` : '-'}
+                        </div>
+                      </td>
+                    `;
+                  }).join('')}
+                  <td>
+                    <div class="heat-cell heat-${ytdStatus}">
+                      ${ytdPct !== null && ytdPct !== undefined ? `${ytdPct}%` : '-'}
+                    </div>
+                  </td>
+                </tr>
+              `;
+            })
+            .join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderExecutiveHeatmapSection(d) {
+  const heatmapEl = document.getElementById('heatmapContainer');
+  if (!heatmapEl) return;
+  const activeFilter = state.heatmapDeptFilter || 'ALL';
+  const filterTabsHtml = `
+    <div class="scope-tabs-bar" style="margin-bottom:12px;" role="tablist" aria-label="Filter Heatmap Divisi">
+      <button type="button" class="scope-tab-btn ${activeFilter === 'ALL' ? 'active' : ''}" data-heatmap-dept="ALL">
+        Semua Divisi (Ringkasan)
+      </button>
+      ${d.departments
+        .map(
+          (dept) => `
+        <button type="button" class="scope-tab-btn ${activeFilter === dept.id ? 'active' : ''}" data-heatmap-dept="${escapeHtml(dept.id)}">
+          Divisi ${escapeHtml(dept.code)}
+        </button>
+      `
+        )
+        .join('')}
+    </div>
+  `;
+
+  if (activeFilter !== 'ALL') {
+    const selectedDept = d.departments.find((dept) => dept.id === activeFilter);
+    const deptKpis = selectedDept ? d.kpis.filter((k) => k.department_id === selectedDept.id) : [];
+    heatmapEl.innerHTML = filterTabsHtml + (selectedDept ? renderDeptKpiHeatmapHtml(selectedDept, deptKpis) : '');
+    bindDetailTriggerButtons(heatmapEl);
+  } else {
+    heatmapEl.innerHTML =
+      filterTabsHtml +
+      `
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Divisi</th>
+              ${SHORT_MONTHS.map(
+                (mName, idx) =>
+                  `<th style="text-align:center;${
+                    idx + 1 === state.month ? 'background:rgba(0,123,200,0.22);color:var(--text-h1)' : ''
+                  }">${mName}</th>`
+              ).join('')}
+              <th style="text-align:center">YTD</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${d.departments
+              .map(
+                (dept) => `
+              <tr class="kpi-clickable-row" data-detail-dept="${escapeHtml(dept.id)}" title="Klik untuk membuka perincian Divisi ${escapeHtml(dept.code)}">
+                <td><strong style="color:var(--primary);text-decoration:underline;text-underline-offset:3px">Divisi ${escapeHtml(dept.code)}</strong></td>
+                ${dept.monthlyHeatmap
+                  .map(
+                    (cell) => `
+                  <td data-detail-dept="${escapeHtml(dept.id)}" data-detail-month="${cell.month}">
+                    <div class="heat-cell heat-${cell.status_color}">
+                      ${cell.score !== null ? `${cell.score}%` : '-'}
+                    </div>
+                  </td>
+                `
+                  )
+                  .join('')}
+                <td>
+                  <div class="heat-cell heat-${classifyClientStatus(dept.ytdScore)}">
+                    ${dept.ytdScore}%
+                  </div>
+                </td>
+              </tr>
+            `
+              )
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+    bindDetailTriggerButtons(heatmapEl);
+  }
+
+  heatmapEl.querySelectorAll('[data-heatmap-dept]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.heatmapDeptFilter = btn.dataset.heatmapDept || 'ALL';
+      renderExecutiveHeatmapSection(state.dashboard);
+    });
+  });
+}
+
 function renderExecutiveDashboard() {
   const d = state.dashboard;
   const corp = d.corporate;
@@ -644,50 +796,7 @@ function renderExecutiveDashboard() {
     .join('');
 
   // 3. 12-Month Performance Heatmap Matrix (Section 9 Row 3 Full-Width)
-  const heatmapEl = document.getElementById('heatmapContainer');
-  heatmapEl.innerHTML = `
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Divisi</th>
-          ${SHORT_MONTHS.map(
-            (mName, idx) =>
-              `<th style="text-align:center;${
-                idx + 1 === state.month ? 'background:rgba(0,123,200,0.22);color:var(--text-h1)' : ''
-              }">${mName}</th>`
-          ).join('')}
-          <th style="text-align:center">YTD</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${d.departments
-          .map(
-            (dept) => `
-          <tr class="kpi-clickable-row" data-detail-dept="${escapeHtml(dept.id)}" title="Klik untuk membuka perincian Divisi ${escapeHtml(dept.code)}">
-            <td><strong style="color:var(--primary);text-decoration:underline;text-underline-offset:3px">Divisi ${escapeHtml(dept.code)}</strong></td>
-            ${dept.monthlyHeatmap
-              .map(
-                (cell) => `
-              <td data-detail-dept="${escapeHtml(dept.id)}" data-detail-month="${cell.month}">
-                <div class="heat-cell heat-${cell.status_color}">
-                  ${cell.score !== null ? `${cell.score}%` : '-'}
-                </div>
-              </td>
-            `
-              )
-              .join('')}
-            <td>
-              <div class="heat-cell heat-${classifyClientStatus(dept.ytdScore)}">
-                ${dept.ytdScore}%
-              </div>
-            </td>
-          </tr>
-        `
-          )
-          .join('')}
-      </tbody>
-    </table>
-  `;
+  renderExecutiveHeatmapSection(d);
 
   // 4. Escalation & Need Support Board (Red KPIs — Essential Headline Summary + Drill-Down Button)
   const escBoard = document.getElementById('escalationBoardContainer');
@@ -3574,6 +3683,17 @@ function openDeptDetailModal(deptId, initialMonth = state.month) {
                 .join('')}
             </div>`
       }
+    </div>
+
+    <!-- 3B. HEATMAP SKOR PER KPI DIVISI (12 BULAN) -->
+    <div class="detail-section-card">
+      <h4>
+        <span style="display:inline-flex;align-items:center;gap:6px">
+          ${phIcon('squares-four')} Heatmap Skor KPI Bulanan Divisi ${escapeHtml(dept.code)} (Jan–Des ${state.year})
+        </span>
+        <span class="print-hide-hint" style="font-size:12px;color:var(--text-caption)">Klik baris KPI untuk membuka detail individu</span>
+      </h4>
+      ${renderDeptKpiHeatmapHtml(dept, deptKpis)}
     </div>
 
     <!-- 4. SCORECARD LENGKAP SELURUH KPI DIVISI -->
