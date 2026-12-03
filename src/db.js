@@ -15,9 +15,14 @@ const {
 } = require('./engine');
 const { STRATEGIC_ATTRIBUTES, STRATEGIC_2026_KPIS, STRATEGIC_KPI_ORDER } = require('./strategic-2026-seed');
 
-const STRATEGIC_KPI_ORDER_MAP = new Map(
-  STRATEGIC_KPI_ORDER.map((id, idx) => [id, idx])
-);
+const STRATEGIC_KPI_ORDER_MAP = new Map();
+STRATEGIC_KPI_ORDER.forEach((id, idx) => {
+  STRATEGIC_KPI_ORDER_MAP.set(id, idx);
+  const kpiDef = STRATEGIC_2026_KPIS.find((k) => k.id === id);
+  if (kpiDef?.code) {
+    STRATEGIC_KPI_ORDER_MAP.set(kpiDef.code, idx);
+  }
+});
 
 // Parse PostgreSQL BIGINT (COUNT(*), OID 20) and NUMERIC (OID 1700) into native JS Numbers
 types.setTypeParser(20, (val) => (val === null ? null : Number(val)));
@@ -814,9 +819,40 @@ async function syncStrategic2026Catalog() {
   }
 
   const hasStrategicCatalog = await db.get(
-    `SELECT id FROM kpi_dictionary WHERE id = 'kpi-fin-rev'`
+    `SELECT id FROM kpi_dictionary WHERE id = 'kpi-fin-rev' OR code = 'KPI-FIN-01' LIMIT 1`
   );
-  if (hasStrategicCatalog) return;
+  if (hasStrategicCatalog) {
+    // Ensure canonical perspective & attributes stay accurate for all 24 strategic KPIs
+    const perspectiveIds = ['attr-fin', 'attr-cust', 'attr-ops', 'attr-lg'];
+    for (const k of STRATEGIC_2026_KPIS) {
+      const kpiRow = await db.get(
+        `SELECT id FROM kpi_dictionary WHERE id = $1 OR code = $2 LIMIT 1`,
+        k.id,
+        k.code
+      );
+      if (!kpiRow) continue;
+      const canonicalPersp = attrIdMap.get(k.attrs[0]) || k.attrs[0];
+      const wrongPersps = perspectiveIds.filter((pid) => pid !== canonicalPersp);
+      for (const wp of wrongPersps) {
+        await db.run(
+          `DELETE FROM kpi_attribute_assignments WHERE kpi_id = $1 AND attribute_id = $2`,
+          kpiRow.id,
+          wp
+        );
+      }
+      for (const rawAttrId of k.attrs) {
+        const resolvedAttrId = attrIdMap.get(rawAttrId) || rawAttrId;
+        await db.run(
+          `INSERT INTO kpi_attribute_assignments (kpi_id, attribute_id)
+           VALUES ($1, $2)
+           ON CONFLICT (kpi_id, attribute_id) DO NOTHING`,
+          kpiRow.id,
+          resolvedAttrId
+        );
+      }
+    }
+    return;
+  }
 
   // Deactivate legacy placeholder KPIs if present so each department's active weight sums to 100%
   await db.run(
@@ -1207,8 +1243,16 @@ async function getEnrichedKpis({ departmentId = null, year = 2026, month = 11 } 
     const rankA = getAttributePriorityRank(a.attributes?.[0]);
     const rankB = getAttributePriorityRank(b.attributes?.[0]);
     if (rankA !== rankB) return rankA - rankB;
-    const orderA = STRATEGIC_KPI_ORDER_MAP.has(a.id) ? STRATEGIC_KPI_ORDER_MAP.get(a.id) : 9999;
-    const orderB = STRATEGIC_KPI_ORDER_MAP.has(b.id) ? STRATEGIC_KPI_ORDER_MAP.get(b.id) : 9999;
+    const orderA = STRATEGIC_KPI_ORDER_MAP.has(a.id)
+      ? STRATEGIC_KPI_ORDER_MAP.get(a.id)
+      : STRATEGIC_KPI_ORDER_MAP.has(a.code)
+      ? STRATEGIC_KPI_ORDER_MAP.get(a.code)
+      : 9999;
+    const orderB = STRATEGIC_KPI_ORDER_MAP.has(b.id)
+      ? STRATEGIC_KPI_ORDER_MAP.get(b.id)
+      : STRATEGIC_KPI_ORDER_MAP.has(b.code)
+      ? STRATEGIC_KPI_ORDER_MAP.get(b.code)
+      : 9999;
     if (orderA !== orderB) return orderA - orderB;
     const deptCmp = String(a.department_code || '').localeCompare(String(b.department_code || ''));
     if (deptCmp !== 0) return deptCmp;
