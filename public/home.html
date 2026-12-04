@@ -20,7 +20,7 @@
   <link rel="preload" href="/fonts/Figtree-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="assets/system.css">
   <link rel="stylesheet" href="assets/ui/cards.css">
@@ -69,9 +69,15 @@
       --p-inv-action: #007BC8;
       --p-inv-action-ink: #ffffff;
 
-      --font-display: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-hero: 'Bricolage Grotesque', 'Figtree', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Bricolage Grotesque', 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-text: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+      --brand-petrol: #145b7f;
+      --brand-ocean: #0a82bf;
+      --brand-sky: #38bdf8;
+      --brand-ice: #bae7ff;
+      --brand-gold: #ffca05;
       --display-weight: 600;
       --display-tracking: -0.03em;
       --display-tracking-xl: -0.04em;
@@ -139,9 +145,137 @@
       position: fixed;
       inset: 0;
       z-index: -1;
-      background-color: #f1f5f9;
-      background-image: none;
-      transition: background-image 0.45s ease, background-color 0.25s ease;
+      background:
+        radial-gradient(1100px 680px at 8% 12%, rgba(186, 231, 255, 0.55) 0%, transparent 62%),
+        radial-gradient(960px 620px at 92% 84%, rgba(255, 202, 5, 0.20) 0%, transparent 60%),
+        linear-gradient(145deg, #eef4ff 0%, #f1f5f9 52%, #e6f4ff 100%);
+      overflow: hidden;
+      transition: background 0.35s ease;
+    }
+
+    html[data-theme="dark"] .home-magnifik-backdrop {
+      background:
+        radial-gradient(1100px 680px at 10% 10%, rgba(10, 130, 191, 0.28) 0%, transparent 62%),
+        radial-gradient(960px 620px at 90% 86%, rgba(255, 202, 5, 0.14) 0%, transparent 60%),
+        linear-gradient(145deg, #0b1628 0%, #0f172a 55%, #0c2338 100%);
+    }
+
+    .rk-venn-backdrop-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.72;
+      transition: opacity 0.35s ease;
+    }
+
+    html[data-theme="dark"] .rk-venn-backdrop-svg {
+      opacity: 0.45;
+    }
+
+    .rk-collage-venn {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ly-collage .ly-collage__set {
+      z-index: 1;
+    }
+
+    /* Brand Motion & Kinetic Variable-Font Glass Showcase */
+    .rk-motion-glass {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 24px;
+      padding: 24px;
+      border-radius: 26px;
+      background: var(--glass-bg-strong);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1.5px solid var(--glass-bevel-border);
+      box-shadow: var(--glass-bevel-shadow);
+      align-items: center;
+    }
+
+    html[data-theme="dark"] .rk-motion-glass {
+      background: rgba(15, 23, 42, 0.78);
+      border-color: rgba(148, 163, 184, 0.26);
+    }
+
+    @media (max-width: 960px) {
+      .rk-motion-glass {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .rk-kinetic-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 6px;
+    }
+
+    .rk-kinetic-row {
+      font-family: var(--font-hero);
+      font-size: clamp(26px, 2.7vw, 38px);
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      color: var(--brand-petrol);
+      animation: rkWeightPulse 3.2s ease-in-out infinite;
+    }
+
+    html[data-theme="dark"] .rk-kinetic-row {
+      color: var(--brand-ice);
+    }
+
+    .rk-kinetic-row.is-echo {
+      opacity: 0.34;
+      animation-delay: -0.8s;
+    }
+
+    .rk-kinetic-row.is-outline {
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(20, 91, 127, 0.34);
+      animation-delay: -1.6s;
+    }
+
+    html[data-theme="dark"] .rk-kinetic-row.is-outline {
+      -webkit-text-stroke: 1.5px rgba(186, 231, 255, 0.34);
+    }
+
+    .rk-kinetic-row.is-gold {
+      color: var(--brand-ocean);
+    }
+
+    html[data-theme="dark"] .rk-kinetic-row.is-gold {
+      color: var(--brand-gold);
+    }
+
+    @keyframes rkWeightPulse {
+      0%, 100% { font-weight: 350; }
+      50% { font-weight: 800; }
+    }
+
+    .rk-video-frame {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background: var(--brand-petrol);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+      aspect-ratio: 16 / 9;
+    }
+
+    .rk-video-frame video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
     }
 
     html.phase2-preview-active .home-magnifik-backdrop {
@@ -452,18 +586,15 @@
     /* Hero Collage Pieces — Beveled Frosted Glass Dashboard Cards over Magnifik Landscape Window */
     .ly-collage {
       container-type: inline-size;
-      background-image:
-        linear-gradient(160deg, rgba(15, 23, 42, 0.12) 0%, rgba(15, 23, 42, 0.28) 100%),
-        var(--home-magnifik-bg, url('/assets/photos/img/m44931831-1200.webp'));
-      background-size: cover;
-      background-position: center;
+      background:
+        linear-gradient(145deg, rgba(20, 91, 127, 0.94) 0%, rgba(10, 130, 191, 0.88) 100%);
       border-radius: 24px;
       border: 1.5px solid rgba(255, 255, 255, 0.88);
       box-shadow:
         0 24px 60px rgba(15, 23, 42, 0.16),
         inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
       overflow: hidden;
-      transition: background-image 0.45s ease;
+      transition: background 0.45s ease;
     }
 
     .rk-stage-photo-banner {
@@ -1609,7 +1740,32 @@
 </head>
 
 <body>
-  <div class="home-magnifik-backdrop" id="homeMagnifikBackdrop" aria-hidden="true"></div>
+  <div class="home-magnifik-backdrop" id="homeMagnifikBackdrop" aria-hidden="true">
+    <svg class="rk-venn-backdrop-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <g id="homeShapeArch" transform="translate(-109.696, 31.0916)">
+          <path d="m 110.77921,-39.413974 c -0.41515,-0.01364 -0.83509,0.0041 -1.25781,0.05374 -3.3069,0.324426 -5.49302,2.802171 -7.87497,4.846216 v 11.749153 h 16.09928 v -9.360669 c 2e-5,-3.650842 -2.50935,-6.543519 -5.73971,-7.154085 -0.40177,-0.07594 -0.81165,-0.120718 -1.22679,-0.134359 z" />
+        </g>
+        <g id="homeShapeR" transform="translate(-87.3357, 34.2689)">
+          <path d="m 86.928075,-45.772917 -0.26007,0.0042 c -3.455275,0.03764 -6.7427,0.802132 -6.7427,0.802132 l -1.608633,0.36936 v 21.832356 l 18.038088,4e-6 -5.114417,-9.004837 c 2.733906,-1.148192 4.354322,-3.69367 4.32538,-6.362399 -0.02622,-2.393394 -0.878339,-4.553115 -2.570314,-5.892483 -1.619435,-1.281978 -3.727247,-1.709074 -6.067334,-1.717914 z" />
+        </g>
+        <clipPath id="bgLeftArchClip">
+          <use href="#homeShapeArch" transform="translate(80, 260) scale(28) rotate(14)" />
+        </clipPath>
+        <clipPath id="bgRightArchClip">
+          <use href="#homeShapeArch" transform="translate(1340, 680) scale(30) rotate(-18)" />
+        </clipPath>
+      </defs>
+      <!-- Top-Left Oversized Brand Venn -->
+      <use href="#homeShapeR" transform="translate(130, 560) scale(28) rotate(-16)" fill="#0a82bf" opacity="0.22" />
+      <use href="#homeShapeArch" transform="translate(80, 260) scale(28) rotate(14)" fill="#bae7ff" opacity="0.52" />
+      <use href="#homeShapeR" transform="translate(130, 560) scale(28) rotate(-16)" fill="#ffca05" opacity="0.48" clip-path="url(#bgLeftArchClip)" />
+      <!-- Bottom-Right Oversized Brand Venn -->
+      <use href="#homeShapeR" transform="translate(1320, 420) scale(28) rotate(155)" fill="#38bdf8" opacity="0.24" />
+      <use href="#homeShapeArch" transform="translate(1340, 680) scale(30) rotate(-18)" fill="#145b7f" opacity="0.16" />
+      <use href="#homeShapeR" transform="translate(1320, 420) scale(28) rotate(155)" fill="#ffca05" opacity="0.46" clip-path="url(#bgRightArchClip)" />
+    </svg>
+  </div>
   <header class="nav">
     <div class="wrap nav__bar">
       <a class="skip-link" href="#top">Lewati ke konten</a>
@@ -1712,6 +1868,17 @@
 
           <div class="ly-collage" role="img"
             aria-label="Tampilan kartu skor KPI eksekutif, gerbang mitigasi wajib, dan isolasi peran RBAC pada sistem RAHMA">
+            <svg class="rk-collage-venn" viewBox="0 0 800 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <clipPath id="heroArchClip">
+                  <use href="#homeShapeArch" transform="translate(680, 155) scale(22) rotate(18)" />
+                </clipPath>
+              </defs>
+              <use href="#homeShapeR" transform="translate(610, 420) scale(22) rotate(-22)" fill="#0a82bf" opacity="0.95" />
+              <use href="#homeShapeArch" transform="translate(680, 155) scale(22) rotate(18)" fill="#bae7ff" opacity="0.92" />
+              <use href="#homeShapeR" transform="translate(610, 420) scale(22) rotate(-22)" fill="#ffca05" opacity="0.98" clip-path="url(#heroArchClip)" />
+              <use href="#homeShapeArch" transform="translate(65, 515) scale(13) rotate(-14)" fill="#38bdf8" opacity="0.28" />
+            </svg>
             <div class="ly-collage__set is-on">
               <div class="ly-piece rk-scorecard" style="left: 3.5%; top: 5%; width: 52%">
                 <div class="rk-scorecard__top">
@@ -2123,6 +2290,35 @@
               <span class="magnifik-card-pill magnifik-card-status">Terapkan</span>
             </div>
           </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2B: BRAND MOTION REEL & KINETIC VARIABLE-FONT GLASS -->
+    <section class="section" id="brand-motion" aria-labelledby="motion-h">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="motion-h">Gaspol datamu, satukan kontrol KPI</h2>
+          <p>Identitas visual 5 warna korporasi berpadu dengan animasi alur kerja nyata untuk CPMD, Division Leader, dan Direksi.</p>
+        </div>
+        <div class="rk-motion-glass">
+          <div class="rk-kinetic-stack">
+            <span class="hero-chip" style="align-self:flex-start;margin-bottom:8px;">RAHMA MOTION REEL &bull; 2026</span>
+            <div class="rk-kinetic-row is-outline">GASPOL DATAMU!</div>
+            <div class="rk-kinetic-row is-echo">DATAMU 120 KM/JAM</div>
+            <div class="rk-kinetic-row is-gold">TINGGAL INPUT!</div>
+            <div class="rk-kinetic-row is-echo">SATU KLIK BERES!</div>
+            <div class="rk-kinetic-row is-outline">BUAT MEREKA BANGGA!</div>
+            <div style="margin-top:14px;">
+              <a class="btn btn--primary" href="/app">Masuk Workspace<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
+                <path class="m-arrow__stem" d="M1 6h8" />
+                <path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
+              </svg></a>
+            </div>
+          </div>
+          <div class="rk-video-frame">
+            <video src="/videos/rahma-reel.mp4" poster="/images/rahma-banner.png" autoplay muted loop playsinline controls></video>
+          </div>
         </div>
       </div>
     </section>
