@@ -1,0 +1,65 @@
+# Backlog Fitur & Riwayat Perubahan RAHMA (Sejak 2 Desember 2026)
+
+Dokumen ini merangkum seluruh fitur baru, penyempurnaan produk, pembaruan dokumentasi, serta perangkat *marketing video* yang ditambahkan pada repositori `rahma-kpi` sejak **2 Desember 2026** hingga **4 Desember 2026** (berdasarkan riwayat commit Git dan status workspace terkini).
+
+---
+
+## 1. Ringkasan Timeline per Tanggal
+
+| Tanggal | Fokus Utama | Area Terdampak |
+|---|---|---|
+| **2 Des 2026** | Penyempurnaan UI, *Light/Night-Comfort Dark Mode*, & *Phased Rollout* | `public/app.js`, `public/home.html`, `public/index.html`, `public/login.html`, `public/styles.css` |
+| **3 Des 2026** | Re-sorting 24 KPI & 4 Perspektif, *Target Lock & Revisi Darurat*, *BOD Support Hub*, Visualisasi Komposisi Speedometer & Heatmap Divisi, serta Pembaruan *User Manual PDF* | `src/db.js`, `src/strategic-2026-seed.js`, `app/api/kpis/[id]/target-lock/route.js`, `app/api/records/save/route.js`, `public/*`, `tests/engine.test.js`, `README.md`, `docs-manual/*` |
+| **4 Des 2026** | Pembuatan **RAHMA Brand & Marketing Video Studio** (`16:9` & `9:16`), 4 Mode Persona, Micro-UI Animasi, Web Audio BGM & SFX, Interface *Recording/Processing* `.MP4`/`.WebM`, & *CLI Deterministic Renderer* (`ffmpeg-static`) | `marketing-video/index.html`, `marketing-video/render.mjs`, `marketing-video/assets/*`, `marketing-video/out/*`, `package.json` |
+
+---
+
+## 2. Backlog Fitur & Perubahan Aplikasi Inti (2–3 Desember 2026)
+
+### A. Katalog KPI & Urutan Perspektif (`4809dbc`, `914beea`, `e699ab1`, `e24da34`)
+- **4 Perspektif Prioritas Utama:** Menetapkan urutan baku `1. Finance`, `2. Customer`, `3. Internal Process`, dan `4. Learning & Growth` sebagai penentu warna aksen dan pengurutan default **24 KPI** sesuai tabel **2026 Strategic Direction Achievement**.
+- **Pengujian Terkait:** Pembaruan assertion pengurutan pada `tests/engine.test.js`.
+
+### B. Target Lock Tahunan & Revisi Target Darurat s/d Desember (`6701ccd`)
+- **Endpoint Baru:** `app/api/kpis/[id]/target-lock/route.js` untuk mengunci/membuka kunci nilai Target tahun berjalan (`LOCK`/`UNLOCK`) agar tidak berubah saat input *Actual* bulanan.
+- **Revisi Darurat (s/d Des):** Penyesuaian logika simpan pada `app/api/records/save/route.js` dan antarmuka di `public/app.js` agar target baru dapat diterapkan mulai bulan berjalan hingga Desember sekaligus menghitung ulang capaian bulan terkait.
+
+### C. Gerbang Mitigasi `< 85%`, Need Support Multi-Target & BOD Support Hub (`6701ccd`, `527d9b9`, `3ef76b1`)
+- **Need Support Terarah:** Mendukung *quick-target* ke **BOD / Direksi**, **Departemen / Divisi**, maupun **PIC Langsung** pada panel tiket mitigasi.
+- **BOD / Support Hub:** Penyatuan tab bagi `EXECUTIVE` dan `CPMD_ADMIN` untuk meninjau seluruh eskalasi beserta tiket *carry-over*.
+
+### D. Visualisasi Eksekutif & Kenyamanan UI (`81e6952`, `75c1635`, `c693fe0`, `6e76d5b`)
+- **Komposisi Speedometer & Gauge Bar:** Menampilkan komposisi proporsional KPI Hijau → Kuning → Merah dengan jarum skor `0%–120%`.
+- **Heatmap per Divisi Jan–Des:** Dukungan tampilan ringkasan semua divisi maupun heatmap skor KPI per divisi sepanjang 12 bulan.
+- **Modal Departemen & Tagging Toggle:** Tata letak kartu mendatar kiri-ke-kanan dilengkapi tombol **Hide/Show Tagging**.
+- **Reset Tutorial Cepat:** Dukungan parameter `/app?reset=1` untuk mengulang *First-Time Interactive Quick Tutorial* per peran.
+
+### E. Dokumentasi & User Manual (`6043daa`, `8eecb3b`, `ef20b80`)
+- Pembaruan `README.md` (termasuk penambahan banner `public/images/rahma-banner.png`).
+- Regenerasi seluruh tangkapan layar aplikasi (`docs-manual/screenshots/01` s/d `10`) dan kompilasi ulang `docs-manual/User-Manual.pdf` melalui `docs-manual/generate-pdf.js`.
+
+---
+
+## 3. Backlog Fitur Marketing Video Studio & CLI Renderer (4 Desember 2026)
+
+### A. Brand Motion Video & Static SVG Banner (`c7da8f0`, `1d345bd`, `7121f23`, `62775f4`, `66ce306`, `082cb64`, `a471c2b`)
+- **Aset Resmi & Palet 5 Warna:** Menggunakan path vektor `shape-arch.svg`, `shape-r.svg`, dan `rahma-wordmark.png` dengan palet `#145b7f`, `#0a82bf`, `#38bdf8`, `#bae7ff`, `#ffca05` (minimal 4–5 warna tampil di tiap frame).
+- **True Venn Intersection Transitions:** Transisi antar-scene menggunakan *pixel-level `source-in` Venn intersection* dengan arah masuk, rotasi, dan urutan warna acak yang tidak menutupi teks.
+- **Tipografi Kinetik & Slogan:**
+  - **Bricolage Grotesque** (variable weight `200..800`) untuk efek gelombang ketebalan, slogan bertumpuk (`GASPOL DATAMU!`, `DATAMU 120 KM/JAM`, `TINGGAL INPUT!`), dan *hard-cut* (`KAPAN LAGI?`, `SATU KLIK BERES!`, `BUAT MEREKA BANGGA!`).
+  - **Figtree** untuk judul, badge, dan lockup akhir `Welcome to RAHMA` + CTA.
+  - Pola latar *tone-on-tone* berdenyut (`drawMutedPulsePattern`) khusus mendampingi bagian *variable font*.
+  - Helper `fillTextFit` agar teks kartu tidak pernah melampaui batas lebar kartu.
+
+### B. Konten Terintegrasi README, Micro-UI, Multi-Mode & Rasio (`21e87c6`, `a471c2b`)
+- **9 Scene Lengkap (`Full 29.8s`):** `0. Hook` → `1. Venn Intro` → `2. Wordmark` → `3. CPMD / User / BOD` → `4. Gaspol Datamu!` → `5. Hard-Cut Slogans` → `6. Features & Wave` → `7. Micro-UI Impact` → `8. Welcome + CTA`.
+- **3 Versi Persona Mikro (`12s`):** Mode khusus `User / Divisi`, `CPMD`, dan `BOD / Direksi`.
+- **3 Widget Micro-UI Live:** `drawMiniDryRun` (`.xlsx` validasi), `drawMiniHeatmap` (12 bulan), dan `drawMiniSpeedometer` (`0%–120%`).
+- **Rasio `16:9` ↔ `9:16 Reels`:** Kanvas responsif `1920×1080` dan `1080×1920`.
+
+### C. Audio BGM/SFX, Recording UI, & CLI Renderer (`ff170e9`, `4031ad4`, workspace terkini)
+- **Web Audio BGM & SFX:** BGM *built-in* `124 BPM` dengan progresi **Fmaj9 → Cmaj7/E → G6 → Am9** (*warm synth pad* + *kick* + *hi-hat* + *bass* + *arpeggio*), SFX *cut/whoosh*, serta opsi `+ Custom BGM`.
+- **Interface Recording & Processing (`#exportPanel`):** Menampilkan status `● REC`, progres waktu & persentase, tombol **Batalkan**, animasi *Processing*, ukuran file, dan tombol **Download Ulang** untuk format `.MP4` maupun `.WebM`.
+- **CLI Deterministic Renderer (`marketing-video/render.mjs` + `ffmpeg-static`):**
+  - Menjalankan server HTTP lokal sementara agar kanvas tidak terkena *taint* CORS `file://`.
+  - Merender seluruh frame secara deterministik (`0` s/d `totalFrames` pada `30fps`), menyintesis track audio `OfflineAudioContext` ke `.wav`, dan melakukan muxing `ffmpeg` (`libx264` + `aac`) ke `marketing-video/out/*.mp4`.
