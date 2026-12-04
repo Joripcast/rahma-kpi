@@ -2103,8 +2103,14 @@
 
       function tick(ts) {
         if (lastTs === null) lastTs = ts;
-        const dt = (ts - lastTs) / 1000;
+        let dt = (ts - lastTs) / 1000;
         lastTs = ts;
+        // Prevent tab-switch or heavy-frame dt spikes from skipping scenes during recording
+        if (isRecording) {
+          dt = Math.min(Math.max(dt, 0), 1 / 24);
+        } else {
+          dt = Math.min(Math.max(dt, 0), 0.1);
+        }
 
         if (isPlaying) {
           currentTime += dt * speed;
@@ -2287,14 +2293,19 @@
         });
       });
 
-      function pickExportMime(format) {
+      function pickExportMime(format, hasAudio) {
         if (format === 'mp4') {
-          const mp4Candidates = [
-            'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-            'video/mp4;codecs=avc1,mp4a.40.2',
-            'video/mp4;codecs=avc1',
-            'video/mp4'
-          ];
+          const mp4Candidates = hasAudio
+            ? [
+                'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+                'video/mp4;codecs=avc1,mp4a.40.2',
+                'video/mp4;codecs=avc1',
+                'video/mp4'
+              ]
+            : [
+                'video/mp4;codecs=avc1',
+                'video/mp4'
+              ];
           for (const m of mp4Candidates) {
             if (MediaRecorder.isTypeSupported(m)) return { mimeType: m, ext: 'mp4', fallback: false };
           }
@@ -2358,17 +2369,26 @@
           lastExportUrl = null;
         }
 
-        const picked = pickExportMime(exportFormat);
+        const hasAudio = audioEnabled || bgmEnabled;
+        const picked = pickExportMime(exportFormat, hasAudio);
         const mimeType = picked.mimeType;
         const ext = picked.ext;
         lastExportFilename = `rahma-${videoMode}-${ratioMode.replace(':', 'x')}.${ext}`;
         exportStatus.textContent = picked.fallback ? 'MP4 tidak didukung browser ini, fallback ke .WebM.' : '';
-        setExportUi('recording', `Recording ${ext.toUpperCase()} • ${ratioMode} (${videoMode}) • 60fps`, `0.0s / ${DURATION.toFixed(1)}s (0%)`, 0);
+        setExportUi('recording', `Recording ${ext.toUpperCase()} • ${ratioMode} (${videoMode}) • 30fps`, `0.0s / ${DURATION.toFixed(1)}s (0%)`, 0);
 
-        const stream = canvas.captureStream(60);
-        if (audioEnabled || bgmEnabled) {
+        const stream = canvas.captureStream(30);
+        let keepAliveOsc = null;
+        if (hasAudio) {
           ensureAudio();
-          if (audioDest && audioDest.stream) {
+          if (audioCtx && audioDest && audioDest.stream) {
+            // Keep audio stream active across silent gaps so MP4 muxer never stalls
+            keepAliveOsc = audioCtx.createOscillator();
+            const keepAliveGain = audioCtx.createGain();
+            keepAliveGain.gain.value = 0.0001;
+            keepAliveOsc.connect(keepAliveGain);
+            keepAliveGain.connect(audioDest);
+            keepAliveOsc.start();
             audioDest.stream.getAudioTracks().forEach((tr) => stream.addTrack(tr));
           }
         }
@@ -2380,7 +2400,15 @@
           if (e.data && e.data.size > 0) chunks.push(e.data);
         };
 
+        recorder.onerror = (e) => {
+          exportStatus.textContent = `Recording error: ${e.error ? e.error.message : 'unknown'}`;
+        };
+
         recorder.onstop = () => {
+          if (keepAliveOsc) {
+            try { keepAliveOsc.stop(); } catch (_) {}
+            keepAliveOsc = null;
+          }
           if (exportCancelled) {
             isRecording = false;
             activeRecorder = null;
@@ -2414,26 +2442,44 @@
         speed = 1;
         speedBtns.forEach((b) => b.classList.toggle('active', b.dataset.speed === '1'));
         currentTime = 0;
+        lastTs = null;
         isPlaying = true;
         lastTriggerKey = '';
-        recorder.start(250);
+        renderFrame(0);
+        recorder.start(1000);
 
         activeCheckDone = setInterval(() => {
           const pct = Math.min(100, Math.round((currentTime / DURATION) * 100));
           setExportUi(
             'recording',
-            `Recording ${ext.toUpperCase()} • ${ratioMode} (${videoMode}) • 60fps`,
+            `Recording ${ext.toUpperCase()} • ${ratioMode} (${videoMode}) • 30fps`,
             `${Math.min(currentTime, DURATION).toFixed(1)}s / ${DURATION.toFixed(1)}s (${pct}%)`,
             pct
           );
-          if (currentTime >= DURATION - 0.03) {
+          if (currentTime >= DURATION) {
             clearInterval(activeCheckDone);
             activeCheckDone = null;
             setExportUi('processing', `Processing ${ext.toUpperCase()}...`, `Mengemas stream .${ext.toUpperCase()} & menyiapkan unduhan`);
-            recorder.stop();
+            setTimeout(() => {
+              if (recorder.state === 'recording') {
+                try { recorder.requestData(); } catch (_) {}
+                recorder.stop();
+              }
+            }, 150);
           }
         }, 80);
       });
+
+      window.__rahmaStudio = {
+        renderAt: (t) => {
+          isPlaying = false;
+          currentTime = t;
+          renderFrame(t);
+          syncUi();
+        },
+        getDuration: () => DURATION,
+        getDimensions: () => ({ width: W, height: H })
+      };
 
       Promise.all([
         document.fonts.ready,
