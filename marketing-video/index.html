@@ -319,6 +319,129 @@
       font-weight: 600;
       color: var(--ocean);
     }
+
+    .export-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+    }
+
+    .export-panel.visible { display: flex; }
+
+    .export-panel.is-recording {
+      background: #fef2f2;
+      border-color: rgba(239, 68, 68, 0.28);
+    }
+
+    .export-panel.is-processing {
+      background: #f0f9ff;
+      border-color: rgba(10, 130, 191, 0.28);
+    }
+
+    .export-panel.is-done {
+      background: #ecfdf5;
+      border-color: rgba(16, 185, 129, 0.28);
+    }
+
+    .export-panel-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .export-state-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .rec-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ef4444;
+      animation: recPulse 1s ease-in-out infinite;
+    }
+
+    .proc-spinner {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(10, 130, 191, 0.25);
+      border-top-color: var(--ocean);
+      animation: spin360 0.75s linear infinite;
+    }
+
+    .done-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #10b981;
+      color: #ffffff;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+    }
+
+    .export-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .export-progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    .export-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ef4444, #f97316);
+      transition: width 0.1s linear;
+    }
+
+    .export-panel.is-processing .export-progress-fill {
+      width: 100%;
+      background: linear-gradient(90deg, var(--ocean), var(--sky), var(--ocean));
+      background-size: 200% 100%;
+      animation: shimmerBar 1.1s linear infinite;
+    }
+
+    .export-panel.is-done .export-progress-fill {
+      width: 100%;
+      background: #10b981;
+    }
+
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.82); }
+    }
+
+    @keyframes spin360 {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes shimmerBar {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
   </style>
 </head>
 <body>
@@ -442,7 +565,26 @@
         </div>
         <div class="controls-group">
           <span class="export-status" id="exportStatus"></span>
-          <button type="button" class="btn gold" id="btnExportVideo">Record &amp; Download .WebM Video</button>
+          <button type="button" class="btn sm format-btn active" data-format="mp4">.MP4</button>
+          <button type="button" class="btn sm format-btn" data-format="webm">.WebM</button>
+          <button type="button" class="btn gold" id="btnExportVideo">Record &amp; Download .MP4 Video</button>
+        </div>
+      </div>
+
+      <div class="export-panel" id="exportPanel" aria-live="polite">
+        <div class="export-panel-top">
+          <div class="export-state-badge" id="exportBadge">
+            <span class="rec-dot"></span>
+            <span id="exportTitle">Recording...</span>
+          </div>
+          <div class="controls-group">
+            <span class="export-meta" id="exportMeta">0.0s / 29.8s (0%)</span>
+            <button type="button" class="btn sm" id="btnCancelExport" style="display:none;">Batalkan</button>
+            <button type="button" class="btn sm primary" id="btnRedownloadExport" style="display:none;">Download Ulang</button>
+          </div>
+        </div>
+        <div class="export-progress-track">
+          <div class="export-progress-fill" id="exportProgressFill"></div>
         </div>
       </div>
     </section>
@@ -2122,17 +2264,106 @@
         });
       });
 
+      const exportPanel = document.getElementById('exportPanel');
+      const exportBadge = document.getElementById('exportBadge');
+      const exportMeta = document.getElementById('exportMeta');
+      const exportProgressFill = document.getElementById('exportProgressFill');
+      const btnCancelExport = document.getElementById('btnCancelExport');
+      const btnRedownloadExport = document.getElementById('btnRedownloadExport');
+      let exportFormat = 'mp4';
+      let lastExportUrl = null;
+      let lastExportFilename = '';
+      let activeRecorder = null;
+      let activeCheckDone = null;
+      let exportCancelled = false;
+
+      document.querySelectorAll('.format-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          exportFormat = btn.dataset.format || 'mp4';
+          document.querySelectorAll('.format-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          btnExportVideo.textContent = exportFormat === 'mp4'
+            ? 'Record & Download .MP4 Video'
+            : 'Record & Download .WebM Video';
+        });
+      });
+
+      function pickExportMime(format) {
+        if (format === 'mp4') {
+          const mp4Candidates = [
+            'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+            'video/mp4;codecs=avc1,mp4a.40.2',
+            'video/mp4;codecs=avc1',
+            'video/mp4'
+          ];
+          for (const m of mp4Candidates) {
+            if (MediaRecorder.isTypeSupported(m)) return { mimeType: m, ext: 'mp4', fallback: false };
+          }
+          const webmFallback = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+          return { mimeType: webmFallback, ext: 'webm', fallback: true };
+        }
+        const webmMime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+        return { mimeType: webmMime, ext: 'webm', fallback: false };
+      }
+
+      function setExportUi(state, title, meta, pct = 0) {
+        exportPanel.classList.add('visible');
+        exportPanel.classList.remove('is-recording', 'is-processing', 'is-done');
+        btnCancelExport.style.display = 'none';
+        btnRedownloadExport.style.display = 'none';
+
+        if (state === 'recording') {
+          exportPanel.classList.add('is-recording');
+          exportBadge.innerHTML = `<span class="rec-dot"></span><span>${title}</span>`;
+          exportProgressFill.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+          btnCancelExport.style.display = 'inline-flex';
+        } else if (state === 'processing') {
+          exportPanel.classList.add('is-processing');
+          exportBadge.innerHTML = `<span class="proc-spinner"></span><span>${title}</span>`;
+        } else if (state === 'done') {
+          exportPanel.classList.add('is-done');
+          exportBadge.innerHTML = `<span class="done-dot">&#10003;</span><span>${title}</span>`;
+          btnRedownloadExport.style.display = 'inline-flex';
+        }
+        exportMeta.textContent = meta;
+      }
+
+      btnCancelExport.addEventListener('click', () => {
+        if (!isRecording || !activeRecorder) return;
+        exportCancelled = true;
+        if (activeCheckDone) clearInterval(activeCheckDone);
+        activeRecorder.stop();
+      });
+
+      btnRedownloadExport.addEventListener('click', () => {
+        if (!lastExportUrl) return;
+        const a = document.createElement('a');
+        a.href = lastExportUrl;
+        a.download = lastExportFilename;
+        a.click();
+      });
+
       btnExportVideo.addEventListener('click', async () => {
         if (isRecording) return;
         if (typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
-          exportStatus.textContent = 'Browser does not support MediaRecorder WebM export.';
+          exportStatus.textContent = 'Browser does not support MediaRecorder video export.';
           return;
         }
 
         await document.fonts.ready;
         isRecording = true;
+        exportCancelled = false;
         btnExportVideo.disabled = true;
-        exportStatus.textContent = `Recording ${DURATION.toFixed(1)}s (${ratioMode} • ${videoMode}) at 60fps...`;
+        if (lastExportUrl) {
+          URL.revokeObjectURL(lastExportUrl);
+          lastExportUrl = null;
+        }
+
+        const picked = pickExportMime(exportFormat);
+        const mimeType = picked.mimeType;
+        const ext = picked.ext;
+        lastExportFilename = `rahma-${videoMode}-${ratioMode.replace(':', 'x')}.${ext}`;
+        exportStatus.textContent = picked.fallback ? 'MP4 tidak didukung browser ini, fallback ke .WebM.' : '';
+        setExportUi('recording', `Recording ${ext.toUpperCase()} • ${ratioMode} (${videoMode}) • 60fps`, `0.0s / ${DURATION.toFixed(1)}s (0%)`, 0);
 
         const stream = canvas.captureStream(60);
         if (audioEnabled || bgmEnabled) {
@@ -2141,10 +2372,8 @@
             audioDest.stream.getAudioTracks().forEach((tr) => stream.addTrack(tr));
           }
         }
-        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-          ? 'video/webm;codecs=vp9'
-          : 'video/webm';
         const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 8_000_000 });
+        activeRecorder = recorder;
         const chunks = [];
 
         recorder.ondataavailable = (e) => {
@@ -2152,17 +2381,34 @@
         };
 
         recorder.onstop = () => {
-          const blob = new Blob(chunks, { type: mimeType });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `rahma-${videoMode}-${ratioMode.replace(':', 'x')}.webm`;
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(url), 4000);
-          isRecording = false;
-          btnExportVideo.disabled = false;
-          exportStatus.textContent = `Exported rahma-${videoMode}-${ratioMode.replace(':', 'x')}.webm!`;
-          isPlaying = true;
+          if (exportCancelled) {
+            isRecording = false;
+            activeRecorder = null;
+            btnExportVideo.disabled = false;
+            exportPanel.classList.remove('visible');
+            exportStatus.textContent = 'Recording dibatalkan.';
+            isPlaying = true;
+            return;
+          }
+
+          setExportUi('processing', `Processing ${ext.toUpperCase()}...`, `Mengemas stream .${ext.toUpperCase()} & menyiapkan unduhan`);
+          setTimeout(() => {
+            const blob = new Blob(chunks, { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            lastExportUrl = url;
+            const sizeMb = (blob.size / (1024 * 1024)).toFixed(2);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = lastExportFilename;
+            a.click();
+
+            isRecording = false;
+            activeRecorder = null;
+            btnExportVideo.disabled = false;
+            setExportUi('done', `Export Selesai: ${lastExportFilename}`, `${sizeMb} MB • .${ext.toUpperCase()} siap diputar`, 100);
+            exportStatus.textContent = `Exported ${lastExportFilename}!`;
+            isPlaying = true;
+          }, 280);
         };
 
         speed = 1;
@@ -2170,14 +2416,23 @@
         currentTime = 0;
         isPlaying = true;
         lastTriggerKey = '';
-        recorder.start();
+        recorder.start(250);
 
-        const checkDone = setInterval(() => {
+        activeCheckDone = setInterval(() => {
+          const pct = Math.min(100, Math.round((currentTime / DURATION) * 100));
+          setExportUi(
+            'recording',
+            `Recording ${ext.toUpperCase()} • ${ratioMode} (${videoMode}) • 60fps`,
+            `${Math.min(currentTime, DURATION).toFixed(1)}s / ${DURATION.toFixed(1)}s (${pct}%)`,
+            pct
+          );
           if (currentTime >= DURATION - 0.03) {
-            clearInterval(checkDone);
+            clearInterval(activeCheckDone);
+            activeCheckDone = null;
+            setExportUi('processing', `Processing ${ext.toUpperCase()}...`, `Mengemas stream .${ext.toUpperCase()} & menyiapkan unduhan`);
             recorder.stop();
           }
-        }, 100);
+        }, 80);
       });
 
       Promise.all([
