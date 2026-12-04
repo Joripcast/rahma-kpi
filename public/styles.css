@@ -2227,8 +2227,22 @@ html[data-theme="dark"] .kpi-standard-card > div:nth-child(2) {
   white-space: nowrap;
 }
 
+#heatmapContainer table.data-table.dept-kpi-heatmap-table {
+  min-width: 960px;
+}
+
+#heatmapContainer table.data-table.dept-kpi-heatmap-table th:first-child,
+#heatmapContainer table.data-table.dept-kpi-heatmap-table td:first-child {
+  width: 220px;
+  min-width: 220px;
+  white-space: normal;
+  padding-right: 12px;
+}
+
 #heatmapContainer .heat-cell {
   min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
   padding: 4px 2px;
   font-size: 11px;
   min-height: 32px;
@@ -3762,6 +3776,13 @@ html[data-theme="dark"] .dept-scorecard-item {
     width: 58px !important;
     font-size: 9px !important;
     text-align: left !important;
+  }
+
+  #heatmapContainer table.data-table.dept-kpi-heatmap-table th:first-child,
+  #heatmapContainer table.data-table.dept-kpi-heatmap-table td:first-child {
+    width: 150px !important;
+    white-space: normal !important;
+    padding-right: 8px !important;
   }
 
   .heat-cell,
