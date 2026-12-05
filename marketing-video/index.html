@@ -530,7 +530,7 @@
           <button type="button" class="btn sm mode-btn" data-mode="user">User / Divisi (12s)</button>
           <button type="button" class="btn sm mode-btn" data-mode="cpmd">CPMD (12s)</button>
           <button type="button" class="btn sm mode-btn" data-mode="bod">BOD / Direksi (12s)</button>
-          <button type="button" class="btn sm mode-btn" data-mode="venn-bg">Dynamic Venn Background</button>
+          <button type="button" class="btn sm mode-btn" data-mode="venn-bg">Dynamic Venn Background (36s)</button>
         </div>
         <div class="toolbar-group" aria-label="Aspect Ratio">
           <span class="toolbar-label">Rasio:</span>
@@ -1489,17 +1489,25 @@
         const isPortrait = H > W;
         const diag = Math.hypot(W, H);
         const CYCLE_DUR = 3.0;
-        const NUM_CYCLES = 4;
+        const NUM_CYCLES = 12;
         const cycleIdx = Math.floor(t / CYCLE_DUR) % NUM_CYCLES;
         const localT = (t % CYCLE_DUR) / CYCLE_DUR;
 
-        // 4 seamless chained cycles using strictly our 5 brand colors
-        // Each cycle's intersection color becomes the next cycle's base color!
+        // 12 seamless Eulerian-chained cycles (all 12 ordered base->intersect combinations)
+        // using strictly all 4 distinct brand colors in every single cycle!
         const CYCLES = [
-          { base: PALETTE.petrol, colorA: PALETTE.ocean,  colorB: PALETTE.ice,    intersect: PALETTE.gold },
-          { base: PALETTE.gold,   colorA: PALETTE.petrol, colorB: PALETTE.ocean,  intersect: PALETTE.ice },
-          { base: PALETTE.ice,    colorA: PALETTE.gold,   colorB: PALETTE.petrol, intersect: PALETTE.ocean },
-          { base: PALETTE.ocean,  colorA: PALETTE.ice,    colorB: PALETTE.gold,   intersect: PALETTE.petrol }
+          { base: PALETTE.petrol, colorA: PALETTE.ice,    colorB: PALETTE.gold,   intersect: PALETTE.ocean },
+          { base: PALETTE.ocean,  colorA: PALETTE.gold,   colorB: PALETTE.petrol, intersect: PALETTE.ice },
+          { base: PALETTE.ice,    colorA: PALETTE.petrol, colorB: PALETTE.ocean,  intersect: PALETTE.gold },
+          { base: PALETTE.gold,   colorA: PALETTE.ice,    colorB: PALETTE.petrol, intersect: PALETTE.ocean },
+          { base: PALETTE.ocean,  colorA: PALETTE.petrol, colorB: PALETTE.ice,    intersect: PALETTE.gold },
+          { base: PALETTE.gold,   colorA: PALETTE.ocean,  colorB: PALETTE.petrol, intersect: PALETTE.ice },
+          { base: PALETTE.ice,    colorA: PALETTE.petrol, colorB: PALETTE.gold,   intersect: PALETTE.ocean },
+          { base: PALETTE.ocean,  colorA: PALETTE.gold,   colorB: PALETTE.ice,    intersect: PALETTE.petrol },
+          { base: PALETTE.petrol, colorA: PALETTE.gold,   colorB: PALETTE.ocean,  intersect: PALETTE.ice },
+          { base: PALETTE.ice,    colorA: PALETTE.ocean,  colorB: PALETTE.gold,   intersect: PALETTE.petrol },
+          { base: PALETTE.petrol, colorA: PALETTE.ice,    colorB: PALETTE.ocean,  intersect: PALETTE.gold },
+          { base: PALETTE.gold,   colorA: PALETTE.ocean,  colorB: PALETTE.ice,    intersect: PALETTE.petrol }
         ];
         const cyc = CYCLES[cycleIdx];
         const LIGHT_SET = new Set([PALETTE.ice, PALETTE.gold]);
@@ -2314,7 +2322,7 @@
       document.querySelectorAll('.mode-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           videoMode = btn.dataset.mode || 'full';
-          DURATION = videoMode === 'full' ? 29.8 : 12.0;
+          DURATION = videoMode === 'full' ? 29.8 : videoMode === 'venn-bg' ? 36.0 : 12.0;
           currentTime = 0;
           isPlaying = true;
           lastTriggerKey = '';
