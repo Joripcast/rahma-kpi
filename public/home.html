@@ -52,21 +52,21 @@
     :root {
       /* Light Beveled Frosted Glass System — Matching RAHMA Dashboard */
       --p-bg: #eef4ff;
-      --p-surface: rgba(255, 255, 255, 0.84);
+      --p-surface: rgba(255, 255, 255, 0.70);
       --p-ink: #0f172a;
       --p-muted: #334155;
-      --p-accent: #007BC8;
+      --p-accent: #0a82bf;
       --p-accent-ink: #ffffff;
-      --p-action: #007BC8;
+      --p-action: #0a82bf;
       --p-action-ink: #ffffff;
 
       --p-inv-bg: #0f172a;
       --p-inv-surface: rgba(30, 41, 59, 0.78);
       --p-inv-ink: #f8fafc;
       --p-inv-muted: #94a3b8;
-      --p-inv-accent: #38BDF8;
+      --p-inv-accent: #38bdf8;
       --p-inv-accent-ink: #0f172a;
-      --p-inv-action: #007BC8;
+      --p-inv-action: #0a82bf;
       --p-inv-action-ink: #ffffff;
 
       --font-hero: 'Bricolage Grotesque', 'Figtree', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -83,8 +83,8 @@
       --display-tracking-xl: -0.04em;
       --ly-scale: 0.97;
 
-      --primary: #007BC8;
-      --primary-hover: #0065A8;
+      --primary: #0a82bf;
+      --primary-hover: #145b7f;
       --success: #16a34a;
       --success-pill-bg: #dcfce7;
       --success-text: #065f46;
@@ -97,8 +97,8 @@
 
       --radius-board: 20px;
       --radius-ui: 15px;
-      --glass-bg: rgba(255, 255, 255, 0.78);
-      --glass-bg-strong: rgba(255, 255, 255, 0.88);
+      --glass-bg: rgba(255, 255, 255, 0.64);
+      --glass-bg-strong: rgba(255, 255, 255, 0.72);
       --glass-blur: blur(28px) saturate(190%);
       --glass-bevel-border: rgba(255, 255, 255, 0.90);
       --glass-bevel-shadow:
@@ -145,19 +145,156 @@
       position: fixed;
       inset: 0;
       z-index: -1;
-      background:
-        radial-gradient(1100px 680px at 8% 12%, rgba(186, 231, 255, 0.55) 0%, transparent 62%),
-        radial-gradient(960px 620px at 92% 84%, rgba(255, 202, 5, 0.20) 0%, transparent 60%),
-        linear-gradient(145deg, #eef4ff 0%, #f1f5f9 52%, #e6f4ff 100%);
+      background-color: var(--scroll-bg, #bae7ff);
+      background-image:
+        radial-gradient(1000px 620px at 50% 45%, rgba(255, 255, 255, 0.14) 0%, transparent 70%);
       overflow: hidden;
-      transition: background 0.35s ease;
+      transition: background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     html[data-theme="dark"] .home-magnifik-backdrop {
-      background:
-        radial-gradient(1100px 680px at 10% 10%, rgba(10, 130, 191, 0.28) 0%, transparent 62%),
-        radial-gradient(960px 620px at 90% 86%, rgba(255, 202, 5, 0.14) 0%, transparent 60%),
-        linear-gradient(145deg, #0b1628 0%, #0f172a 55%, #0c2338 100%);
+      background-color: var(--scroll-bg-dark, #0c2338);
+      background-image:
+        radial-gradient(1100px 680px at 10% 10%, rgba(10, 130, 191, 0.25) 0%, transparent 62%),
+        radial-gradient(960px 620px at 90% 86%, rgba(255, 202, 5, 0.12) 0%, transparent 60%);
+    }
+
+    .rk-venn-backdrop-svg use {
+      transition: fill 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Seamless transparent sections so there is no horizontal seam during scroll transitions */
+    main#top > section.section,
+    main#top > section.hero,
+    .footer.closing {
+      background: transparent !important;
+      background-image: none !important;
+    }
+
+    .section-head,
+    #workflow .mo-pc__text {
+      background: var(--glass-bg-strong);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1.5px solid var(--glass-bevel-border);
+      box-shadow: var(--glass-bevel-shadow);
+      border-radius: 22px;
+      padding: 22px 26px;
+    }
+
+    html[data-theme="dark"] .section-head,
+    html[data-theme="dark"] #workflow .mo-pc__text {
+      background: rgba(15, 23, 42, 0.78);
+      border-color: rgba(148, 163, 184, 0.26);
+    }
+
+    .section-head h2,
+    #workflow .mo-pc__text h2 {
+      color: var(--p-ink) !important;
+    }
+
+    .section-head p {
+      color: var(--p-muted) !important;
+    }
+
+    #workflow .mo-pc__step {
+      opacity: 0.78 !important;
+      transition: opacity 0.3s ease;
+    }
+
+    #workflow .mo-pc__step.is-on {
+      opacity: 1 !important;
+    }
+
+    #workflow .mo-pc__step h3 {
+      color: var(--p-ink) !important;
+    }
+
+    #workflow .mo-pc__step.is-on h3 {
+      color: var(--brand-ocean) !important;
+    }
+
+    html[data-theme="dark"] #workflow .mo-pc__step.is-on h3 {
+      color: var(--brand-sky) !important;
+    }
+
+    #workflow .mo-pc__step p {
+      color: var(--p-muted) !important;
+    }
+
+    .proof-stat {
+      background: var(--glass-bg-strong) !important;
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1.5px solid var(--glass-bevel-border) !important;
+      box-shadow: var(--glass-bevel-shadow);
+    }
+
+    html[data-theme="dark"] .proof-stat {
+      background: rgba(15, 23, 42, 0.78) !important;
+      border-color: rgba(148, 163, 184, 0.26) !important;
+    }
+
+    .proof-stat .t-stat {
+      color: var(--brand-petrol) !important;
+    }
+
+    html[data-theme="dark"] .proof-stat .t-stat {
+      color: var(--brand-sky) !important;
+    }
+
+    .proof-stat p {
+      color: var(--p-muted) !important;
+    }
+
+    .footer.closing .closing__links {
+      background: var(--glass-bg-strong);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1.5px solid var(--glass-bevel-border);
+      box-shadow: var(--glass-bevel-shadow);
+      border-radius: 24px;
+      padding: 32px;
+      margin-top: 28px;
+    }
+
+    html[data-theme="dark"] .footer.closing .closing__links {
+      background: rgba(15, 23, 42, 0.78);
+      border-color: rgba(148, 163, 184, 0.26);
+    }
+
+    .footer.closing .closing__links h3,
+    .footer.closing .footer__legal span {
+      color: var(--p-ink) !important;
+    }
+
+    .footer.closing .footer__lede,
+    .footer.closing .footer__col a,
+    .footer.closing .footer__legal span:last-child {
+      color: var(--p-muted) !important;
+    }
+
+    .rk-vector-brand {
+      display: inline-flex;
+      align-items: center;
+      height: 36px;
+      width: auto;
+    }
+
+    .rk-vector-brand--hero {
+      height: 44px;
+    }
+
+    .rk-vector-brand text {
+      font-family: 'Figtree', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      fill: #0a82bf;
+      transition: fill 0.3s ease;
+    }
+
+    html[data-theme="dark"] .rk-vector-brand text {
+      fill: #38bdf8;
     }
 
     .rk-venn-backdrop-svg {
@@ -166,12 +303,12 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      opacity: 0.72;
+      opacity: 0.95;
       transition: opacity 0.35s ease;
     }
 
     html[data-theme="dark"] .rk-venn-backdrop-svg {
-      opacity: 0.45;
+      opacity: 0.85;
     }
 
     .rk-collage-venn {
@@ -366,11 +503,11 @@
 
     /* Dashboard-Matched Buttons */
     .btn--primary {
-      background: linear-gradient(135deg, #007BC8 0%, #0065A8 100%) !important;
+      background: linear-gradient(135deg, #0a82bf 0%, #145b7f 100%) !important;
       color: #ffffff !important;
       border-radius: var(--radius-ui) !important;
       border: 1px solid rgba(255, 255, 255, 0.28) !important;
-      box-shadow: 0 8px 20px rgba(0, 123, 200, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+      box-shadow: 0 8px 20px rgba(10, 130, 191, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
       font-weight: 600 !important;
     }
 
@@ -740,7 +877,7 @@
 
     .ly-collage .ly-piece.rk-scorecard,
     .rk-scorecard {
-      background: rgba(255, 255, 255, 0.88) !important;
+      background: rgba(255, 255, 255, 0.74) !important;
       color: #0f172a;
       border: 1.5px solid rgba(255, 255, 255, 0.95);
       padding: 2.6cqw 3cqw;
@@ -810,7 +947,7 @@
 
     .ly-collage .ly-piece.rk-gate-card,
     .rk-gate-card {
-      background: rgba(254, 242, 242, 0.90) !important;
+      background: rgba(254, 242, 242, 0.78) !important;
       color: #7f1d1d;
       border: 1.5px solid rgba(252, 165, 165, 0.94);
       padding: 2.5cqw 2.8cqw;
@@ -840,7 +977,7 @@
 
     .ly-collage .ly-piece.rk-rbac-card,
     .rk-rbac-card {
-      background: rgba(255, 255, 255, 0.90) !important;
+      background: rgba(255, 255, 255, 0.76) !important;
       color: #0f172a;
       border: 1.5px solid rgba(255, 255, 255, 0.96);
       padding: 2.2cqw 2.8cqw;
@@ -1750,26 +1887,34 @@
           <path d="m 86.928075,-45.772917 -0.26007,0.0042 c -3.455275,0.03764 -6.7427,0.802132 -6.7427,0.802132 l -1.608633,0.36936 v 21.832356 l 18.038088,4e-6 -5.114417,-9.004837 c 2.733906,-1.148192 4.354322,-3.69367 4.32538,-6.362399 -0.02622,-2.393394 -0.878339,-4.553115 -2.570314,-5.892483 -1.619435,-1.281978 -3.727247,-1.709074 -6.067334,-1.717914 z" />
         </g>
         <clipPath id="bgLeftArchClip">
-          <use href="#homeShapeArch" transform="translate(80, 260) scale(28) rotate(14)" />
+          <path transform="translate(210, 145) scale(24) rotate(12) translate(-109.696, 31.0916)" d="m 110.77921,-39.413974 c -0.41515,-0.01364 -0.83509,0.0041 -1.25781,0.05374 -3.3069,0.324426 -5.49302,2.802171 -7.87497,4.846216 v 11.749153 h 16.09928 v -9.360669 c 2e-5,-3.650842 -2.50935,-6.543519 -5.73971,-7.154085 -0.40177,-0.07594 -0.81165,-0.120718 -1.22679,-0.134359 z" />
         </clipPath>
         <clipPath id="bgRightArchClip">
-          <use href="#homeShapeArch" transform="translate(1340, 680) scale(30) rotate(-18)" />
+          <path transform="translate(1310, 610) scale(26) rotate(-14) translate(-109.696, 31.0916)" d="m 110.77921,-39.413974 c -0.41515,-0.01364 -0.83509,0.0041 -1.25781,0.05374 -3.3069,0.324426 -5.49302,2.802171 -7.87497,4.846216 v 11.749153 h 16.09928 v -9.360669 c 2e-5,-3.650842 -2.50935,-6.543519 -5.73971,-7.154085 -0.40177,-0.07594 -0.81165,-0.120718 -1.22679,-0.134359 z" />
         </clipPath>
       </defs>
-      <!-- Top-Left Oversized Brand Venn -->
-      <use href="#homeShapeR" transform="translate(130, 560) scale(28) rotate(-16)" fill="#0a82bf" opacity="0.22" />
-      <use href="#homeShapeArch" transform="translate(80, 260) scale(28) rotate(14)" fill="#bae7ff" opacity="0.52" />
-      <use href="#homeShapeR" transform="translate(130, 560) scale(28) rotate(-16)" fill="#ffca05" opacity="0.48" clip-path="url(#bgLeftArchClip)" />
-      <!-- Bottom-Right Oversized Brand Venn -->
-      <use href="#homeShapeR" transform="translate(1320, 420) scale(28) rotate(155)" fill="#38bdf8" opacity="0.24" />
-      <use href="#homeShapeArch" transform="translate(1340, 680) scale(30) rotate(-18)" fill="#145b7f" opacity="0.16" />
-      <use href="#homeShapeR" transform="translate(1320, 420) scale(28) rotate(155)" fill="#ffca05" opacity="0.46" clip-path="url(#bgRightArchClip)" />
+      <!-- Top-Left Exact Marketing Venn -->
+      <use id="bgLeftR" href="#homeShapeR" transform="translate(95, 360) scale(24) rotate(-8)" fill="#0a82bf" />
+      <use id="bgLeftArch" href="#homeShapeArch" transform="translate(210, 145) scale(24) rotate(12)" fill="#38bdf8" />
+      <g clip-path="url(#bgLeftArchClip)">
+        <use id="bgLeftInt" href="#homeShapeR" transform="translate(95, 360) scale(24) rotate(-8)" fill="#ffca05" />
+      </g>
+      <!-- Bottom-Right Exact Marketing Venn -->
+      <use id="bgRightR" href="#homeShapeR" transform="translate(1335, 500) scale(26) rotate(165)" fill="#145b7f" />
+      <use id="bgRightArch" href="#homeShapeArch" transform="translate(1310, 610) scale(26) rotate(-14)" fill="#38bdf8" />
+      <g clip-path="url(#bgRightArchClip)">
+        <use id="bgRightInt" href="#homeShapeR" transform="translate(1335, 500) scale(26) rotate(165)" fill="#ffca05" />
+      </g>
     </svg>
   </div>
   <header class="nav">
     <div class="wrap nav__bar">
       <a class="skip-link" href="#top">Lewati ke konten</a>
-      <a class="nav__logo" href="#top"><img src="/images/rahma-logo.png" alt="Rahma" class="rahma-wordmark"></a>
+      <a class="nav__logo" href="#top" aria-label="Rahma">
+        <svg class="rk-vector-brand" viewBox="0 0 128 42" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rahma">
+          <text x="0" y="33" font-size="37">Rahma</text>
+        </svg>
+      </a>
       <nav class="nav__links" aria-label="Utama">
         <div class="nav__item">
           <a class="nav__link" href="#platform">Platform <svg class="chev" viewBox="0 0 12 12" aria-hidden="true">
@@ -1833,8 +1978,9 @@
           <div class="hero-left-card">
             <div style="display:flex;flex-direction:column;gap:16px;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-                <img src="/images/rahma-logo.png" alt="Rahma" class="hero-brand-logo"
-                  style="margin-bottom:0;height:42px;">
+                <svg class="rk-vector-brand rk-vector-brand--hero" viewBox="0 0 128 42" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rahma">
+                  <text x="0" y="33" font-size="37">Rahma</text>
+                </svg>
                 <span class="hero-chip">PostgreSQL 18 &bull; v1.0</span>
               </div>
               <h1 id="hero-h">Kontrol KPI, mitigasi risiko, dan pelaporan direksi real-time</h1>
@@ -1870,14 +2016,32 @@
             aria-label="Tampilan kartu skor KPI eksekutif, gerbang mitigasi wajib, dan isolasi peran RBAC pada sistem RAHMA">
             <svg class="rk-collage-venn" viewBox="0 0 800 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
               <defs>
-                <clipPath id="heroArchClip">
-                  <use href="#homeShapeArch" transform="translate(680, 155) scale(22) rotate(18)" />
+                <g id="heroShapeArch" transform="translate(-109.696, 31.0916)">
+                  <path d="m 110.77921,-39.413974 c -0.41515,-0.01364 -0.83509,0.0041 -1.25781,0.05374 -3.3069,0.324426 -5.49302,2.802171 -7.87497,4.846216 v 11.749153 h 16.09928 v -9.360669 c 2e-5,-3.650842 -2.50935,-6.543519 -5.73971,-7.154085 -0.40177,-0.07594 -0.81165,-0.120718 -1.22679,-0.134359 z" />
+                </g>
+                <g id="heroShapeR" transform="translate(-87.3357, 34.2689)">
+                  <path d="m 86.928075,-45.772917 -0.26007,0.0042 c -3.455275,0.03764 -6.7427,0.802132 -6.7427,0.802132 l -1.608633,0.36936 v 21.832356 l 18.038088,4e-6 -5.114417,-9.004837 c 2.733906,-1.148192 4.354322,-3.69367 4.32538,-6.362399 -0.02622,-2.393394 -0.878339,-4.553115 -2.570314,-5.892483 -1.619435,-1.281978 -3.727247,-1.709074 -6.067334,-1.717914 z" />
+                </g>
+                <clipPath id="heroLeftArchClip">
+                  <path transform="translate(95, 315) scale(18) rotate(12) translate(-109.696, 31.0916)" d="m 110.77921,-39.413974 c -0.41515,-0.01364 -0.83509,0.0041 -1.25781,0.05374 -3.3069,0.324426 -5.49302,2.802171 -7.87497,4.846216 v 11.749153 h 16.09928 v -9.360669 c 2e-5,-3.650842 -2.50935,-6.543519 -5.73971,-7.154085 -0.40177,-0.07594 -0.81165,-0.120718 -1.22679,-0.134359 z" />
+                </clipPath>
+                <clipPath id="heroRightArchClip">
+                  <path transform="translate(645, 285) scale(18) rotate(-14) translate(-109.696, 31.0916)" d="m 110.77921,-39.413974 c -0.41515,-0.01364 -0.83509,0.0041 -1.25781,0.05374 -3.3069,0.324426 -5.49302,2.802171 -7.87497,4.846216 v 11.749153 h 16.09928 v -9.360669 c 2e-5,-3.650842 -2.50935,-6.543519 -5.73971,-7.154085 -0.40177,-0.07594 -0.81165,-0.120718 -1.22679,-0.134359 z" />
                 </clipPath>
               </defs>
-              <use href="#homeShapeR" transform="translate(610, 420) scale(22) rotate(-22)" fill="#0a82bf" opacity="0.95" />
-              <use href="#homeShapeArch" transform="translate(680, 155) scale(22) rotate(18)" fill="#bae7ff" opacity="0.92" />
-              <use href="#homeShapeR" transform="translate(610, 420) scale(22) rotate(-22)" fill="#ffca05" opacity="0.98" clip-path="url(#heroArchClip)" />
-              <use href="#homeShapeArch" transform="translate(65, 515) scale(13) rotate(-14)" fill="#38bdf8" opacity="0.28" />
+              <rect width="800" height="560" fill="#145b7f" />
+              <!-- Left Venn (Ocean #0a82bf R ∩ Ice #bae7ff Arch = Gold #ffca05) -->
+              <use href="#heroShapeR" transform="translate(55, 385) scale(18) rotate(-8)" fill="#0a82bf" />
+              <use href="#heroShapeArch" transform="translate(95, 315) scale(18) rotate(12)" fill="#bae7ff" />
+              <g clip-path="url(#heroLeftArchClip)">
+                <use href="#heroShapeR" transform="translate(55, 385) scale(18) rotate(-8)" fill="#ffca05" />
+              </g>
+              <!-- Right Venn (Sky #38bdf8 R ∩ Ice #bae7ff Arch = Gold #ffca05) -->
+              <use href="#heroShapeR" transform="translate(680, 250) scale(18) rotate(165)" fill="#38bdf8" />
+              <use href="#heroShapeArch" transform="translate(645, 285) scale(18) rotate(-14)" fill="#bae7ff" />
+              <g clip-path="url(#heroRightArchClip)">
+                <use href="#heroShapeR" transform="translate(680, 250) scale(18) rotate(165)" fill="#ffca05" />
+              </g>
             </svg>
             <div class="ly-collage__set is-on">
               <div class="ly-piece rk-scorecard" style="left: 3.5%; top: 5%; width: 52%">
@@ -2548,7 +2712,11 @@
         <div class="grid">
           <div class="span-4 stack-4">
             <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-              <a class="nav__logo" href="#top"><img src="/images/rahma-logo.png" alt="Rahma" class="rahma-wordmark"></a>
+              <a class="nav__logo" href="#top" aria-label="Rahma">
+                <svg class="rk-vector-brand" viewBox="0 0 128 42" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rahma">
+                  <text x="0" y="33" font-size="37">Rahma</text>
+                </svg>
+              </a>
               <span style="width:1px;height:28px;background:rgba(15,23,42,0.16);display:inline-block;"
                 aria-hidden="true"></span>
               <img src="/images/gsi-logo.png" alt="PT Global Service Indonesia"
@@ -2901,6 +3069,67 @@
             }
           })
           .catch(() => { });
+        // 9. Scroll-Driven 4-of-5 Marketing Palette Venn Transitions + Text Contrast
+        const SCROLL_PALETTES = [
+          // Hero: Ice bg + Ocean/Sky/Gold/Petrol
+          { sel: 'section.hero', bg: '#bae7ff', darkBg: '#0c2338', tone: 'light', lR: '#0a82bf', lA: '#38bdf8', lI: '#ffca05', rR: '#145b7f', rA: '#38bdf8', rI: '#ffca05' },
+          // Platform: Petrol bg (dark!) + Ocean/Ice/Gold/Sky
+          { sel: '#platform', bg: '#145b7f', darkBg: '#145b7f', tone: 'dark', lR: '#0a82bf', lA: '#bae7ff', lI: '#ffca05', rR: '#38bdf8', rA: '#bae7ff', rI: '#ffca05' },
+          // Workflow: Gold bg (bright!) + Petrol/Ocean/Ice/Sky
+          { sel: '#workflow', bg: '#ffca05', darkBg: '#0b1e33', tone: 'light', lR: '#145b7f', lA: '#0a82bf', lI: '#bae7ff', rR: '#0a82bf', rA: '#38bdf8', rI: '#145b7f' },
+          // Brand Motion: Ocean bg (dark!) + Sky/Ice/Gold/Petrol
+          { sel: '#brand-motion', bg: '#0a82bf', darkBg: '#0a4a73', tone: 'dark', lR: '#38bdf8', lA: '#bae7ff', lI: '#ffca05', rR: '#145b7f', rA: '#bae7ff', rI: '#ffca05' },
+          // Proof: Sky bg (bright!) + Petrol/Ice/Gold/Ocean
+          { sel: '#proof', bg: '#38bdf8', darkBg: '#0f2942', tone: 'light', lR: '#145b7f', lA: '#bae7ff', lI: '#ffca05', rR: '#0a82bf', rA: '#bae7ff', rI: '#145b7f' },
+          // FAQ: Ice bg + Petrol/Ocean/Gold/Sky
+          { sel: '#faq', bg: '#bae7ff', darkBg: '#0c2338', tone: 'light', lR: '#145b7f', lA: '#0a82bf', lI: '#ffca05', rR: '#0a82bf', rA: '#38bdf8', rI: '#ffca05' },
+          // Footer: Petrol bg (dark!) + Ocean/Sky/Gold/Ice
+          { sel: '#contact', bg: '#145b7f', darkBg: '#091526', tone: 'dark', lR: '#0a82bf', lA: '#38bdf8', lI: '#ffca05', rR: '#38bdf8', rA: '#bae7ff', rI: '#ffca05' }
+        ];
+
+        const vennEls = {
+          lR: document.getElementById('bgLeftR'),
+          lA: document.getElementById('bgLeftArch'),
+          lI: document.getElementById('bgLeftInt'),
+          rR: document.getElementById('bgRightR'),
+          rA: document.getElementById('bgRightArch'),
+          rI: document.getElementById('bgRightInt')
+        };
+
+        let lastScrollIdx = -1;
+        function applyScrollPalette(idx) {
+          if (idx === lastScrollIdx || !SCROLL_PALETTES[idx]) return;
+          lastScrollIdx = idx;
+          const p = SCROLL_PALETTES[idx];
+          document.documentElement.style.setProperty('--scroll-bg', p.bg);
+          document.documentElement.style.setProperty('--scroll-bg-dark', p.darkBg);
+          document.documentElement.setAttribute('data-scroll-tone', p.tone);
+          if (vennEls.lR) vennEls.lR.setAttribute('fill', p.lR);
+          if (vennEls.lA) vennEls.lA.setAttribute('fill', p.lA);
+          if (vennEls.lI) vennEls.lI.setAttribute('fill', p.lI);
+          if (vennEls.rR) vennEls.rR.setAttribute('fill', p.rR);
+          if (vennEls.rA) vennEls.rA.setAttribute('fill', p.rA);
+          if (vennEls.rI) vennEls.rI.setAttribute('fill', p.rI);
+        }
+
+        function updateScrollPalette() {
+          // Trigger transition as soon as the section's top white boundary pulls upward past 78vh
+          const triggerY = window.innerHeight * 0.78;
+          let activeIdx = 0;
+          SCROLL_PALETTES.forEach((p, idx) => {
+            const el = document.querySelector(p.sel);
+            if (!el) return;
+            const rect = el.getBoundingClientRect();
+            if (rect.top <= triggerY) {
+              activeIdx = idx;
+            }
+          });
+          applyScrollPalette(activeIdx);
+        }
+
+        window.addEventListener('scroll', updateScrollPalette, { passive: true });
+        window.addEventListener('resize', updateScrollPalette, { passive: true });
+        updateScrollPalette();
       })();
   </script>
 </body>
