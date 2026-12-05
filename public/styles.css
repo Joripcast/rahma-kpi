@@ -214,7 +214,7 @@ html.phase1-solid-mode .phase2-only-appearance {
   gap: 12px;
   flex-wrap: wrap;
   padding: 12px 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-ui);
   background: rgba(0, 123, 200, 0.08);
   border: 1px solid rgba(0, 123, 200, 0.24);
   color: var(--text-body);
@@ -661,6 +661,16 @@ body.sidebar-collapsed .sidebar {
   gap: 6px;
 }
 
+.rahma-wordmark-svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+html[data-theme="dark"] .rahma-wordmark-svg path {
+  fill: #38bdf8 !important;
+  stroke: #38bdf8 !important;
+}
+
 .nav-label-wrap {
   display: flex;
   flex-direction: column;
@@ -793,11 +803,11 @@ body.sidebar-collapsed .sidebar {
   -webkit-backdrop-filter: var(--glass-blur);
   border-bottom: 1px solid var(--glass-bevel-border);
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05), inset 0 -1px 0 rgba(15, 23, 42, 0.06);
-  padding: 16px 28px;
+  padding: 12px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   position: sticky;
   top: 0;
   z-index: 30;
@@ -807,8 +817,145 @@ body.sidebar-collapsed .sidebar {
 .topbar-controls {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
   flex-wrap: wrap;
+}
+
+.topbar-controls .btn-primary-pdf,
+.topbar-controls .btn-theme-toggle,
+.topbar-controls .btn-red-focus,
+.topbar-controls .select-pill {
+  padding: 7px 11px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.rahma-wordmark-svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+html[data-theme="dark"] .rahma-wordmark-svg path {
+  fill: #38bdf8 !important;
+  stroke: #38bdf8 !important;
+}
+
+.nav-label-wrap {
+  min-width: 0;
+  flex: 1;
+}
+
+.nav-btn .phase-soon-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 10px;
+  padding: 2px 7px;
+}
+
+.role-context-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 12px 18px;
+  border-radius: var(--radius-board);
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-bevel-border);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.role-context-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.role-context-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: rgba(0, 128, 198, 0.12);
+  color: #005d94;
+  border: 1px solid rgba(0, 128, 198, 0.24);
+  white-space: nowrap;
+}
+
+.role-context-text {
+  font-size: 13px;
+  color: var(--text-body);
+  line-height: 1.4;
+}
+
+.role-context-text strong {
+  color: var(--text-heading);
+  font-weight: 700;
+}
+
+.role-context-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.role-context-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  color: var(--text-heading);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+  white-space: nowrap;
+}
+
+.role-context-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.role-context-btn.primary {
+  background: linear-gradient(135deg, #0080c6 0%, #0b5d9e 100%);
+  color: #ffffff;
+  border-color: rgba(0, 128, 198, 0.45);
+}
+
+html[data-theme="dark"] .role-context-strip {
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] .role-context-badge {
+  background: rgba(56, 189, 248, 0.15);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.28);
+}
+
+html[data-theme="dark"] .role-context-btn {
+  background: rgba(15, 23, 42, 0.65);
+  border-color: rgba(148, 163, 184, 0.22);
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] .role-context-btn.primary {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  color: #ffffff;
 }
 
 .control-group {
@@ -1607,7 +1754,7 @@ html[data-theme="dark"] .dept-month-alert-card.is-yellow {
   min-height: 12px;
   height: auto;
   background: #e2e8f0;
-  border-radius: 6px;
+  border-radius: 999px;
   overflow: hidden;
   display: flex;
   align-items: stretch;
@@ -1616,7 +1763,7 @@ html[data-theme="dark"] .dept-month-alert-card.is-yellow {
 .mini-progress-fill {
   min-height: 12px;
   height: auto;
-  border-radius: 6px;
+  border-radius: 999px;
   transition: width 0.3s ease;
 }
 
@@ -2227,8 +2374,22 @@ html[data-theme="dark"] .kpi-standard-card > div:nth-child(2) {
   white-space: nowrap;
 }
 
+#heatmapContainer table.data-table.dept-kpi-heatmap-table {
+  min-width: 960px;
+}
+
+#heatmapContainer table.data-table.dept-kpi-heatmap-table th:first-child,
+#heatmapContainer table.data-table.dept-kpi-heatmap-table td:first-child {
+  width: 220px;
+  min-width: 220px;
+  white-space: normal;
+  padding-right: 12px;
+}
+
 #heatmapContainer .heat-cell {
   min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
   padding: 4px 2px;
   font-size: 11px;
   min-height: 32px;
@@ -3370,7 +3531,7 @@ tr.kpi-clickable-row:hover {
 .dept-scorecard-item {
   position: relative;
   border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: var(--radius-ui);
   padding: 12px 16px 12px 18px;
   background: rgba(255, 255, 255, 0.72);
   cursor: pointer;
@@ -3521,11 +3682,19 @@ html[data-theme="dark"] .dept-scorecard-item {
   .skip-link,
   .sidebar,
   .topbar,
+  .role-context-strip,
   .toast-container,
   .filter-bar-inline,
+  .scope-tabs-bar,
   .kpi-modal-overlay,
   button[data-detail-kpi],
-  .btn-detail-trigger {
+  .btn-detail-trigger,
+  .mini-dept-action-hint,
+  .dept-bar-cta,
+  .print-hide-hint,
+  .tutorial-overlay,
+  .phase-soon-pill,
+  #btnQuickTutorial {
     display: none !important;
   }
 
@@ -3592,11 +3761,51 @@ html[data-theme="dark"] .dept-scorecard-item {
     display: none !important;
   }
 
-  #tab-dashboard {
-    display: flex !important;
-    flex-direction: column !important;
+  .tab-panel.active {
+    display: block !important;
     padding: 0 !important;
-    gap: 12px !important;
+    width: 100% !important;
+  }
+
+  body.printing-executive .tab-panel {
+    display: none !important;
+  }
+
+  body.printing-executive #tab-dashboard {
+    display: block !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  /* Every major section starts on a fresh A4 page so nothing is cut across pages */
+  .tab-panel.active > .exec-top-grid,
+  .tab-panel.active > .card,
+  .tab-panel.active > .spreadsheet-stack > .card {
+    margin-bottom: 14px !important;
+  }
+
+  .tab-panel.active > .card:not(:first-child),
+  .tab-panel.active > .exec-top-grid + .card,
+  .tab-panel.active > .spreadsheet-stack > .card + .card,
+  .tab-panel.active > .cpmd-split-grid > .card + .card {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+
+  /* Keep sections & every sub-part intact (never split mid-card or mid-row) */
+  .exec-top-grid,
+  .card-header,
+  .traffic-stat,
+  .mini-dept-card,
+  .bar-row,
+  .kpi-standard-card,
+  .escalation-item,
+  .dept-scorecard-item,
+  .heatmap-table-wrap,
+  .heatmap-legend,
+  table.data-table tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
   /* Keep clean 2-column & 3-column grids on A4 landscape */
@@ -3623,14 +3832,52 @@ html[data-theme="dark"] .dept-scorecard-item {
   }
 
   /* Flat White Cards with Clean Colored Outlines Only */
-  .card,
-  .gauge-wrapper,
-  .gauge-metric-box,
-  .dept-mini-card,
   .kpi-standard-card {
     grid-template-columns: auto 1fr auto auto !important;
     gap: 8px 14px !important;
     padding: 12px 14px 12px 18px !important;
+  }
+
+  .card,
+  .gauge-wrapper,
+  .gauge-metric-box,
+  .dept-mini-card {
+    background: #ffffff !important;
+    border-radius: 12px !important;
+  }
+
+  .table-responsive,
+  .cpmd-table-wrap,
+  .spreadsheet-wrap {
+    overflow: visible !important;
+    max-height: none !important;
+  }
+
+  .tab-panel.active table.data-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    font-size: 9.5px !important;
+    border-collapse: collapse !important;
+  }
+
+  .tab-panel.active table.data-table th,
+  .tab-panel.active table.data-table td {
+    padding: 5px 4px !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
+
+  .tab-panel.active table.data-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .cpmd-split-grid,
+  .exec-mid-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
   }
 
   .kpi-standard-card,
@@ -3764,6 +4011,13 @@ html[data-theme="dark"] .dept-scorecard-item {
     text-align: left !important;
   }
 
+  #heatmapContainer table.data-table.dept-kpi-heatmap-table th:first-child,
+  #heatmapContainer table.data-table.dept-kpi-heatmap-table td:first-child {
+    width: 150px !important;
+    white-space: normal !important;
+    padding-right: 8px !important;
+  }
+
   .heat-cell,
   #heatmapContainer .heat-cell {
     min-width: 0 !important;
@@ -3889,9 +4143,19 @@ html[data-theme="dark"] .dept-scorecard-item {
   }
 
   body.printing-dept-modal #deptModalBodyContent {
+    display: block !important;
     padding: 0 !important;
     overflow: visible !important;
-    gap: 12px !important;
+  }
+
+  body.printing-dept-modal #deptModalBodyContent > .dept-modal-hero-grid,
+  body.printing-dept-modal #deptModalBodyContent > .detail-section-card {
+    margin-bottom: 14px !important;
+  }
+
+  body.printing-dept-modal #deptModalBodyContent > .detail-section-card {
+    break-before: page !important;
+    page-break-before: always !important;
   }
 
   body.printing-dept-modal .dept-print-only-banner {
@@ -3900,13 +4164,15 @@ html[data-theme="dark"] .dept-scorecard-item {
     align-items: center;
     border-bottom: 2px solid #007BC8;
     padding-bottom: 8px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
 
   body.printing-dept-modal .dept-modal-hero-grid {
     display: grid !important;
     grid-template-columns: 320px 1fr !important;
     gap: 12px !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
   body.printing-dept-modal .detail-section-card,
@@ -4130,7 +4396,7 @@ html[data-theme="dark"] .dept-scorecard-item {
   align-items: flex-start;
   gap: 2px;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: var(--radius-ui);
   border: 1px solid transparent;
   background: transparent;
   cursor: pointer;

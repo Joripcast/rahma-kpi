@@ -20,7 +20,7 @@
   <link rel="preload" href="/fonts/Figtree-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="assets/system.css">
   <link rel="stylesheet" href="assets/ui/cards.css">
@@ -52,33 +52,39 @@
     :root {
       /* Light Beveled Frosted Glass System — Matching RAHMA Dashboard */
       --p-bg: #eef4ff;
-      --p-surface: rgba(255, 255, 255, 0.84);
+      --p-surface: rgba(255, 255, 255, 0.70);
       --p-ink: #0f172a;
       --p-muted: #334155;
-      --p-accent: #007BC8;
+      --p-accent: #0a82bf;
       --p-accent-ink: #ffffff;
-      --p-action: #007BC8;
+      --p-action: #0a82bf;
       --p-action-ink: #ffffff;
 
       --p-inv-bg: #0f172a;
       --p-inv-surface: rgba(30, 41, 59, 0.78);
       --p-inv-ink: #f8fafc;
       --p-inv-muted: #94a3b8;
-      --p-inv-accent: #38BDF8;
+      --p-inv-accent: #38bdf8;
       --p-inv-accent-ink: #0f172a;
-      --p-inv-action: #007BC8;
+      --p-inv-action: #0a82bf;
       --p-inv-action-ink: #ffffff;
 
-      --font-display: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-hero: 'Bricolage Grotesque', 'Figtree', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Bricolage Grotesque', 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-text: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+      --brand-petrol: #145b7f;
+      --brand-ocean: #0a82bf;
+      --brand-sky: #38bdf8;
+      --brand-ice: #bae7ff;
+      --brand-gold: #ffca05;
       --display-weight: 600;
       --display-tracking: -0.03em;
       --display-tracking-xl: -0.04em;
       --ly-scale: 0.97;
 
-      --primary: #007BC8;
-      --primary-hover: #0065A8;
+      --primary: #0a82bf;
+      --primary-hover: #145b7f;
       --success: #16a34a;
       --success-pill-bg: #dcfce7;
       --success-text: #065f46;
@@ -91,8 +97,8 @@
 
       --radius-board: 20px;
       --radius-ui: 15px;
-      --glass-bg: rgba(255, 255, 255, 0.78);
-      --glass-bg-strong: rgba(255, 255, 255, 0.88);
+      --glass-bg: rgba(255, 255, 255, 0.64);
+      --glass-bg-strong: rgba(255, 255, 255, 0.72);
       --glass-blur: blur(28px) saturate(190%);
       --glass-bevel-border: rgba(255, 255, 255, 0.90);
       --glass-bevel-shadow:
@@ -139,9 +145,275 @@
       position: fixed;
       inset: 0;
       z-index: -1;
-      background-color: #f1f5f9;
-      background-image: none;
-      transition: background-image 0.45s ease, background-color 0.25s ease;
+      background-color: var(--scroll-bg, #bae7ff);
+      background-image:
+        radial-gradient(1000px 620px at 50% 45%, rgba(255, 255, 255, 0.14) 0%, transparent 70%);
+      overflow: hidden;
+      transition: background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] .home-magnifik-backdrop {
+      background-color: var(--scroll-bg-dark, #0c2338);
+      background-image:
+        radial-gradient(1100px 680px at 10% 10%, rgba(10, 130, 191, 0.25) 0%, transparent 62%),
+        radial-gradient(960px 620px at 90% 86%, rgba(255, 202, 5, 0.12) 0%, transparent 60%);
+    }
+
+    .rk-venn-backdrop-svg use {
+      transition: fill 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Seamless transparent sections so there is no horizontal seam during scroll transitions */
+    main#top > section.section,
+    main#top > section.hero,
+    .footer.closing {
+      background: transparent !important;
+      background-image: none !important;
+    }
+
+    .section-head,
+    #workflow .mo-pc__text {
+      background: var(--glass-bg-strong);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1.5px solid var(--glass-bevel-border);
+      box-shadow: var(--glass-bevel-shadow);
+      border-radius: 22px;
+      padding: 22px 26px;
+    }
+
+    html[data-theme="dark"] .section-head,
+    html[data-theme="dark"] #workflow .mo-pc__text {
+      background: rgba(15, 23, 42, 0.78);
+      border-color: rgba(148, 163, 184, 0.26);
+    }
+
+    .section-head h2,
+    #workflow .mo-pc__text h2 {
+      color: var(--p-ink) !important;
+    }
+
+    .section-head p {
+      color: var(--p-muted) !important;
+    }
+
+    #workflow .mo-pc__step {
+      opacity: 0.78 !important;
+      transition: opacity 0.3s ease;
+    }
+
+    #workflow .mo-pc__step.is-on {
+      opacity: 1 !important;
+    }
+
+    #workflow .mo-pc__step h3 {
+      color: var(--p-ink) !important;
+    }
+
+    #workflow .mo-pc__step.is-on h3 {
+      color: var(--brand-ocean) !important;
+    }
+
+    html[data-theme="dark"] #workflow .mo-pc__step.is-on h3 {
+      color: var(--brand-sky) !important;
+    }
+
+    #workflow .mo-pc__step p {
+      color: var(--p-muted) !important;
+    }
+
+    .proof-stat {
+      background: var(--glass-bg-strong) !important;
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1.5px solid var(--glass-bevel-border) !important;
+      box-shadow: var(--glass-bevel-shadow);
+    }
+
+    html[data-theme="dark"] .proof-stat {
+      background: rgba(15, 23, 42, 0.78) !important;
+      border-color: rgba(148, 163, 184, 0.26) !important;
+    }
+
+    .proof-stat .t-stat {
+      color: var(--brand-petrol) !important;
+    }
+
+    html[data-theme="dark"] .proof-stat .t-stat {
+      color: var(--brand-sky) !important;
+    }
+
+    .proof-stat p {
+      color: var(--p-muted) !important;
+    }
+
+    .footer.closing .closing__links {
+      background: var(--glass-bg-strong);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1.5px solid var(--glass-bevel-border);
+      box-shadow: var(--glass-bevel-shadow);
+      border-radius: 24px;
+      padding: 32px;
+      margin-top: 28px;
+    }
+
+    html[data-theme="dark"] .footer.closing .closing__links {
+      background: rgba(15, 23, 42, 0.78);
+      border-color: rgba(148, 163, 184, 0.26);
+    }
+
+    .footer.closing .closing__links h3,
+    .footer.closing .footer__legal span {
+      color: var(--p-ink) !important;
+    }
+
+    .footer.closing .footer__lede,
+    .footer.closing .footer__col a,
+    .footer.closing .footer__legal span:last-child {
+      color: var(--p-muted) !important;
+    }
+
+    .rk-vector-brand {
+      display: inline-flex;
+      align-items: center;
+      height: 34px;
+      width: auto;
+    }
+
+    .rk-vector-brand--hero {
+      height: 44px;
+    }
+
+    .rk-vector-brand path {
+      fill: #0a82bf;
+      stroke: #0a82bf;
+      stroke-width: 1.34378;
+      paint-order: fill markers stroke;
+      transition: fill 0.3s ease, stroke 0.3s ease;
+    }
+
+    html[data-theme="dark"] .rk-vector-brand path {
+      fill: #38bdf8;
+      stroke: #38bdf8;
+    }
+
+    .rk-venn-backdrop-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.95;
+      transition: opacity 0.35s ease;
+    }
+
+    html[data-theme="dark"] .rk-venn-backdrop-svg {
+      opacity: 0.85;
+    }
+
+    .rk-collage-venn {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ly-collage .ly-collage__set {
+      z-index: 1;
+    }
+
+    /* Brand Motion & Kinetic Variable-Font Glass Showcase */
+    .rk-motion-glass {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 24px;
+      padding: 24px;
+      border-radius: 26px;
+      background: var(--glass-bg-strong);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1.5px solid var(--glass-bevel-border);
+      box-shadow: var(--glass-bevel-shadow);
+      align-items: center;
+    }
+
+    html[data-theme="dark"] .rk-motion-glass {
+      background: rgba(15, 23, 42, 0.78);
+      border-color: rgba(148, 163, 184, 0.26);
+    }
+
+    @media (max-width: 960px) {
+      .rk-motion-glass {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .rk-kinetic-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 6px;
+    }
+
+    .rk-kinetic-row {
+      font-family: var(--font-hero);
+      font-size: clamp(26px, 2.7vw, 38px);
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      color: var(--brand-petrol);
+      animation: rkWeightPulse 3.2s ease-in-out infinite;
+    }
+
+    html[data-theme="dark"] .rk-kinetic-row {
+      color: var(--brand-ice);
+    }
+
+    .rk-kinetic-row.is-echo {
+      opacity: 0.34;
+      animation-delay: -0.8s;
+    }
+
+    .rk-kinetic-row.is-outline {
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(20, 91, 127, 0.34);
+      animation-delay: -1.6s;
+    }
+
+    html[data-theme="dark"] .rk-kinetic-row.is-outline {
+      -webkit-text-stroke: 1.5px rgba(186, 231, 255, 0.34);
+    }
+
+    .rk-kinetic-row.is-gold {
+      color: var(--brand-ocean);
+    }
+
+    html[data-theme="dark"] .rk-kinetic-row.is-gold {
+      color: var(--brand-gold);
+    }
+
+    @keyframes rkWeightPulse {
+      0%, 100% { font-weight: 350; }
+      50% { font-weight: 800; }
+    }
+
+    .rk-video-frame {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background: var(--brand-petrol);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+      aspect-ratio: 16 / 9;
+    }
+
+    .rk-video-frame video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
     }
 
     html.phase2-preview-active .home-magnifik-backdrop {
@@ -232,11 +504,11 @@
 
     /* Dashboard-Matched Buttons */
     .btn--primary {
-      background: linear-gradient(135deg, #007BC8 0%, #0065A8 100%) !important;
+      background: linear-gradient(135deg, #0a82bf 0%, #145b7f 100%) !important;
       color: #ffffff !important;
       border-radius: var(--radius-ui) !important;
       border: 1px solid rgba(255, 255, 255, 0.28) !important;
-      box-shadow: 0 8px 20px rgba(0, 123, 200, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+      box-shadow: 0 8px 20px rgba(10, 130, 191, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
       font-weight: 600 !important;
     }
 
@@ -452,18 +724,15 @@
     /* Hero Collage Pieces — Beveled Frosted Glass Dashboard Cards over Magnifik Landscape Window */
     .ly-collage {
       container-type: inline-size;
-      background-image:
-        linear-gradient(160deg, rgba(15, 23, 42, 0.12) 0%, rgba(15, 23, 42, 0.28) 100%),
-        var(--home-magnifik-bg, url('/assets/photos/img/m44931831-1200.webp'));
-      background-size: cover;
-      background-position: center;
+      background:
+        linear-gradient(145deg, rgba(20, 91, 127, 0.94) 0%, rgba(10, 130, 191, 0.88) 100%);
       border-radius: 24px;
       border: 1.5px solid rgba(255, 255, 255, 0.88);
       box-shadow:
         0 24px 60px rgba(15, 23, 42, 0.16),
         inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
       overflow: hidden;
-      transition: background-image 0.45s ease;
+      transition: background 0.45s ease;
     }
 
     .rk-stage-photo-banner {
@@ -609,7 +878,7 @@
 
     .ly-collage .ly-piece.rk-scorecard,
     .rk-scorecard {
-      background: rgba(255, 255, 255, 0.88) !important;
+      background: rgba(255, 255, 255, 0.74) !important;
       color: #0f172a;
       border: 1.5px solid rgba(255, 255, 255, 0.95);
       padding: 2.6cqw 3cqw;
@@ -679,7 +948,7 @@
 
     .ly-collage .ly-piece.rk-gate-card,
     .rk-gate-card {
-      background: rgba(254, 242, 242, 0.90) !important;
+      background: rgba(254, 242, 242, 0.78) !important;
       color: #7f1d1d;
       border: 1.5px solid rgba(252, 165, 165, 0.94);
       padding: 2.5cqw 2.8cqw;
@@ -709,7 +978,7 @@
 
     .ly-collage .ly-piece.rk-rbac-card,
     .rk-rbac-card {
-      background: rgba(255, 255, 255, 0.90) !important;
+      background: rgba(255, 255, 255, 0.76) !important;
       color: #0f172a;
       border: 1.5px solid rgba(255, 255, 255, 0.96);
       padding: 2.2cqw 2.8cqw;
@@ -1609,11 +1878,46 @@
 </head>
 
 <body>
-  <div class="home-magnifik-backdrop" id="homeMagnifikBackdrop" aria-hidden="true"></div>
+  <div class="home-magnifik-backdrop" id="homeMagnifikBackdrop" aria-hidden="true">
+    <svg class="rk-venn-backdrop-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <g id="homeShapeArch" transform="translate(-109.696, 31.0916)">
+          <path d="m 110.77921,-39.413974 c -0.41515,-0.01364 -0.83509,0.0041 -1.25781,0.05374 -3.3069,0.324426 -5.49302,2.802171 -7.87497,4.846216 v 11.749153 h 16.09928 v -9.360669 c 2e-5,-3.650842 -2.50935,-6.543519 -5.73971,-7.154085 -0.40177,-0.07594 -0.81165,-0.120718 -1.22679,-0.134359 z" />
+        </g>
+        <g id="homeShapeR" transform="translate(-87.3357, 34.2689)">
+          <path d="m 86.928075,-45.772917 -0.26007,0.0042 c -3.455275,0.03764 -6.7427,0.802132 -6.7427,0.802132 l -1.608633,0.36936 v 21.832356 l 18.038088,4e-6 -5.114417,-9.004837 c 2.733906,-1.148192 4.354322,-3.69367 4.32538,-6.362399 -0.02622,-2.393394 -0.878339,-4.553115 -2.570314,-5.892483 -1.619435,-1.281978 -3.727247,-1.709074 -6.067334,-1.717914 z" />
+        </g>
+        <clipPath id="bgLeftArchClip">
+          <path transform="translate(210, 145) scale(24) rotate(12) translate(-109.696, 31.0916)" d="m 110.77921,-39.413974 c -0.41515,-0.01364 -0.83509,0.0041 -1.25781,0.05374 -3.3069,0.324426 -5.49302,2.802171 -7.87497,4.846216 v 11.749153 h 16.09928 v -9.360669 c 2e-5,-3.650842 -2.50935,-6.543519 -5.73971,-7.154085 -0.40177,-0.07594 -0.81165,-0.120718 -1.22679,-0.134359 z" />
+        </clipPath>
+        <clipPath id="bgRightArchClip">
+          <path transform="translate(1310, 610) scale(26) rotate(-14) translate(-109.696, 31.0916)" d="m 110.77921,-39.413974 c -0.41515,-0.01364 -0.83509,0.0041 -1.25781,0.05374 -3.3069,0.324426 -5.49302,2.802171 -7.87497,4.846216 v 11.749153 h 16.09928 v -9.360669 c 2e-5,-3.650842 -2.50935,-6.543519 -5.73971,-7.154085 -0.40177,-0.07594 -0.81165,-0.120718 -1.22679,-0.134359 z" />
+        </clipPath>
+      </defs>
+      <!-- Top-Left Exact Marketing Venn -->
+      <use id="bgLeftR" href="#homeShapeR" transform="translate(95, 360) scale(24) rotate(-8)" fill="#0a82bf" />
+      <use id="bgLeftArch" href="#homeShapeArch" transform="translate(210, 145) scale(24) rotate(12)" fill="#38bdf8" />
+      <g clip-path="url(#bgLeftArchClip)">
+        <use id="bgLeftInt" href="#homeShapeR" transform="translate(95, 360) scale(24) rotate(-8)" fill="#ffca05" />
+      </g>
+      <!-- Bottom-Right Exact Marketing Venn -->
+      <use id="bgRightR" href="#homeShapeR" transform="translate(1335, 500) scale(26) rotate(165)" fill="#145b7f" />
+      <use id="bgRightArch" href="#homeShapeArch" transform="translate(1310, 610) scale(26) rotate(-14)" fill="#38bdf8" />
+      <g clip-path="url(#bgRightArchClip)">
+        <use id="bgRightInt" href="#homeShapeR" transform="translate(1335, 500) scale(26) rotate(165)" fill="#ffca05" />
+      </g>
+    </svg>
+  </div>
   <header class="nav">
     <div class="wrap nav__bar">
       <a class="skip-link" href="#top">Lewati ke konten</a>
-      <a class="nav__logo" href="#top"><img src="/images/rahma-logo.png" alt="Rahma" class="rahma-wordmark"></a>
+      <a class="nav__logo" href="#top" aria-label="Rahma">
+        <svg class="rk-vector-brand" viewBox="0 0 264 74.38" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rahma">
+          <g transform="translate(-46.725001,-72.9187)">
+            <path d="m 75.410014,80.593508 c -8.874128,0.09683 -17.353534,2.06798 -17.353534,2.06798 l -3.659588,0.83469 v 55.466042 h 9.406602 v -22.14503 c 4.610788,0.64835 8.983063,1.05283 12.660648,0.81941 l 12.10928,21.32562 H 99.393861 L 86.254063,115.82556 c 0.187055,-0.0718 0.46786,-0.0453 0.651367,-0.12083 6.931582,-2.85492 10.995776,-9.26041 10.923211,-15.952201 -0.06585,-6.058244 -2.212632,-11.444995 -6.415045,-14.771683 -4.202413,-3.32669 -9.723681,-4.455869 -16.003582,-4.387338 z m 75.234756,0 v 58.370082 h 9.4066 v -26.00321 c 5.46759,-5.63837 11.09251,-7.01721 14.93974,-6.29005 4.11876,0.7785 6.6873,3.32298 6.68724,8.66635 v 23.62691 h 9.40662 v -23.62691 c 8e-5,-9.16956 -6.28455,-16.384183 -14.35226,-17.909065 -2.01691,-0.38122 -4.11043,-0.450078 -6.24005,-0.199992 -3.46715,0.407117 -7.01881,1.653444 -10.44129,3.742917 V 80.593508 Z m -75.13615,9.406599 c 5.039321,-0.05499 8.297033,0.958257 10.069079,2.361027 1.772047,1.40277 2.799216,3.330929 2.84434,7.491391 0.03816,3.526925 -0.966669,5.450445 -5.102591,7.153905 -3.594351,1.48041 -10.431551,1.76403 -19.515954,0.38332 V 91.395889 c 2.493953,-0.487538 5.97666,-1.333266 11.705126,-1.395782 z m 49.61486,6.917803 c -4.34811,-0.101724 -8.30949,0.601359 -11.80513,2.204087 -6.99124,3.205453 -11.21644,10.461163 -11.25931,19.034023 -0.0543,10.87137 6.68863,18.71455 14.97585,20.79787 5.23941,1.31715 10.90638,0.40138 16.06191,-2.19437 v 2.20407 h 9.4066 v -38.36526 l -3.26516,-1.049959 c -5.03327,-1.618901 -9.76668,-2.528726 -14.11476,-2.630461 z m 160.5497,0.07916 c -4.34808,-0.101724 -8.30949,0.601359 -11.80513,2.204086 -6.99125,3.205464 -11.21645,10.461164 -11.25932,19.034034 -0.0543,10.87137 6.68863,18.70755 14.97585,20.79091 5.23941,1.31712 10.90638,0.40279 16.06191,-2.19297 v 2.20407 h 9.40662 v -38.36665 l -3.26518,-1.048574 c -5.03327,-1.618904 -9.76664,-2.523173 -14.11475,-2.624906 z m -69.68772,0.104162 c -2.45257,0.16077 -4.92483,0.800252 -7.35391,1.838822 v -1.151345 h -9.40662 v 41.174871 h 9.40662 v -29.3003 c 4.0941,-2.71135 8.07186,-3.51256 10.33017,-3.00267 1.29108,0.2915 2.08708,0.80326 2.8138,1.86382 0.72669,1.06056 1.37496,2.86665 1.37493,5.79424 v 24.64492 h 9.40662 v -24.64492 c 0,-1.54072 -0.12282,-3.01362 -0.3736,-4.40679 4.22338,-2.91117 8.37916,-3.77644 10.70517,-3.25127 1.29108,0.2915 2.08566,0.80326 2.81237,1.86382 0.72669,1.06056 1.37639,2.86665 1.37636,5.79424 v 24.64492 h 9.40522 v -24.64492 c 5e-5,-4.32888 -0.9757,-8.12349 -3.02351,-11.1121 -2.04779,-2.98862 -5.17722,-4.972179 -8.4983,-5.722018 -1.66054,-0.374919 -3.34812,-0.494781 -5.04843,-0.38332 -4.00149,0.262307 -8.05725,1.800387 -11.88985,4.265128 -1.93389,-1.968248 -4.40409,-3.298582 -6.98724,-3.881808 -1.66054,-0.374919 -3.34952,-0.494781 -5.0498,-0.38332 z m -91.0092,9.281608 c 2.29572,0.0548 5.23963,0.81129 8.12054,1.51106 v 17.27993 c -4.21875,4.14483 -9.57468,5.71082 -13.76756,4.65677 -4.54381,-1.14228 -7.90052,-4.24369 -7.8636,-11.62735 0.0298,-5.93989 1.95177,-8.77798 5.7734,-10.53018 1.91081,-0.87609 4.51988,-1.36704 7.73722,-1.29023 z m 160.5497,0.0778 c 2.29588,0.0548 5.23933,0.81255 8.12053,1.51244 v 17.27993 c -4.21872,4.14456 -9.57477,5.70523 -13.76754,4.65121 -4.54381,-1.14228 -7.90053,-4.23812 -7.8636,-11.6218 0.0296,-5.93988 1.95179,-8.77798 5.7734,-10.53017 1.91081,-0.8761 4.51984,-1.36843 7.73721,-1.29161 z" />
+          </g>
+        </svg>
+      </a>
       <nav class="nav__links" aria-label="Utama">
         <div class="nav__item">
           <a class="nav__link" href="#platform">Platform <svg class="chev" viewBox="0 0 12 12" aria-hidden="true">
@@ -1677,8 +1981,11 @@
           <div class="hero-left-card">
             <div style="display:flex;flex-direction:column;gap:16px;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-                <img src="/images/rahma-logo.png" alt="Rahma" class="hero-brand-logo"
-                  style="margin-bottom:0;height:42px;">
+                <svg class="rk-vector-brand rk-vector-brand--hero" viewBox="0 0 264 74.38" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rahma">
+                  <g transform="translate(-46.725001,-72.9187)">
+                    <path d="m 75.410014,80.593508 c -8.874128,0.09683 -17.353534,2.06798 -17.353534,2.06798 l -3.659588,0.83469 v 55.466042 h 9.406602 v -22.14503 c 4.610788,0.64835 8.983063,1.05283 12.660648,0.81941 l 12.10928,21.32562 H 99.393861 L 86.254063,115.82556 c 0.187055,-0.0718 0.46786,-0.0453 0.651367,-0.12083 6.931582,-2.85492 10.995776,-9.26041 10.923211,-15.952201 -0.06585,-6.058244 -2.212632,-11.444995 -6.415045,-14.771683 -4.202413,-3.32669 -9.723681,-4.455869 -16.003582,-4.387338 z m 75.234756,0 v 58.370082 h 9.4066 v -26.00321 c 5.46759,-5.63837 11.09251,-7.01721 14.93974,-6.29005 4.11876,0.7785 6.6873,3.32298 6.68724,8.66635 v 23.62691 h 9.40662 v -23.62691 c 8e-5,-9.16956 -6.28455,-16.384183 -14.35226,-17.909065 -2.01691,-0.38122 -4.11043,-0.450078 -6.24005,-0.199992 -3.46715,0.407117 -7.01881,1.653444 -10.44129,3.742917 V 80.593508 Z m -75.13615,9.406599 c 5.039321,-0.05499 8.297033,0.958257 10.069079,2.361027 1.772047,1.40277 2.799216,3.330929 2.84434,7.491391 0.03816,3.526925 -0.966669,5.450445 -5.102591,7.153905 -3.594351,1.48041 -10.431551,1.76403 -19.515954,0.38332 V 91.395889 c 2.493953,-0.487538 5.97666,-1.333266 11.705126,-1.395782 z m 49.61486,6.917803 c -4.34811,-0.101724 -8.30949,0.601359 -11.80513,2.204087 -6.99124,3.205453 -11.21644,10.461163 -11.25931,19.034023 -0.0543,10.87137 6.68863,18.71455 14.97585,20.79787 5.23941,1.31715 10.90638,0.40138 16.06191,-2.19437 v 2.20407 h 9.4066 v -38.36526 l -3.26516,-1.049959 c -5.03327,-1.618901 -9.76668,-2.528726 -14.11476,-2.630461 z m 160.5497,0.07916 c -4.34808,-0.101724 -8.30949,0.601359 -11.80513,2.204086 -6.99125,3.205464 -11.21645,10.461164 -11.25932,19.034034 -0.0543,10.87137 6.68863,18.70755 14.97585,20.79091 5.23941,1.31712 10.90638,0.40279 16.06191,-2.19297 v 2.20407 h 9.40662 v -38.36665 l -3.26518,-1.048574 c -5.03327,-1.618904 -9.76664,-2.523173 -14.11475,-2.624906 z m -69.68772,0.104162 c -2.45257,0.16077 -4.92483,0.800252 -7.35391,1.838822 v -1.151345 h -9.40662 v 41.174871 h 9.40662 v -29.3003 c 4.0941,-2.71135 8.07186,-3.51256 10.33017,-3.00267 1.29108,0.2915 2.08708,0.80326 2.8138,1.86382 0.72669,1.06056 1.37496,2.86665 1.37493,5.79424 v 24.64492 h 9.40662 v -24.64492 c 0,-1.54072 -0.12282,-3.01362 -0.3736,-4.40679 4.22338,-2.91117 8.37916,-3.77644 10.70517,-3.25127 1.29108,0.2915 2.08566,0.80326 2.81237,1.86382 0.72669,1.06056 1.37639,2.86665 1.37636,5.79424 v 24.64492 h 9.40522 v -24.64492 c 5e-5,-4.32888 -0.9757,-8.12349 -3.02351,-11.1121 -2.04779,-2.98862 -5.17722,-4.972179 -8.4983,-5.722018 -1.66054,-0.374919 -3.34812,-0.494781 -5.04843,-0.38332 -4.00149,0.262307 -8.05725,1.800387 -11.88985,4.265128 -1.93389,-1.968248 -4.40409,-3.298582 -6.98724,-3.881808 -1.66054,-0.374919 -3.34952,-0.494781 -5.0498,-0.38332 z m -91.0092,9.281608 c 2.29572,0.0548 5.23963,0.81129 8.12054,1.51106 v 17.27993 c -4.21875,4.14483 -9.57468,5.71082 -13.76756,4.65677 -4.54381,-1.14228 -7.90052,-4.24369 -7.8636,-11.62735 0.0298,-5.93989 1.95177,-8.77798 5.7734,-10.53018 1.91081,-0.87609 4.51988,-1.36704 7.73722,-1.29023 z m 160.5497,0.0778 c 2.29588,0.0548 5.23933,0.81255 8.12053,1.51244 v 17.27993 c -4.21872,4.14456 -9.57477,5.70523 -13.76754,4.65121 -4.54381,-1.14228 -7.90053,-4.23812 -7.8636,-11.6218 0.0296,-5.93988 1.95179,-8.77798 5.7734,-10.53017 1.91081,-0.8761 4.51984,-1.36843 7.73721,-1.29161 z" />
+                  </g>
+                </svg>
                 <span class="hero-chip">PostgreSQL 18 &bull; v1.0</span>
               </div>
               <h1 id="hero-h">Kontrol KPI, mitigasi risiko, dan pelaporan direksi real-time</h1>
@@ -1712,6 +2019,35 @@
 
           <div class="ly-collage" role="img"
             aria-label="Tampilan kartu skor KPI eksekutif, gerbang mitigasi wajib, dan isolasi peran RBAC pada sistem RAHMA">
+            <svg class="rk-collage-venn" viewBox="0 0 800 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <g id="heroShapeArch" transform="translate(-109.696, 31.0916)">
+                  <path d="m 110.77921,-39.413974 c -0.41515,-0.01364 -0.83509,0.0041 -1.25781,0.05374 -3.3069,0.324426 -5.49302,2.802171 -7.87497,4.846216 v 11.749153 h 16.09928 v -9.360669 c 2e-5,-3.650842 -2.50935,-6.543519 -5.73971,-7.154085 -0.40177,-0.07594 -0.81165,-0.120718 -1.22679,-0.134359 z" />
+                </g>
+                <g id="heroShapeR" transform="translate(-87.3357, 34.2689)">
+                  <path d="m 86.928075,-45.772917 -0.26007,0.0042 c -3.455275,0.03764 -6.7427,0.802132 -6.7427,0.802132 l -1.608633,0.36936 v 21.832356 l 18.038088,4e-6 -5.114417,-9.004837 c 2.733906,-1.148192 4.354322,-3.69367 4.32538,-6.362399 -0.02622,-2.393394 -0.878339,-4.553115 -2.570314,-5.892483 -1.619435,-1.281978 -3.727247,-1.709074 -6.067334,-1.717914 z" />
+                </g>
+                <clipPath id="heroLeftArchClip">
+                  <path transform="translate(95, 315) scale(18) rotate(12) translate(-109.696, 31.0916)" d="m 110.77921,-39.413974 c -0.41515,-0.01364 -0.83509,0.0041 -1.25781,0.05374 -3.3069,0.324426 -5.49302,2.802171 -7.87497,4.846216 v 11.749153 h 16.09928 v -9.360669 c 2e-5,-3.650842 -2.50935,-6.543519 -5.73971,-7.154085 -0.40177,-0.07594 -0.81165,-0.120718 -1.22679,-0.134359 z" />
+                </clipPath>
+                <clipPath id="heroRightArchClip">
+                  <path transform="translate(645, 285) scale(18) rotate(-14) translate(-109.696, 31.0916)" d="m 110.77921,-39.413974 c -0.41515,-0.01364 -0.83509,0.0041 -1.25781,0.05374 -3.3069,0.324426 -5.49302,2.802171 -7.87497,4.846216 v 11.749153 h 16.09928 v -9.360669 c 2e-5,-3.650842 -2.50935,-6.543519 -5.73971,-7.154085 -0.40177,-0.07594 -0.81165,-0.120718 -1.22679,-0.134359 z" />
+                </clipPath>
+              </defs>
+              <rect width="800" height="560" fill="#145b7f" />
+              <!-- Left Venn (Ocean #0a82bf R ∩ Ice #bae7ff Arch = Gold #ffca05) -->
+              <use href="#heroShapeR" transform="translate(55, 385) scale(18) rotate(-8)" fill="#0a82bf" />
+              <use href="#heroShapeArch" transform="translate(95, 315) scale(18) rotate(12)" fill="#bae7ff" />
+              <g clip-path="url(#heroLeftArchClip)">
+                <use href="#heroShapeR" transform="translate(55, 385) scale(18) rotate(-8)" fill="#ffca05" />
+              </g>
+              <!-- Right Venn (Sky #38bdf8 R ∩ Ice #bae7ff Arch = Gold #ffca05) -->
+              <use href="#heroShapeR" transform="translate(680, 250) scale(18) rotate(165)" fill="#38bdf8" />
+              <use href="#heroShapeArch" transform="translate(645, 285) scale(18) rotate(-14)" fill="#bae7ff" />
+              <g clip-path="url(#heroRightArchClip)">
+                <use href="#heroShapeR" transform="translate(680, 250) scale(18) rotate(165)" fill="#ffca05" />
+              </g>
+            </svg>
             <div class="ly-collage__set is-on">
               <div class="ly-piece rk-scorecard" style="left: 3.5%; top: 5%; width: 52%">
                 <div class="rk-scorecard__top">
@@ -2127,6 +2463,35 @@
       </div>
     </section>
 
+    <!-- SECTION 2B: BRAND MOTION REEL & KINETIC VARIABLE-FONT GLASS -->
+    <section class="section" id="brand-motion" aria-labelledby="motion-h">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="motion-h">Gaspol datamu, satukan kontrol KPI</h2>
+          <p>Identitas visual 5 warna korporasi berpadu dengan animasi alur kerja nyata untuk CPMD, Division Leader, dan Direksi.</p>
+        </div>
+        <div class="rk-motion-glass">
+          <div class="rk-kinetic-stack">
+            <span class="hero-chip" style="align-self:flex-start;margin-bottom:8px;">RAHMA MOTION REEL &bull; 2026</span>
+            <div class="rk-kinetic-row is-outline">GASPOL DATAMU!</div>
+            <div class="rk-kinetic-row is-echo">DATAMU 120 KM/JAM</div>
+            <div class="rk-kinetic-row is-gold">TINGGAL INPUT!</div>
+            <div class="rk-kinetic-row is-echo">SATU KLIK BERES!</div>
+            <div class="rk-kinetic-row is-outline">BUAT MEREKA BANGGA!</div>
+            <div style="margin-top:14px;">
+              <a class="btn btn--primary" href="/app">Masuk Workspace<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
+                <path class="m-arrow__stem" d="M1 6h8" />
+                <path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
+              </svg></a>
+            </div>
+          </div>
+          <div class="rk-video-frame">
+            <video src="/videos/rahma-reel.mp4" poster="/images/rahma-banner.png" autoplay muted loop playsinline controls></video>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- SECTION 3: PROOF METRICS (COUNTER ROLLS) -->
     <section class="section" id="proof" data-moment="counter-rolls" aria-labelledby="proof-h">
       <div class="wrap">
@@ -2352,7 +2717,13 @@
         <div class="grid">
           <div class="span-4 stack-4">
             <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-              <a class="nav__logo" href="#top"><img src="/images/rahma-logo.png" alt="Rahma" class="rahma-wordmark"></a>
+              <a class="nav__logo" href="#top" aria-label="Rahma">
+                <svg class="rk-vector-brand" viewBox="0 0 264 74.38" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rahma">
+                  <g transform="translate(-46.725001,-72.9187)">
+                    <path d="m 75.410014,80.593508 c -8.874128,0.09683 -17.353534,2.06798 -17.353534,2.06798 l -3.659588,0.83469 v 55.466042 h 9.406602 v -22.14503 c 4.610788,0.64835 8.983063,1.05283 12.660648,0.81941 l 12.10928,21.32562 H 99.393861 L 86.254063,115.82556 c 0.187055,-0.0718 0.46786,-0.0453 0.651367,-0.12083 6.931582,-2.85492 10.995776,-9.26041 10.923211,-15.952201 -0.06585,-6.058244 -2.212632,-11.444995 -6.415045,-14.771683 -4.202413,-3.32669 -9.723681,-4.455869 -16.003582,-4.387338 z m 75.234756,0 v 58.370082 h 9.4066 v -26.00321 c 5.46759,-5.63837 11.09251,-7.01721 14.93974,-6.29005 4.11876,0.7785 6.6873,3.32298 6.68724,8.66635 v 23.62691 h 9.40662 v -23.62691 c 8e-5,-9.16956 -6.28455,-16.384183 -14.35226,-17.909065 -2.01691,-0.38122 -4.11043,-0.450078 -6.24005,-0.199992 -3.46715,0.407117 -7.01881,1.653444 -10.44129,3.742917 V 80.593508 Z m -75.13615,9.406599 c 5.039321,-0.05499 8.297033,0.958257 10.069079,2.361027 1.772047,1.40277 2.799216,3.330929 2.84434,7.491391 0.03816,3.526925 -0.966669,5.450445 -5.102591,7.153905 -3.594351,1.48041 -10.431551,1.76403 -19.515954,0.38332 V 91.395889 c 2.493953,-0.487538 5.97666,-1.333266 11.705126,-1.395782 z m 49.61486,6.917803 c -4.34811,-0.101724 -8.30949,0.601359 -11.80513,2.204087 -6.99124,3.205453 -11.21644,10.461163 -11.25931,19.034023 -0.0543,10.87137 6.68863,18.71455 14.97585,20.79787 5.23941,1.31715 10.90638,0.40138 16.06191,-2.19437 v 2.20407 h 9.4066 v -38.36526 l -3.26516,-1.049959 c -5.03327,-1.618901 -9.76668,-2.528726 -14.11476,-2.630461 z m 160.5497,0.07916 c -4.34808,-0.101724 -8.30949,0.601359 -11.80513,2.204086 -6.99125,3.205464 -11.21645,10.461164 -11.25932,19.034034 -0.0543,10.87137 6.68863,18.70755 14.97585,20.79091 5.23941,1.31712 10.90638,0.40279 16.06191,-2.19297 v 2.20407 h 9.40662 v -38.36665 l -3.26518,-1.048574 c -5.03327,-1.618904 -9.76664,-2.523173 -14.11475,-2.624906 z m -69.68772,0.104162 c -2.45257,0.16077 -4.92483,0.800252 -7.35391,1.838822 v -1.151345 h -9.40662 v 41.174871 h 9.40662 v -29.3003 c 4.0941,-2.71135 8.07186,-3.51256 10.33017,-3.00267 1.29108,0.2915 2.08708,0.80326 2.8138,1.86382 0.72669,1.06056 1.37496,2.86665 1.37493,5.79424 v 24.64492 h 9.40662 v -24.64492 c 0,-1.54072 -0.12282,-3.01362 -0.3736,-4.40679 4.22338,-2.91117 8.37916,-3.77644 10.70517,-3.25127 1.29108,0.2915 2.08566,0.80326 2.81237,1.86382 0.72669,1.06056 1.37639,2.86665 1.37636,5.79424 v 24.64492 h 9.40522 v -24.64492 c 5e-5,-4.32888 -0.9757,-8.12349 -3.02351,-11.1121 -2.04779,-2.98862 -5.17722,-4.972179 -8.4983,-5.722018 -1.66054,-0.374919 -3.34812,-0.494781 -5.04843,-0.38332 -4.00149,0.262307 -8.05725,1.800387 -11.88985,4.265128 -1.93389,-1.968248 -4.40409,-3.298582 -6.98724,-3.881808 -1.66054,-0.374919 -3.34952,-0.494781 -5.0498,-0.38332 z m -91.0092,9.281608 c 2.29572,0.0548 5.23963,0.81129 8.12054,1.51106 v 17.27993 c -4.21875,4.14483 -9.57468,5.71082 -13.76756,4.65677 -4.54381,-1.14228 -7.90052,-4.24369 -7.8636,-11.62735 0.0298,-5.93989 1.95177,-8.77798 5.7734,-10.53018 1.91081,-0.87609 4.51988,-1.36704 7.73722,-1.29023 z m 160.5497,0.0778 c 2.29588,0.0548 5.23933,0.81255 8.12053,1.51244 v 17.27993 c -4.21872,4.14456 -9.57477,5.70523 -13.76754,4.65121 -4.54381,-1.14228 -7.90053,-4.23812 -7.8636,-11.6218 0.0296,-5.93988 1.95179,-8.77798 5.7734,-10.53017 1.91081,-0.8761 4.51984,-1.36843 7.73721,-1.29161 z" />
+                  </g>
+                </svg>
+              </a>
               <span style="width:1px;height:28px;background:rgba(15,23,42,0.16);display:inline-block;"
                 aria-hidden="true"></span>
               <img src="/images/gsi-logo.png" alt="PT Global Service Indonesia"
@@ -2705,6 +3076,67 @@
             }
           })
           .catch(() => { });
+        // 9. Scroll-Driven 4-of-5 Marketing Palette Venn Transitions + Text Contrast
+        const SCROLL_PALETTES = [
+          // Hero: Ice bg + Ocean/Sky/Gold/Petrol
+          { sel: 'section.hero', bg: '#bae7ff', darkBg: '#0c2338', tone: 'light', lR: '#0a82bf', lA: '#38bdf8', lI: '#ffca05', rR: '#145b7f', rA: '#38bdf8', rI: '#ffca05' },
+          // Platform: Petrol bg (dark!) + Ocean/Ice/Gold/Sky
+          { sel: '#platform', bg: '#145b7f', darkBg: '#145b7f', tone: 'dark', lR: '#0a82bf', lA: '#bae7ff', lI: '#ffca05', rR: '#38bdf8', rA: '#bae7ff', rI: '#ffca05' },
+          // Workflow: Gold bg (bright!) + Petrol/Ocean/Ice/Sky
+          { sel: '#workflow', bg: '#ffca05', darkBg: '#0b1e33', tone: 'light', lR: '#145b7f', lA: '#0a82bf', lI: '#bae7ff', rR: '#0a82bf', rA: '#38bdf8', rI: '#145b7f' },
+          // Brand Motion: Ocean bg (dark!) + Sky/Ice/Gold/Petrol
+          { sel: '#brand-motion', bg: '#0a82bf', darkBg: '#0a4a73', tone: 'dark', lR: '#38bdf8', lA: '#bae7ff', lI: '#ffca05', rR: '#145b7f', rA: '#bae7ff', rI: '#ffca05' },
+          // Proof: Sky bg (bright!) + Petrol/Ice/Gold/Ocean
+          { sel: '#proof', bg: '#38bdf8', darkBg: '#0f2942', tone: 'light', lR: '#145b7f', lA: '#bae7ff', lI: '#ffca05', rR: '#0a82bf', rA: '#bae7ff', rI: '#145b7f' },
+          // FAQ: Ice bg + Petrol/Ocean/Gold/Sky
+          { sel: '#faq', bg: '#bae7ff', darkBg: '#0c2338', tone: 'light', lR: '#145b7f', lA: '#0a82bf', lI: '#ffca05', rR: '#0a82bf', rA: '#38bdf8', rI: '#ffca05' },
+          // Footer: Petrol bg (dark!) + Ocean/Sky/Gold/Ice
+          { sel: '#contact', bg: '#145b7f', darkBg: '#091526', tone: 'dark', lR: '#0a82bf', lA: '#38bdf8', lI: '#ffca05', rR: '#38bdf8', rA: '#bae7ff', rI: '#ffca05' }
+        ];
+
+        const vennEls = {
+          lR: document.getElementById('bgLeftR'),
+          lA: document.getElementById('bgLeftArch'),
+          lI: document.getElementById('bgLeftInt'),
+          rR: document.getElementById('bgRightR'),
+          rA: document.getElementById('bgRightArch'),
+          rI: document.getElementById('bgRightInt')
+        };
+
+        let lastScrollIdx = -1;
+        function applyScrollPalette(idx) {
+          if (idx === lastScrollIdx || !SCROLL_PALETTES[idx]) return;
+          lastScrollIdx = idx;
+          const p = SCROLL_PALETTES[idx];
+          document.documentElement.style.setProperty('--scroll-bg', p.bg);
+          document.documentElement.style.setProperty('--scroll-bg-dark', p.darkBg);
+          document.documentElement.setAttribute('data-scroll-tone', p.tone);
+          if (vennEls.lR) vennEls.lR.setAttribute('fill', p.lR);
+          if (vennEls.lA) vennEls.lA.setAttribute('fill', p.lA);
+          if (vennEls.lI) vennEls.lI.setAttribute('fill', p.lI);
+          if (vennEls.rR) vennEls.rR.setAttribute('fill', p.rR);
+          if (vennEls.rA) vennEls.rA.setAttribute('fill', p.rA);
+          if (vennEls.rI) vennEls.rI.setAttribute('fill', p.rI);
+        }
+
+        function updateScrollPalette() {
+          // Trigger transition as soon as the section's top white boundary pulls upward past 78vh
+          const triggerY = window.innerHeight * 0.78;
+          let activeIdx = 0;
+          SCROLL_PALETTES.forEach((p, idx) => {
+            const el = document.querySelector(p.sel);
+            if (!el) return;
+            const rect = el.getBoundingClientRect();
+            if (rect.top <= triggerY) {
+              activeIdx = idx;
+            }
+          });
+          applyScrollPalette(activeIdx);
+        }
+
+        window.addEventListener('scroll', updateScrollPalette, { passive: true });
+        window.addEventListener('resize', updateScrollPalette, { passive: true });
+        updateScrollPalette();
       })();
   </script>
 </body>

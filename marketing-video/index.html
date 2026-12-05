@@ -1,0 +1,2657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAHMA — Code-Based Venn Motion Video &amp; Static Brand Banner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Figtree:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --petrol: #145b7f;
+      --ocean: #0a82bf;
+      --sky: #38bdf8;
+      --ice: #bae7ff;
+      --gold: #ffca05;
+      --ink: #0f172a;
+      --muted: #475569;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --font-hero: 'Bricolage Grotesque', 'Figtree', sans-serif;
+      --font-ui: 'Figtree', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-ui);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 28px clamp(16px, 4vw, 48px) 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .studio-shell {
+      width: 100%;
+      max-width: 1160px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .studio-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .studio-header h1 {
+      font-family: var(--font-hero);
+      font-size: clamp(22px, 2.6vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--petrol);
+    }
+
+    .studio-header p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .palette-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .swatch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    .swatch-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+    }
+
+    .section-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-label-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .section-label-row h2 {
+      font-family: var(--font-ui);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(10, 130, 191, 0.1);
+      color: var(--ocean);
+    }
+
+    /* 1. STATIC DISPLAY EXAMPLE WITH TRUE VENN INTERSECTIONS & WORDMARK */
+    .static-banner-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1200 / 190;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--petrol);
+      box-shadow: 0 10px 26px rgba(20, 91, 127, 0.24);
+    }
+
+    .static-banner-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 2. ANIMATED 16:9 VIDEO STAGE */
+    .video-stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--petrol);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+      transition: max-width 0.25s ease, aspect-ratio 0.25s ease;
+    }
+
+    .video-stage-wrap.portrait {
+      max-width: 420px;
+      aspect-ratio: 9 / 16;
+      margin: 0 auto;
+    }
+
+    .studio-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toolbar-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+
+    .btn.sm {
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 8px;
+    }
+
+    .stage-header-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #motionCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 4px;
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background: #f8fafc;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { background: #e2e8f0; }
+
+    .btn.primary {
+      background: var(--ocean);
+      color: #ffffff;
+      border-color: var(--ocean);
+    }
+
+    .btn.primary:hover { background: var(--petrol); }
+
+    .btn.gold {
+      background: var(--gold);
+      color: #0f172a;
+      border-color: #eab308;
+    }
+
+    .btn.active {
+      background: var(--petrol);
+      color: #ffffff;
+      border-color: var(--petrol);
+    }
+
+    .timeline-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .timeline-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--ocean);
+      cursor: pointer;
+    }
+
+    .time-readout {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      min-width: 92px;
+      text-align: right;
+    }
+
+    .scene-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .scene-pill {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      background: #f8fafc;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .scene-pill.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--sky);
+      color: var(--petrol);
+    }
+
+    .export-status {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ocean);
+    }
+
+    .export-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+    }
+
+    .export-panel.visible { display: flex; }
+
+    .export-panel.is-recording {
+      background: #fef2f2;
+      border-color: rgba(239, 68, 68, 0.28);
+    }
+
+    .export-panel.is-processing {
+      background: #f0f9ff;
+      border-color: rgba(10, 130, 191, 0.28);
+    }
+
+    .export-panel.is-done {
+      background: #ecfdf5;
+      border-color: rgba(16, 185, 129, 0.28);
+    }
+
+    .export-panel-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .export-state-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .rec-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ef4444;
+      animation: recPulse 1s ease-in-out infinite;
+    }
+
+    .proc-spinner {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(10, 130, 191, 0.25);
+      border-top-color: var(--ocean);
+      animation: spin360 0.75s linear infinite;
+    }
+
+    .done-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #10b981;
+      color: #ffffff;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+    }
+
+    .export-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .export-progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    .export-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ef4444, #f97316);
+      transition: width 0.1s linear;
+    }
+
+    .export-panel.is-processing .export-progress-fill {
+      width: 100%;
+      background: linear-gradient(90deg, var(--ocean), var(--sky), var(--ocean));
+      background-size: 200% 100%;
+      animation: shimmerBar 1.1s linear infinite;
+    }
+
+    .export-panel.is-done .export-progress-fill {
+      width: 100%;
+      background: #10b981;
+    }
+
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.82); }
+    }
+
+    @keyframes spin360 {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes shimmerBar {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <header class="studio-header">
+      <div>
+        <h1>RAHMA &mdash; Venn Diagram Motion Video &amp; Brand Studio</h1>
+        <p>True Venn intersections + fuse-and-enlarge color wipes (no fades) &bull; Bricolage Grotesque + Figtree</p>
+      </div>
+      <div class="palette-strip" aria-label="Brand Color References">
+        <span class="swatch-pill"><span class="swatch-dot" style="background:#145b7f"></span>#145b7f</span>
+        <span class="swatch-pill"><span class="swatch-dot" style="background:#0a82bf"></span>#0a82bf</span>
+        <span class="swatch-pill"><span class="swatch-dot" style="background:#38bdf8"></span>#38bdf8</span>
+        <span class="swatch-pill"><span class="swatch-dot" style="background:#bae7ff"></span>#bae7ff</span>
+        <span class="swatch-pill"><span class="swatch-dot" style="background:#ffca05"></span>#ffca05</span>
+      </div>
+    </header>
+
+    <!-- 1. STATIC DISPLAY EXAMPLE -->
+    <section class="section-card">
+      <div class="section-label-row">
+        <h2>Static Display Example <span class="tag-chip">Vector SVG Shapes &bull; Ocean &cap; Ice = Yellow</span></h2>
+        <span style="font-size:12.5px;color:var(--muted);">Pure SVG vector paths of your 2 GFX shapes + Rahma wordmark</span>
+      </div>
+      <div class="static-banner-frame">
+        <svg viewBox="0 0 1200 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Welcome to Rahma Static Banner">
+          <defs>
+            <clipPath id="bannerClip"><rect width="1200" height="190" /></clipPath>
+            <g id="svgShapeArch" transform="translate(-109.696, 31.0916)">
+              <path d="m 110.77921,-39.413974 c -0.41515,-0.01364 -0.83509,0.0041 -1.25781,0.05374 -3.3069,0.324426 -5.49302,2.802171 -7.87497,4.846216 v 11.749153 h 16.09928 v -9.360669 c 2e-5,-3.650842 -2.50935,-6.543519 -5.73971,-7.154085 -0.40177,-0.07594 -0.81165,-0.120718 -1.22679,-0.134359 z" />
+            </g>
+            <g id="svgShapeR" transform="translate(-87.3357, 34.2689)">
+              <path d="m 86.928075,-45.772917 -0.26007,0.0042 c -3.455275,0.03764 -6.7427,0.802132 -6.7427,0.802132 l -1.608633,0.36936 v 21.832356 l 18.038088,4e-6 -5.114417,-9.004837 c 2.733906,-1.148192 4.354322,-3.69367 4.32538,-6.362399 -0.02622,-2.393394 -0.878339,-4.553115 -2.570314,-5.892483 -1.619435,-1.281978 -3.727247,-1.709074 -6.067334,-1.717914 z" />
+            </g>
+            <clipPath id="leftArchClip">
+              <use href="#svgShapeArch" transform="translate(45, 30) scale(22) rotate(12)" />
+            </clipPath>
+            <clipPath id="rightArchClip">
+              <use href="#svgShapeArch" transform="translate(1135, 165) scale(22) rotate(-14)" />
+            </clipPath>
+          </defs>
+          <g clip-path="url(#bannerClip)">
+            <rect width="1200" height="190" fill="#145b7f" />
+
+            <!-- Left Venn: Oversized Ocean Blue R-shape + Ice Blue Arch-shape -> Yellow intersection -->
+            <use href="#svgShapeR" transform="translate(95, 145) scale(22) rotate(-8)" fill="#0a82bf" />
+            <use href="#svgShapeArch" transform="translate(45, 30) scale(22) rotate(12)" fill="#bae7ff" />
+            <use href="#svgShapeR" transform="translate(95, 145) scale(22) rotate(-8)" fill="#ffca05" clip-path="url(#leftArchClip)" />
+
+            <!-- Right Venn: Oversized Ocean Blue R-shape + Ice Blue Arch-shape -> Yellow intersection -->
+            <use href="#svgShapeR" transform="translate(1155, 45) scale(21) rotate(165)" fill="#0a82bf" />
+            <use href="#svgShapeArch" transform="translate(1135, 165) scale(22) rotate(-14)" fill="#bae7ff" />
+            <use href="#svgShapeR" transform="translate(1155, 45) scale(21) rotate(165)" fill="#ffca05" clip-path="url(#rightArchClip)" />
+
+            <!-- Welcome to (Figtree) aligned with Uploaded Rahma Wordmark -->
+            <text x="515" y="98" text-anchor="end" dominant-baseline="central" font-family="'Figtree', sans-serif" font-size="64" font-weight="600" fill="#ffffff" letter-spacing="-1">Welcome to</text>
+            <image href="assets/rahma-wordmark.png" x="530" y="64" width="235" height="68" preserveAspectRatio="xMinYMid meet" />
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 2. CODE-BASED ANIMATED VIDEO STAGE -->
+    <section class="section-card">
+      <div class="stage-header-stack">
+        <div class="section-label-row">
+          <h2 id="stageHeading">RAHMA Governance Intro Video (16:9 &bull; 1920&times;1080) <span class="tag-chip">Hook &bull; Venn &bull; Micro-UI &bull; Cuts</span></h2>
+        </div>
+        <div class="scene-pills" id="scenePills">
+          <button type="button" class="scene-pill active" data-time="0">0. Hook</button>
+          <button type="button" class="scene-pill" data-time="2.2">1. Venn Intro</button>
+          <button type="button" class="scene-pill" data-time="5.6">2. Wordmark</button>
+          <button type="button" class="scene-pill" data-time="8.8">3. CPMD / User / BOD</button>
+          <button type="button" class="scene-pill" data-time="12.8">4. Gaspol Datamu!</button>
+          <button type="button" class="scene-pill" data-time="16.6">5. Hard-Cut Slogans</button>
+          <button type="button" class="scene-pill" data-time="19.8">6. Features &amp; Wave</button>
+          <button type="button" class="scene-pill" data-time="23.6">7. Micro-UI Impact</button>
+          <button type="button" class="scene-pill" data-time="26.6">8. Welcome + CTA</button>
+        </div>
+      </div>
+
+      <div class="studio-toolbar">
+        <div class="toolbar-group" aria-label="Video Cut Mode">
+          <span class="toolbar-label">Versi:</span>
+          <button type="button" class="btn sm mode-btn active" data-mode="full">Full (29.8s)</button>
+          <button type="button" class="btn sm mode-btn" data-mode="user">User / Divisi (12s)</button>
+          <button type="button" class="btn sm mode-btn" data-mode="cpmd">CPMD (12s)</button>
+          <button type="button" class="btn sm mode-btn" data-mode="bod">BOD / Direksi (12s)</button>
+          <button type="button" class="btn sm mode-btn" data-mode="venn-bg">Dynamic Venn Background</button>
+        </div>
+        <div class="toolbar-group" aria-label="Aspect Ratio">
+          <span class="toolbar-label">Rasio:</span>
+          <button type="button" class="btn sm ratio-btn active" data-ratio="16:9">16:9</button>
+          <button type="button" class="btn sm ratio-btn" data-ratio="9:16">9:16 Reels</button>
+        </div>
+        <div class="toolbar-group" aria-label="Audio &amp; BGM">
+          <span class="toolbar-label">Audio:</span>
+          <button type="button" class="btn sm" id="btnToggleBgm" title="Nostalgic Fmaj9–Am9 Synth BGM (or custom track)">BGM: Off</button>
+          <button type="button" class="btn sm" id="btnUploadBgm" title="Upload custom MP3/WAV BGM">+ Custom BGM</button>
+          <input type="file" id="bgmFileInput" accept="audio/*" hidden />
+          <button type="button" class="btn sm" id="btnToggleAudio" title="Sync Web Audio beat &amp; cut SFX">SFX: Off</button>
+        </div>
+      </div>
+
+      <div class="video-stage-wrap" id="videoStageWrap">
+        <canvas id="motionCanvas" width="1920" height="1080"></canvas>
+      </div>
+
+      <div class="timeline-row">
+        <input type="range" id="scrubber" min="0" max="29.8" step="0.02" value="0" aria-label="Animation timeline scrubber" />
+        <span class="time-readout" id="timeReadout">0.00s / 29.80s</span>
+      </div>
+
+      <div class="controls-bar">
+        <div class="controls-group">
+          <button type="button" class="btn primary" id="btnPlayPause">Pause</button>
+          <button type="button" class="btn" id="btnRestart">Restart</button>
+          <button type="button" class="btn" id="btnRandomizeRot">Randomize Venn (Colors, Angles &amp; Edges)</button>
+          <button type="button" class="btn speed-btn" data-speed="0.5">0.5x</button>
+          <button type="button" class="btn speed-btn active" data-speed="1">1x</button>
+          <button type="button" class="btn speed-btn" data-speed="1.5">1.5x</button>
+        </div>
+        <div class="controls-group">
+          <span class="export-status" id="exportStatus"></span>
+          <button type="button" class="btn sm format-btn active" data-format="mp4">.MP4</button>
+          <button type="button" class="btn sm format-btn" data-format="webm">.WebM</button>
+          <button type="button" class="btn gold" id="btnExportVideo">Record &amp; Download .MP4 Video</button>
+        </div>
+      </div>
+
+      <div class="export-panel" id="exportPanel" aria-live="polite">
+        <div class="export-panel-top">
+          <div class="export-state-badge" id="exportBadge">
+            <span class="rec-dot"></span>
+            <span id="exportTitle">Recording...</span>
+          </div>
+          <div class="controls-group">
+            <span class="export-meta" id="exportMeta">0.0s / 29.8s (0%)</span>
+            <button type="button" class="btn sm" id="btnCancelExport" style="display:none;">Batalkan</button>
+            <button type="button" class="btn sm primary" id="btnRedownloadExport" style="display:none;">Download Ulang</button>
+          </div>
+        </div>
+        <div class="export-progress-track">
+          <div class="export-progress-fill" id="exportProgressFill"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      let DURATION = 29.8;
+      let videoMode = 'full';
+      let ratioMode = '16:9';
+      const canvas = document.getElementById('motionCanvas');
+      const ctx = canvas.getContext('2d');
+      let W = 1920;
+      let H = 1080;
+
+      // Offscreen canvases for exact pixel-level Venn intersection (A ∩ B)
+      const offA = document.createElement('canvas');
+      offA.width = W;
+      offA.height = H;
+      const ctxA = offA.getContext('2d');
+
+      const offB = document.createElement('canvas');
+      offB.width = W;
+      offB.height = H;
+      const ctxB = offB.getContext('2d');
+
+      const offTint = document.createElement('canvas');
+      offTint.width = W;
+      offTint.height = H;
+      const ctxTint = offTint.getContext('2d');
+
+      const offLightMask = document.createElement('canvas');
+      offLightMask.width = W;
+      offLightMask.height = H;
+      const ctxLightMask = offLightMask.getContext('2d');
+
+      // Web Audio API Beat, BGM & Hard-Cut SFX Synthesizer
+      let audioEnabled = false;
+      let bgmEnabled = false;
+      let customBgmUrl = null;
+      let customBgmEl = null;
+      let customBgmSource = null;
+      let bgmGain = null;
+      let audioCtx = null;
+      let audioDest = null;
+      let lastTriggerKey = '';
+      let lastBgmStep = -1;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtor) return null;
+          audioCtx = new AudioCtor();
+          audioDest = audioCtx.createMediaStreamDestination();
+          bgmGain = audioCtx.createGain();
+          bgmGain.gain.value = 0.28;
+          bgmGain.connect(audioCtx.destination);
+          bgmGain.connect(audioDest);
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playBgmStep(stepIdx) {
+        if (!bgmEnabled || customBgmUrl || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          const stepInBar = stepIdx % 16; // 16 eighth-notes = 2 bars at 124 BPM
+          const barIdx = Math.floor(stepIdx / 8) % 4;
+
+          // Memorable, sincere, bigger-than-life & nostalgic progression:
+          // IVmaj9 (Fmaj9) -> I/3 (Cmaj7/E) -> V6 (G6) -> vi9 (Am9)
+          const bassFreqs = [174.61, 164.81, 196.00, 110.00];
+          const padChords = [
+            [220.00, 261.63, 329.63, 392.00], // Fmaj9 (A3-C4-E4-G4)
+            [196.00, 261.63, 329.63, 493.88], // Cmaj7/E (G3-C4-E4-B4)
+            [246.94, 293.66, 329.63, 392.00], // G6 (B3-D4-E4-G4)
+            [220.00, 261.63, 329.63, 493.88]  // Am9 (A3-C4-E4-B4)
+          ];
+          const arpChords = [
+            [349.23, 440.00, 523.25, 783.99], // Fmaj9 shimmer
+            [329.63, 392.00, 493.88, 659.25], // Cmaj7/E shimmer
+            [293.66, 392.00, 493.88, 659.25], // G6 shimmer
+            [329.63, 440.00, 493.88, 523.25]  // Am9 shimmer
+          ];
+
+          // 0. Lush bigger-than-life warm synth pad on the start of each chord (every 8 steps)
+          if (stepIdx % 8 === 0) {
+            padChords[barIdx].forEach((freq, pIdx) => {
+              const padOsc = audioCtx.createOscillator();
+              const padFilter = audioCtx.createBiquadFilter();
+              const padGain = audioCtx.createGain();
+              padOsc.type = pIdx % 2 === 0 ? 'sawtooth' : 'triangle';
+              padOsc.frequency.setValueAtTime(freq, now);
+              padOsc.detune.setValueAtTime(pIdx % 2 === 0 ? -6 : 6, now);
+              padFilter.type = 'lowpass';
+              padFilter.frequency.setValueAtTime(950, now);
+              padFilter.frequency.linearRampToValueAtTime(1450, now + 0.9);
+              padGain.gain.setValueAtTime(0.001, now);
+              padGain.gain.linearRampToValueAtTime(0.032, now + 0.35);
+              padGain.gain.exponentialRampToValueAtTime(0.001, now + 1.9);
+              padOsc.connect(padFilter);
+              padFilter.connect(padGain);
+              padGain.connect(bgmGain);
+              padOsc.start(now);
+              padOsc.stop(now + 1.95);
+            });
+          }
+
+          // 1. Punchy 4-on-the-floor kick on every quarter note (even steps)
+          if (stepInBar % 2 === 0) {
+            const kickOsc = audioCtx.createOscillator();
+            const kickGain = audioCtx.createGain();
+            kickOsc.type = 'sine';
+            kickOsc.frequency.setValueAtTime(118, now);
+            kickOsc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+            kickGain.gain.setValueAtTime(0.22, now);
+            kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            kickOsc.connect(kickGain);
+            kickGain.connect(bgmGain);
+            kickOsc.start(now);
+            kickOsc.stop(now + 0.14);
+          }
+
+          // 2. Crisp off-beat hi-hat on odd steps
+          if (stepInBar % 2 === 1) {
+            const bufLen = Math.floor(audioCtx.sampleRate * 0.045);
+            const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+            const hat = audioCtx.createBufferSource();
+            hat.buffer = buf;
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.value = 6500;
+            const hatGain = audioCtx.createGain();
+            hatGain.gain.setValueAtTime(0.08, now);
+            hatGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+            hat.connect(filter);
+            filter.connect(hatGain);
+            hatGain.connect(bgmGain);
+            hat.start(now);
+          }
+
+          // 3. Warm rhythmic bass pulse
+          if (stepInBar % 2 === 0 || stepInBar % 8 === 7) {
+            const bassOsc = audioCtx.createOscillator();
+            const bassGain = audioCtx.createGain();
+            bassOsc.type = 'triangle';
+            bassOsc.frequency.setValueAtTime(bassFreqs[barIdx], now);
+            bassGain.gain.setValueAtTime(0.14, now);
+            bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+            bassOsc.connect(bassGain);
+            bassGain.connect(bgmGain);
+            bassOsc.start(now);
+            bassOsc.stop(now + 0.2);
+          }
+
+          // 4. Bright arpeggiated synth pluck
+          const chord = arpChords[barIdx];
+          const noteFreq = chord[stepIdx % chord.length];
+          const arpOsc = audioCtx.createOscillator();
+          const arpFilter = audioCtx.createBiquadFilter();
+          const arpGain = audioCtx.createGain();
+          arpOsc.type = 'triangle';
+          arpOsc.frequency.setValueAtTime(noteFreq, now);
+          arpFilter.type = 'lowpass';
+          arpFilter.frequency.setValueAtTime(2200, now);
+          arpGain.gain.setValueAtTime(0.09, now);
+          arpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+          arpOsc.connect(arpFilter);
+          arpFilter.connect(arpGain);
+          arpGain.connect(bgmGain);
+          arpOsc.start(now);
+          arpOsc.stop(now + 0.22);
+        } catch (_) {}
+      }
+
+      function playCutSfx(kind = 'cut') {
+        if (!audioEnabled || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          if (audioDest) gain.connect(audioDest);
+
+          if (kind === 'cut') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(190, now);
+            osc.frequency.exponentialRampToValueAtTime(52, now + 0.09);
+            gain.gain.setValueAtTime(0.24, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+            osc.start(now);
+            osc.stop(now + 0.12);
+          } else {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(320, now);
+            osc.frequency.exponentialRampToValueAtTime(640, now + 0.16);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.start(now);
+            osc.stop(now + 0.19);
+          }
+        } catch (_) {}
+      }
+
+      const PALETTE = {
+        petrol: '#145b7f',
+        ocean: '#0a82bf',
+        sky: '#38bdf8',
+        ice: '#bae7ff',
+        gold: '#ffca05',
+        white: '#ffffff',
+        ink: '#0f172a'
+      };
+
+      // Load actual uploaded Rahma wordmark + crisp vector Path2D for the 2 GFX shapes
+      const wordmarkImg = new Image();
+      wordmarkImg.src = 'assets/rahma-wordmark.png';
+
+      const SHAPE_ARCH = {
+        path: new Path2D('m 110.77921,-39.413974 c -0.41515,-0.01364 -0.83509,0.0041 -1.25781,0.05374 -3.3069,0.324426 -5.49302,2.802171 -7.87497,4.846216 v 11.749153 h 16.09928 v -9.360669 c 2e-5,-3.650842 -2.50935,-6.543519 -5.73971,-7.154085 -0.40177,-0.07594 -0.81165,-0.120718 -1.22679,-0.134359 z'),
+        ox: -109.696,
+        oy: 31.0916
+      };
+      const SHAPE_R = {
+        path: new Path2D('m 86.928075,-45.772917 -0.26007,0.0042 c -3.455275,0.03764 -6.7427,0.802132 -6.7427,0.802132 l -1.608633,0.36936 v 21.832356 l 18.038088,4e-6 -5.114417,-9.004837 c 2.733906,-1.148192 4.354322,-3.69367 4.32538,-6.362399 -0.02622,-2.393394 -0.878339,-4.553115 -2.570314,-5.892483 -1.619435,-1.281978 -3.727247,-1.709074 -6.067334,-1.717914 z'),
+        ox: -87.3357,
+        oy: 34.2689
+      };
+
+      let currentTime = 0;
+      let isPlaying = true;
+      let speed = 1;
+      let lastTs = null;
+      let isRecording = false;
+
+      const ALL_BRAND_COLORS = [
+        PALETTE.petrol,
+        PALETTE.ocean,
+        PALETTE.sky,
+        PALETTE.ice,
+        PALETTE.gold
+      ];
+
+      const DARK_COLORS = new Set([PALETTE.petrol, PALETTE.ocean]);
+
+      function getContrastTheme(bgHex) {
+        if (DARK_COLORS.has(bgHex)) {
+          return {
+            primaryText: PALETTE.white,
+            accentText: bgHex === PALETTE.petrol ? PALETTE.sky : PALETTE.gold,
+            subText: PALETTE.ice,
+            badgeBg: PALETTE.gold,
+            badgeText: PALETTE.ink,
+            wordmarkTint: PALETTE.sky
+          };
+        }
+        return {
+          primaryText: PALETTE.ink,
+          accentText: PALETTE.petrol,
+          subText: PALETTE.petrol,
+          badgeBg: PALETTE.petrol,
+          badgeText: PALETTE.white,
+          wordmarkTint: PALETTE.petrol
+        };
+      }
+
+      function getEdgeAnchors() {
+        return [
+          { name: 'top-left',     ax: 115,      ay: H * 0.68, bx: 60,       by: H * 0.24 },
+          { name: 'top-right',    ax: W - 90,   ay: H * 0.25, bx: W - 125,  by: H * 0.72 },
+          { name: 'bottom-left',  ax: 95,       ay: H * 0.74, bx: 155,      by: H * 0.30 },
+          { name: 'bottom-right', ax: W - 130,  ay: H * 0.74, bx: W - 75,   by: H * 0.30 },
+          { name: 'left',         ax: 110,      ay: H * 0.62, bx: 110,      by: H * 0.32 },
+          { name: 'right',        ax: W - 110,  ay: H * 0.32, bx: W - 110,  by: H * 0.64 },
+          { name: 'top',          ax: W * 0.38, ay: 115,      bx: W * 0.62, by: 95 },
+          { name: 'bottom',       ax: W * 0.38, ay: H - 105,  bx: W * 0.62, by: H - 125 }
+        ];
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function buildVennSceneConfig(bg, nextBg) {
+        const anchors = getEdgeAnchors();
+        const remaining = shuffle(ALL_BRAND_COLORS.filter((c) => c !== bg && c !== nextBg));
+        const anchorIdx = Math.floor(Math.random() * anchors.length);
+        const randAngle = () => Math.round(Math.random() * 320 - 160);
+        return {
+          bg,
+          nextBg,
+          colorA: remaining[0],
+          colorB: remaining[1],
+          color5: remaining[2],
+          anchorIdx,
+          anchor: anchors[anchorIdx],
+          rotA0: randAngle(),
+          rotA1: randAngle(),
+          rotB0: randAngle(),
+          rotB1: randAngle()
+        };
+      }
+
+      function refreshSceneAnchors() {
+        if (!scenePlan) return;
+        const anchors = getEdgeAnchors();
+        Object.values(scenePlan).forEach((cfg) => {
+          cfg.anchor = anchors[cfg.anchorIdx % anchors.length];
+        });
+      }
+
+      let scenePlan = null;
+
+      function randomizeAllVenn(useDefault = false) {
+        const anchors = getEdgeAnchors();
+        if (useDefault) {
+          scenePlan = {
+            s1: {
+              bg: PALETTE.petrol, nextBg: PALETTE.gold,
+              colorA: PALETTE.ocean, colorB: PALETTE.ice, color5: PALETTE.sky,
+              anchorIdx: 0, anchor: anchors[0],
+              rotA0: -28, rotA1: 19, rotB0: 64, rotB1: -14
+            },
+            s2: {
+              bg: PALETTE.gold, nextBg: PALETTE.ice,
+              colorA: PALETTE.petrol, colorB: PALETTE.ocean, color5: PALETTE.sky,
+              anchorIdx: 1, anchor: anchors[1],
+              rotA0: 155, rotA1: -38, rotB0: -22, rotB1: 82
+            },
+            s3: {
+              bg: PALETTE.ice, nextBg: PALETTE.petrol,
+              colorA: PALETTE.sky, colorB: PALETTE.gold, color5: PALETTE.ocean,
+              anchorIdx: 2, anchor: anchors[2],
+              rotA0: -12, rotA1: 35, rotB0: 18, rotB1: -88
+            },
+            s4: {
+              bg: PALETTE.petrol, nextBg: PALETTE.ocean,
+              colorA: PALETTE.ice, colorB: PALETTE.gold, color5: PALETTE.sky,
+              anchorIdx: 1, anchor: anchors[1],
+              rotA0: 24, rotA1: -42, rotB0: -32, rotB1: 68
+            },
+            s5: {
+              bg: PALETTE.gold, nextBg: PALETTE.ocean,
+              colorA: PALETTE.petrol, colorB: PALETTE.ice, color5: PALETTE.sky,
+              anchorIdx: 3, anchor: anchors[3],
+              rotA0: -24, rotA1: 36, rotB0: 18, rotB1: -52
+            },
+            s6: {
+              bg: PALETTE.ocean, nextBg: PALETTE.sky,
+              colorA: PALETTE.ice, colorB: PALETTE.gold, color5: PALETTE.petrol,
+              anchorIdx: 2, anchor: anchors[2],
+              rotA0: -18, rotA1: 42, rotB0: 26, rotB1: -64
+            },
+            s7: {
+              bg: PALETTE.sky, nextBg: PALETTE.petrol,
+              colorA: PALETTE.petrol, colorB: PALETTE.gold, color5: PALETTE.ice,
+              anchorIdx: 0, anchor: anchors[0],
+              rotA0: 30, rotA1: -28, rotB0: -45, rotB1: 48
+            },
+            s8: {
+              bg: PALETTE.petrol, nextBg: PALETTE.gold,
+              colorA: PALETTE.ocean, colorB: PALETTE.ice, color5: PALETTE.sky,
+              anchorIdx: 0, anchor: anchors[0],
+              rotA0: -14, rotA1: -14, rotB0: 16, rotB1: 16
+            }
+          };
+          return;
+        }
+
+        const bgCycle = shuffle(ALL_BRAND_COLORS);
+        scenePlan = {
+          s1: buildVennSceneConfig(bgCycle[0], bgCycle[1]),
+          s2: buildVennSceneConfig(bgCycle[1], bgCycle[2]),
+          s3: buildVennSceneConfig(bgCycle[2], bgCycle[3]),
+          s4: buildVennSceneConfig(bgCycle[3], bgCycle[4]),
+          s5: buildVennSceneConfig(bgCycle[4], bgCycle[0]),
+          s6: buildVennSceneConfig(bgCycle[0], bgCycle[1]),
+          s7: buildVennSceneConfig(bgCycle[1], bgCycle[2]),
+          s8: buildVennSceneConfig(bgCycle[2], bgCycle[3])
+        };
+      }
+
+      randomizeAllVenn(true);
+
+      const scrubber = document.getElementById('scrubber');
+      const timeReadout = document.getElementById('timeReadout');
+      const btnPlayPause = document.getElementById('btnPlayPause');
+      const btnRestart = document.getElementById('btnRestart');
+      const btnExportVideo = document.getElementById('btnExportVideo');
+      const exportStatus = document.getElementById('exportStatus');
+      const scenePills = document.querySelectorAll('.scene-pill');
+      const speedBtns = document.querySelectorAll('.speed-btn');
+
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+      const easeInOutCubic = (t) => {
+        const x = clamp01(t);
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      };
+      const easeInExpo = (t) => (t <= 0 ? 0 : Math.pow(2, 10 * clamp01(t) - 10));
+      const prog = (t, start, end) => clamp01((t - start) / (end - start));
+
+      // Draw a tinted version of any loaded PNG (e.g. Rahma wordmark or GFX curves)
+      function drawTintedImage(targetCtx, img, x, y, w, h, color, rotDeg = 0) {
+        if (!img.complete || img.naturalWidth === 0) return;
+        ctxTint.clearRect(0, 0, W, H);
+        ctxTint.save();
+        ctxTint.translate(x + w / 2, y + h / 2);
+        ctxTint.rotate((rotDeg * Math.PI) / 180);
+        ctxTint.drawImage(img, -w / 2, -h / 2, w, h);
+        ctxTint.globalCompositeOperation = 'source-in';
+        ctxTint.fillStyle = color;
+        ctxTint.fillRect(-w / 2 - 4, -h / 2 - 4, w + 8, h + 8);
+        ctxTint.restore();
+
+        targetCtx.drawImage(offTint, 0, 0);
+      }
+
+      // Draw crisp vector Inkscape shape (SHAPE_R or SHAPE_ARCH) centered at (cx, cy)
+      function drawVectorShape(targetCtx, shapeDef, cx, cy, scale, color, rotDeg = 0) {
+        targetCtx.save();
+        targetCtx.translate(cx, cy);
+        targetCtx.rotate((rotDeg * Math.PI) / 180);
+        targetCtx.scale(scale, scale);
+        targetCtx.translate(shapeDef.ox, shapeDef.oy);
+        targetCtx.fillStyle = color;
+        targetCtx.fill(shapeDef.path);
+        targetCtx.restore();
+      }
+
+      /**
+       * True Venn transition using ONLY the two revised SVG shapes (SHAPE_R & SHAPE_ARCH):
+       * Both shapes enlarge independently into oversized shapes until their natural
+       * overlapping Venn intersection (A ∩ B) eats up the entire 1920x1080 screen!
+       */
+      function renderVennTransition(shapeA, colorA, shapeB, colorB, intersectColor) {
+        ctxA.clearRect(0, 0, W, H);
+        ctxA.globalCompositeOperation = 'source-over';
+        drawVectorShape(ctxA, shapeA.shape, shapeA.x, shapeA.y, shapeA.scale, colorA, shapeA.rot || 0);
+
+        ctxB.clearRect(0, 0, W, H);
+        ctxB.globalCompositeOperation = 'source-over';
+        drawVectorShape(ctxB, shapeB.shape, shapeB.x, shapeB.y, shapeB.scale, colorB, shapeB.rot || 0);
+
+        // Draw both enlarging shapes onto main stage
+        ctx.drawImage(offA, 0, 0);
+        ctx.drawImage(offB, 0, 0);
+
+        // Compute exact Venn intersection (A ∩ B) in `offA` and fill with `intersectColor`
+        ctxA.globalCompositeOperation = 'source-in';
+        ctxA.drawImage(offB, 0, 0);
+        ctxA.fillStyle = intersectColor;
+        ctxA.fillRect(0, 0, W, H);
+        ctxA.globalCompositeOperation = 'source-over';
+
+        // Composite the natural intersection (which eats the whole screen as both shapes become oversized!)
+        ctx.drawImage(offA, 0, 0);
+      }
+
+      function drawRoundedRect(x, y, w, h, r, fill, stroke = null) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      /**
+       * Subtle, regular pulsing pattern of SHAPE_R & SHAPE_ARCH in a "dead" / muted
+       * tone-on-tone color close to the frame background.
+       */
+      function drawMutedPulsePattern(bgHex, t) {
+        const mutedColor = DARK_COLORS.has(bgHex)
+          ? 'rgba(255, 255, 255, 0.065)'
+          : 'rgba(15, 23, 42, 0.055)';
+        const cols = 7;
+        const rows = 4;
+        const cellW = W / cols;
+        const cellH = H / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const cx = (c + 0.5) * cellW;
+            const cy = (r + 0.5) * cellH;
+            const pulse = 0.5 + 0.5 * Math.sin(t * 2.6 + (r + c) * 0.65);
+            const sc = lerp(2.2, 4.6, pulse);
+            const shape = (r + c) % 2 === 0 ? SHAPE_R : SHAPE_ARCH;
+            const rot = ((r + c) % 4) * 15 - 22;
+            drawVectorShape(ctx, shape, cx, cy, sc, mutedColor, rot);
+          }
+        }
+      }
+
+      function fillTextFit(text, x, y, maxWidth, weight, baseSize, family = 'Figtree, sans-serif') {
+        let size = baseSize;
+        ctx.font = `${weight} ${size}px ${family}`;
+        while (size > 14 && ctx.measureText(text).width > maxWidth) {
+          size -= 1;
+          ctx.font = `${weight} ${size}px ${family}`;
+        }
+        ctx.fillText(text, x, y);
+      }
+
+      function drawMiniSpeedometer(cx, cy, r, progress) {
+        const p = clamp01(progress);
+        const startAng = Math.PI;
+        const zones = [
+          { from: 0, to: 0.45, color: '#ef4444' },
+          { from: 0.45, to: 0.78, color: PALETTE.gold },
+          { from: 0.78, to: 1.0, color: '#10b981' }
+        ];
+        ctx.save();
+        zones.forEach((z) => {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, startAng + z.from * Math.PI, startAng + z.to * Math.PI);
+          ctx.strokeStyle = z.color;
+          ctx.lineWidth = Math.max(8, r * 0.19);
+          ctx.lineCap = 'butt';
+          ctx.stroke();
+        });
+        const val = lerp(0.42, 0.91, easeOutCubic(p));
+        const ang = startAng + val * Math.PI;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(ang) * (r * 0.72), cy + Math.sin(ang) * (r * 0.72));
+        ctx.strokeStyle = PALETTE.ink;
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+        ctx.fillStyle = PALETTE.ink;
+        ctx.fill();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = PALETTE.petrol;
+        ctx.font = `800 ${Math.round(r * 0.34)}px "Bricolage Grotesque", sans-serif`;
+        ctx.fillText(`${Math.round(val * 100)}%`, cx, cy + Math.round(r * 0.34));
+        ctx.restore();
+      }
+
+      function drawMiniHeatmap(x, y, w, h, progress) {
+        const p = clamp01(progress);
+        const cols = 6;
+        const rows = 2;
+        const gap = 6;
+        const tileW = (w - gap * (cols - 1)) / cols;
+        const tileH = (h - gap * (rows - 1)) / rows;
+        const colors = [PALETTE.gold, PALETTE.sky, PALETTE.ocean, PALETTE.petrol, '#10b981', PALETTE.ocean, PALETTE.sky, '#10b981', PALETTE.petrol, PALETTE.gold, '#10b981', PALETTE.ocean];
+        ctx.save();
+        for (let i = 0; i < 12; i++) {
+          const r = Math.floor(i / cols);
+          const c = i % cols;
+          const tx = x + c * (tileW + gap);
+          const ty = y + r * (tileH + gap);
+          const lit = p * 12 >= i + 0.35;
+          drawRoundedRect(tx, ty, tileW, tileH, 6, lit ? colors[i] : 'rgba(15, 23, 42, 0.08)');
+        }
+        ctx.restore();
+      }
+
+      function drawMiniDryRun(x, y, w, h, progress) {
+        const p = clamp01(progress);
+        ctx.save();
+        drawRoundedRect(x, y, 68, 28, 8, 'rgba(16, 185, 129, 0.14)');
+        ctx.fillStyle = '#047857';
+        ctx.font = '700 13px "IBM Plex Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('.XLSX', x + 34, y + 19);
+
+        const barX = x + 80;
+        const barW = Math.max(60, w - 80);
+        drawRoundedRect(barX, y + 8, barW, 12, 6, 'rgba(15, 23, 42, 0.1)');
+        drawRoundedRect(barX, y + 8, barW * easeOutCubic(p), 12, 6, p > 0.72 ? '#10b981' : PALETTE.ocean);
+
+        if (p > 0.65) {
+          ctx.globalAlpha = clamp01((p - 0.65) / 0.3);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#047857';
+          ctx.font = '700 15px Figtree, sans-serif';
+          ctx.fillText('✓ DRY-RUN VALID • 0 ERROR', x, y + h - 4);
+        }
+        ctx.restore();
+      }
+
+      function drawWelcomeLockup(t, tStart, ctaText) {
+        const cfg8 = scenePlan.s8;
+        const theme8 = getContrastTheme(cfg8.bg);
+        const isPortrait = H > W;
+        ctx.fillStyle = cfg8.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        const cornerFade = easeOutCubic(prog(t, tStart + 0.05, tStart + 0.75));
+        const endEnter = easeOutCubic(prog(t, tStart + 0.2, tStart + 0.95));
+        const endSubEnter = easeOutCubic(prog(t, tStart + 0.45, tStart + 1.15));
+
+        const vennScale = lerp(isPortrait ? 20 : 28, isPortrait ? 24 : 34, cornerFade);
+        ctx.save();
+        ctx.globalAlpha = cornerFade;
+        renderVennTransition(
+          { shape: SHAPE_R, x: cfg8.anchor.ax, y: cfg8.anchor.ay, scale: vennScale, rot: cfg8.rotA0 },
+          cfg8.colorA,
+          { shape: SHAPE_ARCH, x: cfg8.anchor.bx, y: cfg8.anchor.by, scale: vennScale * 1.04, rot: cfg8.rotB0 },
+          cfg8.colorB,
+          cfg8.nextBg
+        );
+        ctx.restore();
+
+        const onRight8 = cfg8.anchor.name.includes('right');
+        const onTop8 = cfg8.anchor.name === 'top';
+        const onBottom8 = cfg8.anchor.name === 'bottom';
+        const centerX = isPortrait ? W * 0.5 : (onTop8 || onBottom8 ? W * 0.5 : onRight8 ? W * 0.42 : W * 0.58);
+        const baseY8 = isPortrait ? H * 0.46 : (onTop8 ? H * 0.62 : onBottom8 ? H * 0.36 : H / 2 - 58);
+        const centerY = lerp(baseY8 + 28, baseY8, endEnter);
+        const wordW = isPortrait ? 310 : 410;
+        const wordH = isPortrait ? 84 : 112;
+        const s8WordmarkColor =
+          DARK_COLORS.has(cfg8.bg) === DARK_COLORS.has(cfg8.color5)
+            ? theme8.wordmarkTint
+            : cfg8.color5;
+
+        ctx.save();
+        ctx.globalAlpha = endEnter;
+        ctx.font = `600 ${isPortrait ? 66 : 96}px Figtree, sans-serif`;
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = theme8.primaryText;
+
+        const welcomeTxt = 'Welcome to';
+        const welcomeW = ctx.measureText(welcomeTxt).width;
+        const lockupGap = isPortrait ? 14 : 22;
+        const totalLockupW = welcomeW + lockupGap + wordW;
+        const lockupLeft = centerX - totalLockupW / 2;
+
+        ctx.fillText(welcomeTxt, lockupLeft, centerY + 4);
+        drawTintedImage(ctx, wordmarkImg, lockupLeft + welcomeW + lockupGap, centerY - wordH / 2, wordW, wordH, s8WordmarkColor);
+
+        ctx.globalAlpha = endSubEnter;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = theme8.subText;
+        ctx.font = `600 ${isPortrait ? 27 : 34}px Figtree, sans-serif`;
+        ctx.fillText('Gaspol Datamu • Satu Hub untuk Target, Progres & Aksi', centerX, centerY + (isPortrait ? 105 : 120));
+
+        // Actionable CTA pill
+        const ctaW = isPortrait ? 760 : 660;
+        const ctaH = 58;
+        const ctaY = centerY + (isPortrait ? 168 : 176);
+        drawRoundedRect(centerX - ctaW / 2, ctaY, ctaW, ctaH, 29, theme8.badgeBg);
+        ctx.fillStyle = theme8.badgeText;
+        ctx.font = `700 ${isPortrait ? 21 : 23}px Figtree, sans-serif`;
+        ctx.fillText(ctaText, centerX, ctaY + ctaH / 2 + 1);
+        ctx.restore();
+      }
+
+      function renderHookScene(t, beat1Text, beat2Text) {
+        const isPortrait = H > W;
+        const isBeat2 = t >= 1.1;
+        const bg = isBeat2 ? PALETTE.gold : PALETTE.petrol;
+        const theme = getContrastTheme(bg);
+        const start = isBeat2 ? 1.1 : 0.0;
+        const p = easeOutCubic(prog(t, start, start + 0.24));
+
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        ctx.translate(W / 2, H / 2);
+        ctx.scale(lerp(0.92, 1.0, p), lerp(0.92, 1.0, p));
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        drawRoundedRect(-220, -185, 440, 44, 22, theme.badgeBg);
+        ctx.fillStyle = theme.badgeText;
+        ctx.font = '700 18px Figtree, sans-serif';
+        ctx.fillText(isBeat2 ? 'SAATNYA BERUBAH KE REAL-TIME' : 'MASALAH KLASIK TIAP AKHIR BULAN', 0, -162);
+
+        ctx.fillStyle = theme.primaryText;
+        const lines = isBeat2 ? beat2Text : beat1Text;
+        const fontSize = isPortrait ? 64 : 88;
+        ctx.font = `800 ${fontSize}px "Bricolage Grotesque", sans-serif`;
+        lines.forEach((line, idx) => {
+          const yOff = (idx - (lines.length - 1) / 2) * (fontSize * 1.18);
+          ctx.fillText(line, 0, yOff + 10);
+        });
+        ctx.restore();
+
+        const flash = prog(t, start, start + 0.11);
+        if (flash < 1) {
+          ctx.save();
+          ctx.globalAlpha = (1 - flash) * 0.25;
+          ctx.fillStyle = PALETTE.white;
+          ctx.fillRect(0, 0, W, H);
+          ctx.restore();
+        }
+      }
+
+      function renderPersonaCut(t, mode) {
+        const isPortrait = H > W;
+        const specs = {
+          user: {
+            hook1: ['Masih kejar-kejaran', 'kompilasi Excel & slide?'],
+            hook2: ['Upload salah format?', 'Tiket mitigasi tercecer?'],
+            roleBadge: 'DIV_LEADER • USER / DIVISI',
+            hero1: 'Smart Excel Dry-Run,',
+            hero2: 'Mitigasi & Carry-Over.',
+            cardTitle: 'Validasi .xlsx 2-Sheet & HTTP 422',
+            cardSub: 'Cek polaritas, skor Cap 120% & Quick-Tag sebelum commit',
+            widget: 'dryrun',
+            slogans: ['TINGGAL INPUT!', 'GASPOL DATAMU!', '0 ERROR!'],
+            cta: 'Coba Dry-Run Excel Pertama Anda Hari Ini  •  rahma-kpi'
+          },
+          cpmd: {
+            hook1: ['24 KPI Strategic 2026.', '*CLA & Campuran tercecer?'],
+            hook2: ['4 Perspektif GSI.', 'Harus presisi 100%!'],
+            roleBadge: 'CPMD_ADMIN • PT GSI',
+            hero1: 'Katalog *CLA GSI 2026,',
+            hero2: 'Target Lock s/d Desember.',
+            cardTitle: '4 Perspektif & Revisi Darurat',
+            cardSub: 'Company, Dept, Campuran • Lock/Unlock & Auto-Backup',
+            widget: 'heatmap',
+            slogans: ['TERKONTROL PENUH!', 'DATAMU 120 KM/JAM', 'CAP SCORE 120%!'],
+            cta: 'Kelola Katalog *CLA & Lock Target KPI  •  rahma-kpi'
+          },
+          bod: {
+            hook1: ['Slide kuartalan manual.', 'Mana KPI yang merah?'],
+            hook2: ['Butuh BOD Support Hub', '& insight real-time!'],
+            roleBadge: 'EXECUTIVE • BOD / DIREKSI',
+            hero1: 'Speedometer 0%–120%,',
+            hero2: 'BOD Support Hub Terpusat.',
+            cardTitle: 'Komposisi KPI, Fokus Merah & PDF',
+            cardSub: 'Need Support terpusat + One-Click Executive PDF',
+            widget: 'speedo',
+            slogans: ['BUAT MEREKA BANGGA!', 'KAPAN LAGI?', '1-KLIK PDF!'],
+            cta: 'Pantau BOD Support Hub & Export PDF  •  rahma-kpi'
+          }
+        };
+        const sp = specs[mode];
+
+        if (t < 2.2) {
+          renderHookScene(t, sp.hook1, sp.hook2);
+          return;
+        }
+
+        if (t >= 2.2 && t < 5.6) {
+          const cfg = scenePlan.s3;
+          const theme = getContrastTheme(cfg.bg);
+          const p = easeOutCubic(prog(t, 2.25, 2.9));
+          ctx.fillStyle = cfg.bg;
+          ctx.fillRect(0, 0, W, H);
+
+          const isWiping = t >= 4.3;
+          const wipeP = isWiping ? easeInOutCubic(prog(t, 4.3, 5.5)) : 0;
+          const sA = lerp(20, 26, p) + easeInExpo(prog(t, 4.45, 5.5)) * 330;
+          const sB = lerp(21, 27, p) + easeInExpo(prog(t, 4.45, 5.5)) * 330;
+
+          const drawV = () => {
+            ctx.save();
+            ctx.globalAlpha = p;
+            renderVennTransition(
+              { shape: SHAPE_R, x: lerp(cfg.anchor.ax, W * 0.5, wipeP), y: lerp(cfg.anchor.ay, H * 0.5, wipeP), scale: sA, rot: lerp(cfg.rotA0, cfg.rotA1, wipeP) },
+              cfg.colorA,
+              { shape: SHAPE_ARCH, x: lerp(cfg.anchor.bx, W * 0.5, wipeP), y: lerp(cfg.anchor.by, H * 0.5, wipeP), scale: sB, rot: lerp(cfg.rotB0, cfg.rotB1, wipeP) },
+              cfg.colorB,
+              scenePlan.s4.bg
+            );
+            ctx.restore();
+          };
+
+          const drawContent = () => {
+            ctx.save();
+            ctx.globalAlpha = p;
+            ctx.textAlign = 'center';
+            drawRoundedRect(W / 2 - 200, isPortrait ? 220 : 140, 400, 48, 24, theme.badgeBg);
+            ctx.fillStyle = theme.badgeText;
+            ctx.font = '700 20px Figtree, sans-serif';
+            ctx.fillText(sp.roleBadge, W / 2, (isPortrait ? 220 : 140) + 31);
+
+            ctx.fillStyle = theme.primaryText;
+            ctx.font = `800 ${isPortrait ? 58 : 74}px "Bricolage Grotesque", sans-serif`;
+            ctx.fillText(sp.hero1, W / 2, isPortrait ? 360 : 280);
+            ctx.fillStyle = theme.accentText;
+            ctx.fillText(sp.hero2, W / 2, isPortrait ? 435 : 365);
+
+            const cw = isPortrait ? 820 : 720;
+            const ch = isPortrait ? 340 : 280;
+            const cx = W / 2 - cw / 2;
+            const cy = isPortrait ? 540 : 450;
+            drawRoundedRect(cx, cy, cw, ch, 28, '#ffffff', 'rgba(15, 23, 42, 0.12)');
+            ctx.textAlign = 'left';
+            ctx.fillStyle = PALETTE.ink;
+            ctx.font = '800 32px Figtree, sans-serif';
+            ctx.fillText(sp.cardTitle, cx + 36, cy + 62);
+            ctx.fillStyle = '#475569';
+            ctx.font = '500 22px Figtree, sans-serif';
+            ctx.fillText(sp.cardSub, cx + 36, cy + 102);
+
+            const wp = prog(t, 2.5, 4.1);
+            if (sp.widget === 'dryrun') drawMiniDryRun(cx + 36, cy + 150, cw - 72, 85, wp);
+            else if (sp.widget === 'heatmap') drawMiniHeatmap(cx + 36, cy + 135, cw - 72, 110, wp);
+            else drawMiniSpeedometer(W / 2, cy + ch - 42, 95, wp);
+            ctx.restore();
+          };
+
+          if (!isWiping) { drawV(); drawContent(); }
+          else { drawContent(); drawV(); }
+          return;
+        }
+
+        if (t >= 5.6 && t < 8.8) {
+          const cfg = scenePlan.s4;
+          const theme = getContrastTheme(cfg.bg);
+          ctx.fillStyle = cfg.bg;
+          ctx.fillRect(0, 0, W, H);
+          drawMutedPulsePattern(cfg.bg, t);
+
+          const beats = [
+            { text: sp.slogans[0], start: 5.6, end: 6.65 },
+            { text: sp.slogans[1], start: 6.65, end: 7.75 },
+            { text: sp.slogans[2], start: 7.75, end: 8.8 }
+          ];
+          const activeBeat = beats.find((b) => t >= b.start && t < b.end) || beats[2];
+          const localP = easeOutCubic(prog(t, activeBeat.start, activeBeat.start + 0.25));
+          const fontSize = isPortrait ? 78 : 114;
+          const rowSpacing = fontSize * 1.14;
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          [-2, -1, 0, 1, 2].forEach((offset, idx) => {
+            const dist = Math.abs(offset);
+            const echoAlpha = dist === 0 ? 1.0 : dist === 1 ? 0.42 : 0.16;
+            const weight = Math.round(500 + 300 * Math.sin(t * 5.8 - idx * 0.75));
+            const yPos = H / 2 + offset * rowSpacing + lerp(20, 0, localP);
+            ctx.globalAlpha = localP * echoAlpha;
+            ctx.font = `${weight} ${fontSize}px "Bricolage Grotesque", sans-serif`;
+            if (dist === 0) {
+              ctx.fillStyle = DARK_COLORS.has(cfg.bg) === DARK_COLORS.has(cfg.color5) ? theme.primaryText : cfg.color5;
+              ctx.fillText(activeBeat.text, W / 2, yPos);
+            } else if (dist === 1) {
+              ctx.fillStyle = theme.primaryText;
+              ctx.fillText(activeBeat.text, W / 2, yPos);
+            } else {
+              ctx.lineWidth = 2.5;
+              ctx.strokeStyle = theme.primaryText;
+              ctx.strokeText(activeBeat.text, W / 2, yPos);
+            }
+          });
+          ctx.restore();
+          return;
+        }
+
+        drawWelcomeLockup(t, 8.8, sp.cta);
+      }
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function cubicBezierEase(p1x, p1y, p2x, p2y, x) {
+        const u = clamp01(x);
+        if (u <= 0 || u >= 1) return u;
+        let lo = 0, hi = 1, t = u;
+        for (let i = 0; i < 14; i++) {
+          t = (lo + hi) * 0.5;
+          const inv = 1 - t;
+          const bx = 3 * inv * inv * t * p1x + 3 * inv * t * t * p2x + t * t * t;
+          if (bx < u) lo = t;
+          else hi = t;
+        }
+        const inv = 1 - t;
+        return 3 * inv * inv * t * p1y + 3 * inv * t * t * p2y + t * t * t;
+      }
+
+      function renderDynamicVennBackground(t) {
+        const isPortrait = H > W;
+        const diag = Math.hypot(W, H);
+        const CYCLE_DUR = 3.0;
+        const NUM_CYCLES = 4;
+        const cycleIdx = Math.floor(t / CYCLE_DUR) % NUM_CYCLES;
+        const localT = (t % CYCLE_DUR) / CYCLE_DUR;
+
+        // 4 seamless chained cycles using strictly our 5 brand colors
+        // Each cycle's intersection color becomes the next cycle's base color!
+        const CYCLES = [
+          { base: PALETTE.petrol, colorA: PALETTE.ocean,  colorB: PALETTE.ice,    intersect: PALETTE.gold },
+          { base: PALETTE.gold,   colorA: PALETTE.petrol, colorB: PALETTE.ocean,  intersect: PALETTE.ice },
+          { base: PALETTE.ice,    colorA: PALETTE.gold,   colorB: PALETTE.petrol, intersect: PALETTE.ocean },
+          { base: PALETTE.ocean,  colorA: PALETTE.ice,    colorB: PALETTE.gold,   intersect: PALETTE.petrol }
+        ];
+        const cyc = CYCLES[cycleIdx];
+        const LIGHT_SET = new Set([PALETTE.ice, PALETTE.gold]);
+
+        // Deterministic seeded PRNG per cycle for separated spawn points & rotations
+        const rng = mulberry32(0x9E3779B9 ^ ((cycleIdx + 1) * 2654435761));
+        const p1x = lerp(0.16 * W, 0.84 * W, rng());
+        const p1y = lerp(0.16 * H, 0.84 * H, rng());
+
+        // Separate P2 by 30%–55% of canvas diagonal from P1
+        const sepDist = lerp(0.32, 0.52, rng()) * diag;
+        const sepAng = rng() * Math.PI * 2;
+        let p2x = clamp01((p1x + Math.cos(sepAng) * sepDist) / W) * W;
+        let p2y = clamp01((p1y + Math.sin(sepAng) * sepDist) / H) * H;
+        p2x = Math.max(0.12 * W, Math.min(0.88 * W, p2x));
+        p2y = Math.max(0.12 * H, Math.min(0.88 * H, p2y));
+        if (Math.hypot(p2x - p1x, p2y - p1y) < 0.28 * diag) {
+          p2x = p1x < W * 0.5 ? 0.78 * W : 0.22 * W;
+          p2y = p1y < H * 0.5 ? 0.76 * H : 0.24 * H;
+        }
+
+        const rot1Start = rng() * 360;
+        const rot2Start = rng() * 360;
+        const rot1Drift = (rng() < 0.5 ? 1 : -1) * lerp(15, 25, rng());
+        const rot2Drift = (rng() < 0.5 ? 1 : -1) * lerp(15, 25, rng());
+
+        // Full-viewport scale expansion: cubic-bezier(0.25, 1, 0.5, 1) -> 100% corner coverage
+        const easeP = cubicBezierEase(0.25, 1, 0.5, 1, localT);
+        const scaleCurve = Math.pow(easeP, 4.5);
+        const maxScale = (diag * 1.18) / 5.0; // Inscribed solid radius ~ 5.0 units
+        const scale1 = lerp(0.05, maxScale, scaleCurve);
+        const scale2 = lerp(0.05, maxScale * 1.04, scaleCurve);
+        const rot1 = rot1Start + rot1Drift * easeP;
+        const rot2 = rot2Start + rot2Drift * easeP;
+
+        // 1. Base Canvas Background (inherits previous cycle's full-screen intersection)
+        ctx.fillStyle = cyc.base;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. Shape 1 (shape-arch.svg) into offA & Shape 2 (shape-r.svg) into offB
+        ctxA.clearRect(0, 0, W, H);
+        ctxA.globalCompositeOperation = 'source-over';
+        drawVectorShape(ctxA, SHAPE_ARCH, p1x, p1y, scale1, cyc.colorA, rot1);
+
+        ctxB.clearRect(0, 0, W, H);
+        ctxB.globalCompositeOperation = 'source-over';
+        drawVectorShape(ctxB, SHAPE_R, p2x, p2y, scale2, cyc.colorB, rot2);
+
+        // Draw Shape 1 & Shape 2 onto main canvas
+        ctx.drawImage(offA, 0, 0);
+        ctx.drawImage(offB, 0, 0);
+
+        // Compute exact Venn intersection (A ∩ B) via source-in -> fills 100% viewport at peak
+        ctxA.globalCompositeOperation = 'source-in';
+        ctxA.drawImage(offB, 0, 0);
+        ctxA.fillStyle = cyc.intersect;
+        ctxA.fillRect(0, 0, W, H);
+        ctxA.globalCompositeOperation = 'source-over';
+        ctx.drawImage(offA, 0, 0);
+
+        // 3. Center-Locked Wordmark with Exact Multi-Pass Geometric Color-Inversion Wipe
+        if (wordmarkImg.complete && wordmarkImg.naturalWidth > 0) {
+          const wmW = isPortrait ? W * 0.52 : W * 0.34;
+          const wmH = wmW * (wordmarkImg.naturalHeight / wordmarkImg.naturalWidth);
+          const wmX = (W - wmW) / 2;
+          const wmY = (H - wmH) / 2;
+
+          // Pass 1 (Dark Surface): wordmark in Pale Ice Blue (#bae7ff)
+          drawTintedImage(ctx, wordmarkImg, wmX, wmY, wmW, wmH, PALETTE.ice, 0);
+
+          // Pass 2 (Light Surface Wipe): mirror exact painter's-order light mask (#bae7ff & #ffca05)
+          ctxLightMask.clearRect(0, 0, W, H);
+          ctxLightMask.globalCompositeOperation = 'source-over';
+          if (LIGHT_SET.has(cyc.base)) {
+            ctxLightMask.fillStyle = '#ffffff';
+            ctxLightMask.fillRect(0, 0, W, H);
+          }
+
+          // Re-render Shape 1 alpha into offTint momentarily to apply to light mask
+          ctxTint.clearRect(0, 0, W, H);
+          ctxTint.globalCompositeOperation = 'source-over';
+          drawVectorShape(ctxTint, SHAPE_ARCH, p1x, p1y, scale1, '#ffffff', rot1);
+          ctxLightMask.globalCompositeOperation = LIGHT_SET.has(cyc.colorA) ? 'source-over' : 'destination-out';
+          ctxLightMask.drawImage(offTint, 0, 0);
+
+          // Apply Shape 2 (offB) to light mask
+          ctxLightMask.globalCompositeOperation = LIGHT_SET.has(cyc.colorB) ? 'source-over' : 'destination-out';
+          ctxLightMask.drawImage(offB, 0, 0);
+
+          // Apply Venn intersection (offA) to light mask
+          ctxLightMask.globalCompositeOperation = LIGHT_SET.has(cyc.intersect) ? 'source-over' : 'destination-out';
+          ctxLightMask.drawImage(offA, 0, 0);
+
+          // Render wordmark tinted in Deep Petrol Navy-Teal (#145b7f) into offTint
+          ctxTint.clearRect(0, 0, W, H);
+          ctxTint.globalCompositeOperation = 'source-over';
+          ctxTint.drawImage(wordmarkImg, wmX, wmY, wmW, wmH);
+          ctxTint.globalCompositeOperation = 'source-in';
+          ctxTint.fillStyle = PALETTE.petrol;
+          ctxTint.fillRect(wmX - 4, wmY - 4, wmW + 8, wmH + 8);
+          ctxTint.globalCompositeOperation = 'source-over';
+
+          // Clip #145b7f wordmark strictly to visible light regions
+          ctxLightMask.globalCompositeOperation = 'source-in';
+          ctxLightMask.drawImage(offTint, 0, 0);
+          ctxLightMask.globalCompositeOperation = 'source-over';
+
+          ctx.drawImage(offLightMask, 0, 0);
+        }
+      }
+
+      function renderFrame(t) {
+        if (videoMode === 'venn-bg') {
+          renderDynamicVennBackground(t);
+          return;
+        }
+        if (videoMode !== 'full') {
+          renderPersonaCut(t, videoMode);
+          return;
+        }
+
+        const isPortrait = H > W;
+
+        // =====================================================================
+        // SCENE 0 (0.0s - 2.2s): PAIN-POINT HOOK (BEFORE -> AFTER)
+        // =====================================================================
+        if (t < 2.2) {
+          renderHookScene(
+            t,
+            ['Masih kejar-kejaran', 'kompilasi Excel & slide?'],
+            ['24 KPI *CLA GSI 2026.', 'Mana yang merah?']
+          );
+          return;
+        }
+
+        // =====================================================================
+        // SCENE 1 (2.2s - 5.6s): RANDOMIZED 1-VENN ENTRY -> ENLARGES TO COVER SCREEN
+        // =====================================================================
+        if (t >= 2.2 && t < 5.6) {
+          const cfg = scenePlan.s1;
+          ctx.fillStyle = cfg.bg;
+          ctx.fillRect(0, 0, W, H);
+
+          const growP = prog(t, 2.2, 5.45);
+          const diagP = easeInOutCubic(growP);
+          const baseScale = isPortrait ? 26 : 36;
+          const scaleA = baseScale + easeInOutCubic(prog(t, 2.2, 3.6)) * 22 + easeInExpo(prog(t, 3.7, 5.45)) * 310;
+          const scaleB = baseScale + 2 + easeInOutCubic(prog(t, 2.2, 3.6)) * 22 + easeInExpo(prog(t, 3.7, 5.45)) * 310;
+
+          renderVennTransition(
+            { shape: SHAPE_R, x: lerp(cfg.anchor.ax, W * 0.5, diagP), y: lerp(cfg.anchor.ay, H * 0.5, diagP), scale: scaleA, rot: lerp(cfg.rotA0, cfg.rotA1, diagP) },
+            cfg.colorA,
+            { shape: SHAPE_ARCH, x: lerp(cfg.anchor.bx, W * 0.5, diagP), y: lerp(cfg.anchor.by, H * 0.5, diagP), scale: scaleB, rot: lerp(cfg.rotB0, cfg.rotB1, diagP) },
+            cfg.colorB,
+            cfg.nextBg
+          );
+
+          if (growP < 0.5) {
+            ctx.save();
+            drawRoundedRect(W / 2 - 220, H - 102, 440, 48, 24, cfg.color5);
+            ctx.fillStyle = DARK_COLORS.has(cfg.color5) ? PALETTE.white : PALETTE.ink;
+            ctx.font = '700 22px Figtree, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('PT GLOBAL SERVICE INDONESIA (GSI)', W / 2, H - 70);
+            ctx.restore();
+          }
+          return;
+        }
+
+        // =====================================================================
+        // SCENE 2 (5.6s - 8.8s): WORDMARK FADE-IN + 1 VENN -> ENLARGES TO COVER SCREEN
+        // =====================================================================
+        if (t >= 5.6 && t < 8.8) {
+          const cfg = scenePlan.s2;
+          const theme = getContrastTheme(cfg.bg);
+          ctx.fillStyle = cfg.bg;
+          ctx.fillRect(0, 0, W, H);
+
+          const wordEnter = easeOutCubic(prog(t, 5.65, 6.35));
+          const subEnter = easeOutCubic(prog(t, 5.9, 6.55));
+          const vennEnter = easeOutCubic(prog(t, 5.65, 6.3));
+
+          const onRight = cfg.anchor.name.includes('right');
+          const onBottom = cfg.anchor.name === 'bottom';
+          const onTop = cfg.anchor.name === 'top';
+          const wordW = isPortrait ? 540 : 660;
+          const wordH = isPortrait ? 156 : 190;
+          const wordX = isPortrait || onTop || onBottom ? (W - wordW) / 2 : onRight ? 160 : W - wordW - 160;
+          const baseWordY = isPortrait ? H * 0.42 : (onTop ? H * 0.52 : onBottom ? H * 0.24 : H / 2 - 150);
+          const wordY = lerp(baseWordY + 35, baseWordY, wordEnter);
+
+          const isWiping = t >= 7.25;
+          const wipeP = isWiping ? easeInOutCubic(prog(t, 7.25, 8.65)) : 0;
+          const sA = lerp(20, 26, vennEnter) + easeInExpo(prog(t, 7.45, 8.65)) * 330;
+          const sB = lerp(21, 27, vennEnter) + easeInExpo(prog(t, 7.45, 8.65)) * 330;
+
+          const drawS2Venn = () => {
+            ctx.save();
+            ctx.globalAlpha = vennEnter;
+            renderVennTransition(
+              { shape: SHAPE_R, x: lerp(cfg.anchor.ax, W * 0.5, wipeP), y: lerp(cfg.anchor.ay, H * 0.5, wipeP), scale: sA, rot: lerp(cfg.rotA0, cfg.rotA1, wipeP) },
+              cfg.colorA,
+              { shape: SHAPE_ARCH, x: lerp(cfg.anchor.bx, W * 0.5, wipeP), y: lerp(cfg.anchor.by, H * 0.5, wipeP), scale: sB, rot: lerp(cfg.rotB0, cfg.rotB1, wipeP) },
+              cfg.colorB,
+              cfg.nextBg
+            );
+            ctx.restore();
+          };
+
+          const drawS2Text = () => {
+            ctx.save();
+            ctx.globalAlpha = wordEnter;
+            drawTintedImage(ctx, wordmarkImg, wordX, wordY, wordW, wordH, theme.wordmarkTint);
+
+            ctx.globalAlpha = subEnter;
+            ctx.fillStyle = theme.primaryText;
+            ctx.font = `700 ${isPortrait ? 28 : 34}px Figtree, sans-serif`;
+            ctx.textAlign = isPortrait || onTop || onBottom ? 'center' : onRight ? 'left' : 'right';
+            const subX = isPortrait || onTop || onBottom ? W / 2 : onRight ? wordX : wordX + wordW;
+            ctx.fillText(
+              isPortrait ? 'Analytical Hub for Management & Accountability' : 'Real-time Analytical Hub for Management & Accountability',
+              subX,
+              wordY + wordH + 56
+            );
+            ctx.restore();
+          };
+
+          if (!isWiping) {
+            drawS2Venn();
+            drawS2Text();
+          } else {
+            drawS2Text();
+            drawS2Venn();
+          }
+          return;
+        }
+
+        // =====================================================================
+        // SCENE 3 (8.8s - 12.8s): ROLE CLARITY FOR CPMD, USER / DIVISI, & BOD
+        // =====================================================================
+        if (t >= 8.8 && t < 12.8) {
+          const cfg = scenePlan.s3;
+          const theme = getContrastTheme(cfg.bg);
+          ctx.fillStyle = cfg.bg;
+          ctx.fillRect(0, 0, W, H);
+
+          const vennEnter = easeOutCubic(prog(t, 8.85, 9.5));
+          const badgeEnter = easeOutCubic(prog(t, 8.85, 9.4));
+          const heroEnter = easeOutCubic(prog(t, 8.95, 9.65));
+
+          const onRight = cfg.anchor.name.includes('right');
+          const onTop = cfg.anchor.name === 'top';
+          const onBottom = cfg.anchor.name === 'bottom';
+          const contentCenterX = isPortrait ? W * 0.5 : (onTop || onBottom ? W * 0.5 : onRight ? W * 0.43 : W * 0.57);
+          const yShift = isPortrait ? 0 : (onTop ? 120 : onBottom ? -80 : 0);
+
+          const isWiping = t >= 11.2;
+          const wipeP = isWiping ? easeInOutCubic(prog(t, 11.2, 12.65)) : 0;
+          const sA = lerp(20, 26, vennEnter) + easeInExpo(prog(t, 11.4, 12.65)) * 330;
+          const sB = lerp(21, 27, vennEnter) + easeInExpo(prog(t, 11.4, 12.65)) * 330;
+
+          const drawS3Venn = () => {
+            ctx.save();
+            ctx.globalAlpha = vennEnter;
+            renderVennTransition(
+              { shape: SHAPE_R, x: lerp(cfg.anchor.ax, W * 0.5, wipeP), y: lerp(cfg.anchor.ay, H * 0.5, wipeP), scale: sA, rot: lerp(cfg.rotA0, cfg.rotA1, wipeP) },
+              cfg.colorA,
+              { shape: SHAPE_ARCH, x: lerp(cfg.anchor.bx, W * 0.5, wipeP), y: lerp(cfg.anchor.by, H * 0.5, wipeP), scale: sB, rot: lerp(cfg.rotB0, cfg.rotB1, wipeP) },
+              cfg.colorB,
+              cfg.nextBg
+            );
+            ctx.restore();
+          };
+
+          const drawS3Content = () => {
+            ctx.save();
+            ctx.globalAlpha = badgeEnter;
+            drawRoundedRect(contentCenterX - 240, (isPortrait ? 130 : 150) + yShift, 480, 52, 26, theme.badgeBg);
+            ctx.fillStyle = theme.badgeText;
+            ctx.font = '700 22px Figtree, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('DIRANCANG JELAS UNTUK SETIAP PERAN', contentCenterX, (isPortrait ? 130 : 150) + 34 + yShift);
+
+            ctx.globalAlpha = heroEnter;
+            ctx.fillStyle = theme.primaryText;
+            ctx.font = `800 ${isPortrait ? 58 : 74}px "Bricolage Grotesque", sans-serif`;
+            ctx.fillText('Satu Sistem untuk CPMD,', contentCenterX, lerp(310, isPortrait ? 260 : 305, heroEnter) + yShift);
+            ctx.fillStyle = theme.accentText;
+            ctx.fillText('User Divisi, dan Direksi (BOD).', contentCenterX, lerp(390, isPortrait ? 335 : 395, heroEnter) + yShift);
+
+            const roleCards = [
+              { role: 'CPMD_ADMIN', l1: '24 KPI *CLA GSI & 4 Perspektif', l2: 'Target Lock, Revisi & RBAC', accent: PALETTE.ocean, delay: 9.15 },
+              { role: 'DIV_LEADER', l1: 'Smart Excel (.xlsx) Dry-Run', l2: 'Mitigasi <85% & Carry-Over', accent: PALETTE.petrol, delay: 9.35 },
+              { role: 'EXECUTIVE / BOD', l1: 'BOD Support Hub & Merah', l2: 'Speedometer 120% & PDF 1-Klik', accent: PALETTE.gold, delay: 9.55 }
+            ];
+
+            if (isPortrait) {
+              const cardW = 840;
+              roleCards.forEach((c, idx) => {
+                const cp = easeOutCubic(prog(t, c.delay, c.delay + 0.5));
+                const cx = W / 2 - cardW / 2;
+                const cy = lerp(470, 440, cp) + idx * 245;
+                ctx.globalAlpha = cp;
+                drawRoundedRect(cx, cy, cardW, 215, 24, '#ffffff', 'rgba(15, 23, 42, 0.12)');
+                drawRoundedRect(cx + 28, cy + 26, 64, 10, 5, c.accent);
+                ctx.textAlign = 'left';
+                ctx.fillStyle = PALETTE.ink;
+                fillTextFit(c.role, cx + 28, cy + 82, cardW - 56, 800, 30);
+                ctx.fillStyle = '#334155';
+                fillTextFit('• ' + c.l1, cx + 28, cy + 132, cardW - 56, 600, 23);
+                fillTextFit('• ' + c.l2, cx + 28, cy + 172, cardW - 56, 600, 23);
+              });
+            } else {
+              const cardW = 395;
+              const gap = 28;
+              const startX = contentCenterX - (cardW * 3 + gap * 2) / 2;
+              roleCards.forEach((c, idx) => {
+                const cp = easeOutCubic(prog(t, c.delay, c.delay + 0.55));
+                const cx = startX + idx * (cardW + gap);
+                const cy = lerp(585, 530, cp) + yShift;
+                ctx.globalAlpha = cp;
+                drawRoundedRect(cx, cy, cardW, 235, 24, '#ffffff', 'rgba(15, 23, 42, 0.12)');
+                drawRoundedRect(cx + 26, cy + 28, 64, 10, 5, c.accent);
+                ctx.textAlign = 'left';
+                ctx.fillStyle = PALETTE.ink;
+                fillTextFit(c.role, cx + 26, cy + 88, cardW - 52, 800, 27);
+                ctx.fillStyle = '#334155';
+                fillTextFit('• ' + c.l1, cx + 26, cy + 142, cardW - 52, 600, 20);
+                fillTextFit('• ' + c.l2, cx + 26, cy + 182, cardW - 52, 600, 20);
+              });
+            }
+            ctx.restore();
+          };
+
+          if (!isWiping) {
+            drawS3Venn();
+            drawS3Content();
+          } else {
+            drawS3Content();
+            drawS3Venn();
+          }
+          return;
+        }
+
+        // =====================================================================
+        // SCENE 4 (12.8s - 16.6s): AESTHETIC VARIABLE-FONT STACKED SLOGANS + MUTED PATTERN
+        // =====================================================================
+        if (t >= 12.8 && t < 16.6) {
+          const cfg = scenePlan.s4;
+          const theme = getContrastTheme(cfg.bg);
+          ctx.fillStyle = cfg.bg;
+          ctx.fillRect(0, 0, W, H);
+          drawMutedPulsePattern(cfg.bg, t);
+
+          const vennEnter = easeOutCubic(prog(t, 12.85, 13.35));
+          ctx.save();
+          ctx.globalAlpha = vennEnter;
+          renderVennTransition(
+            { shape: SHAPE_R, x: cfg.anchor.ax, y: cfg.anchor.ay, scale: lerp(18, isPortrait ? 20 : 26, vennEnter), rot: cfg.rotA0 },
+            cfg.colorA,
+            { shape: SHAPE_ARCH, x: cfg.anchor.bx, y: cfg.anchor.by, scale: lerp(19, isPortrait ? 21 : 27, vennEnter), rot: cfg.rotB0 },
+            cfg.colorB,
+            cfg.nextBg
+          );
+          ctx.restore();
+
+          const beats = [
+            { text: 'GASPOL DATAMU!', start: 12.8, end: 14.05, size: isPortrait ? 86 : 120 },
+            { text: 'DATAMU 120 KM/JAM', start: 14.05, end: 15.35, size: isPortrait ? 72 : 104 },
+            { text: 'TINGGAL INPUT!', start: 15.35, end: 16.6, size: isPortrait ? 88 : 124 }
+          ];
+
+          const activeBeat = beats.find((b) => t >= b.start && t < b.end) || beats[beats.length - 1];
+          const localP = easeOutCubic(prog(t, activeBeat.start, activeBeat.start + 0.28));
+          const stackOffsets = [-2, -1, 0, 1, 2];
+          const rowSpacing = activeBeat.size * 1.14;
+
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          stackOffsets.forEach((offset, idx) => {
+            const dist = Math.abs(offset);
+            const echoAlpha = dist === 0 ? 1.0 : dist === 1 ? 0.42 : 0.16;
+            const weightWave = Math.sin(t * 5.8 - idx * 0.75);
+            const weight = Math.round(500 + 300 * weightWave);
+            const yPos = H / 2 + offset * rowSpacing + lerp(22, 0, localP);
+
+            ctx.globalAlpha = localP * echoAlpha;
+            ctx.font = `${weight} ${activeBeat.size}px "Bricolage Grotesque", sans-serif`;
+
+            if (dist === 0) {
+              ctx.fillStyle = DARK_COLORS.has(cfg.bg) === DARK_COLORS.has(cfg.color5)
+                ? theme.primaryText
+                : cfg.color5;
+              ctx.fillText(activeBeat.text, W / 2, yPos);
+            } else if (dist === 1) {
+              ctx.fillStyle = theme.primaryText;
+              ctx.fillText(activeBeat.text, W / 2, yPos);
+            } else {
+              ctx.lineWidth = 2.5;
+              ctx.strokeStyle = theme.primaryText;
+              ctx.strokeText(activeBeat.text, W / 2, yPos);
+            }
+          });
+          ctx.restore();
+          return;
+        }
+
+        // =====================================================================
+        // SCENE 5 (16.6s - 19.8s): CRISP HARD-CUT SLOGAN BEATS
+        // =====================================================================
+        if (t >= 16.6 && t < 19.8) {
+          const cfg = scenePlan.s5;
+          const cutBeats = [
+            { start: 16.6, end: 17.65, bg: cfg.bg, kicker: 'KENAPA HARUS NUNGGU?', line1: 'KAPAN LAGI?', line2: 'DATA RAPI SEKETIKA', accent: cfg.color5 },
+            { start: 17.65, end: 18.7, bg: cfg.colorA, kicker: 'VALIDASI OTOMATIS • TANPA RIBET', line1: 'SATU KLIK BERES!', line2: 'UPLOAD EXCEL LANGSUNG JALAN', accent: PALETTE.gold },
+            { start: 18.7, end: 19.8, bg: cfg.nextBg, kicker: 'TUNJUKKAN PROGRES TERBAIK', line1: 'BUAT MEREKA BANGGA!', line2: 'CPMD • DIVISI • DIREKSI', accent: cfg.colorB }
+          ];
+
+          const beat = cutBeats.find((b) => t >= b.start && t < b.end) || cutBeats[cutBeats.length - 1];
+          const beatTheme = getContrastTheme(beat.bg);
+          const snapP = easeOutCubic(prog(t, beat.start, beat.start + 0.22));
+          const flashW = prog(t, beat.start, beat.start + 0.12);
+
+          ctx.fillStyle = beat.bg;
+          ctx.fillRect(0, 0, W, H);
+
+          ctx.save();
+          renderVennTransition(
+            { shape: SHAPE_R, x: cfg.anchor.ax, y: cfg.anchor.ay, scale: lerp(18, isPortrait ? 22 : 26, snapP), rot: cfg.rotA0 },
+            cfg.colorB,
+            { shape: SHAPE_ARCH, x: cfg.anchor.bx, y: cfg.anchor.by, scale: lerp(19, isPortrait ? 23 : 27, snapP), rot: cfg.rotB0 },
+            cfg.color5,
+            cfg.bg === beat.bg ? cfg.nextBg : cfg.bg
+          );
+          ctx.restore();
+
+          const cutWeight = Math.round(620 + 180 * Math.sin(t * 7.5));
+          const popScale = lerp(0.92, 1.0, snapP);
+
+          ctx.save();
+          ctx.translate(W / 2, H / 2);
+          ctx.scale(popScale, popScale);
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          drawRoundedRect(-260, -195, 520, 48, 24, beatTheme.badgeBg);
+          ctx.fillStyle = beatTheme.badgeText;
+          ctx.font = '700 20px Figtree, sans-serif';
+          ctx.fillText(beat.kicker, 0, -170);
+
+          ctx.fillStyle = beatTheme.primaryText;
+          ctx.font = `${cutWeight} ${isPortrait ? 78 : 118}px "Bricolage Grotesque", sans-serif`;
+          ctx.fillText(beat.line1, 0, -25);
+
+          ctx.fillStyle = DARK_COLORS.has(beat.bg) === DARK_COLORS.has(beat.accent)
+            ? beatTheme.accentText
+            : beat.accent;
+          ctx.font = `800 ${isPortrait ? 34 : 46}px Figtree, sans-serif`;
+          ctx.fillText(beat.line2, 0, 95);
+          ctx.restore();
+
+          if (flashW < 1) {
+            ctx.save();
+            ctx.globalAlpha = (1 - flashW) * 0.25;
+            ctx.fillStyle = PALETTE.white;
+            ctx.fillRect(0, 0, W, H);
+            ctx.restore();
+          }
+          return;
+        }
+
+        // =====================================================================
+        // SCENE 6 (19.8s - 23.6s): AESTHETIC BRICOLAGE VARIABLE-WEIGHT WAVE + FEATURE DETAILS
+        // =====================================================================
+        if (t >= 19.8 && t < 23.6) {
+          const cfg = scenePlan.s6;
+          const theme = getContrastTheme(cfg.bg);
+          ctx.fillStyle = cfg.bg;
+          ctx.fillRect(0, 0, W, H);
+          drawMutedPulsePattern(cfg.bg, t);
+
+          const vennEnter = easeOutCubic(prog(t, 19.85, 20.5));
+          const typeEnter = easeOutCubic(prog(t, 19.9, 20.55));
+
+          const onRight = cfg.anchor.name.includes('right');
+          const onTop = cfg.anchor.name === 'top';
+          const onBottom = cfg.anchor.name === 'bottom';
+          const contentCenterX = isPortrait ? W * 0.5 : (onTop || onBottom ? W * 0.5 : onRight ? W * 0.43 : W * 0.57);
+          const yShift = isPortrait ? 0 : (onTop ? 120 : onBottom ? -80 : 0);
+
+          const isWiping = t >= 22.0;
+          const wipeP = isWiping ? easeInOutCubic(prog(t, 22.0, 23.45)) : 0;
+          const sA = lerp(20, 26, vennEnter) + easeInExpo(prog(t, 22.2, 23.45)) * 330;
+          const sB = lerp(21, 27, vennEnter) + easeInExpo(prog(t, 22.2, 23.45)) * 330;
+
+          const drawS6Venn = () => {
+            ctx.save();
+            ctx.globalAlpha = vennEnter;
+            renderVennTransition(
+              { shape: SHAPE_R, x: lerp(cfg.anchor.ax, W * 0.5, wipeP), y: lerp(cfg.anchor.ay, H * 0.5, wipeP), scale: sA, rot: lerp(cfg.rotA0, cfg.rotA1, wipeP) },
+              cfg.colorA,
+              { shape: SHAPE_ARCH, x: lerp(cfg.anchor.bx, W * 0.5, wipeP), y: lerp(cfg.anchor.by, H * 0.5, wipeP), scale: sB, rot: lerp(cfg.rotB0, cfg.rotB1, wipeP) },
+              cfg.colorB,
+              cfg.nextBg
+            );
+            ctx.restore();
+          };
+
+          const drawS6Kinetic = () => {
+            ctx.save();
+            const kineticColor = DARK_COLORS.has(cfg.bg) ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.10)';
+            const rows = [
+              { words: ['*CLA GSI 2026', '•', 'CAP SCORE 120%', '•', 'YTD SUM/AVG', '•'], y: (isPortrait ? 240 : 210) + yShift, dir: 1 },
+              { words: ['CARRY-OVER', '•', 'TARGET LOCK', '•', 'BOD SUPPORT HUB', '•'], y: (isPortrait ? 335 : 315) + yShift, dir: -1 },
+              { words: ['HTTP 422 GUARD', '•', 'HMAC-SHA256', '•', 'NIGHT-COMFORT', '•'], y: (isPortrait ? 430 : 420) + yShift, dir: 1 }
+            ];
+
+            rows.forEach((row, rIdx) => {
+              const drift = ((t - 19.8) * 55 * row.dir) % 360;
+              let cursorX = -180 + drift;
+              let wIdx = 0;
+              ctx.textBaseline = 'middle';
+              ctx.textAlign = 'left';
+              while (cursorX < W + 240) {
+                const word = row.words[wIdx % row.words.length];
+                const wave = Math.sin(t * 4.2 + rIdx * 1.1 + wIdx * 0.75);
+                const weight = Math.round(500 + 300 * wave);
+                ctx.globalAlpha = typeEnter;
+                ctx.font = `${weight} ${isPortrait ? 58 : 72}px "Bricolage Grotesque", sans-serif`;
+                ctx.fillStyle = kineticColor;
+                ctx.fillText(word, cursorX, row.y);
+                cursorX += ctx.measureText(word).width + 34;
+                wIdx++;
+              }
+            });
+
+            ctx.globalAlpha = typeEnter;
+            ctx.textAlign = 'center';
+            ctx.fillStyle = theme.primaryText;
+            ctx.font = `800 ${isPortrait ? 48 : 62}px "Bricolage Grotesque", sans-serif`;
+            ctx.fillText('Transparansi Penuh, Kontrol Tanpa Celah', contentCenterX, (isPortrait ? 140 : 130) + yShift);
+
+            const moreFeatures = [
+              { title: 'BOD Support Hub', sub: 'Eskalasi <85% & Carry-Over', accent: cfg.color5, delay: 20.2 },
+              { title: 'Target Lock & Revisi', sub: 'Kunci Tahunan + Revisi s/d Des', accent: PALETTE.gold, delay: 20.4 },
+              { title: 'Defense-in-Depth', sub: 'Next.js 16 • PostgreSQL 18 • RBAC', accent: PALETTE.sky, delay: 20.6 }
+            ];
+
+            if (isPortrait) {
+              const cardW = 840;
+              moreFeatures.forEach((c, idx) => {
+                const cp = easeOutCubic(prog(t, c.delay, c.delay + 0.5));
+                const cx = W / 2 - cardW / 2;
+                const cy = lerp(550, 520, cp) + idx * 235;
+                ctx.globalAlpha = cp;
+                drawRoundedRect(cx, cy, cardW, 200, 24, '#ffffff', 'rgba(15, 23, 42, 0.14)');
+                drawRoundedRect(cx + 28, cy + 26, 60, 10, 5, c.accent);
+                ctx.textAlign = 'left';
+                ctx.fillStyle = PALETTE.ink;
+                fillTextFit(c.title, cx + 28, cy + 90, cardW - 56, 700, 30);
+                ctx.fillStyle = '#334155';
+                fillTextFit(c.sub, cx + 28, cy + 140, cardW - 56, 500, 22);
+              });
+            } else {
+              const cardW = 395;
+              const gap = 28;
+              const startX = contentCenterX - (cardW * 3 + gap * 2) / 2;
+              moreFeatures.forEach((c, idx) => {
+                const cp = easeOutCubic(prog(t, c.delay, c.delay + 0.55));
+                const cx = startX + idx * (cardW + gap);
+                const cy = lerp(610, 560, cp) + yShift;
+                ctx.globalAlpha = cp;
+                drawRoundedRect(cx, cy, cardW, 210, 24, '#ffffff', 'rgba(15, 23, 42, 0.14)');
+                drawRoundedRect(cx + 26, cy + 28, 60, 10, 5, c.accent);
+                ctx.textAlign = 'left';
+                ctx.fillStyle = PALETTE.ink;
+                fillTextFit(c.title, cx + 26, cy + 94, cardW - 52, 700, 26);
+                ctx.fillStyle = '#334155';
+                fillTextFit(c.sub, cx + 26, cy + 144, cardW - 52, 500, 20);
+              });
+            }
+            ctx.restore();
+          };
+
+          if (!isWiping) {
+            drawS6Venn();
+            drawS6Kinetic();
+          } else {
+            drawS6Kinetic();
+            drawS6Venn();
+          }
+          return;
+        }
+
+        // =====================================================================
+        // SCENE 7 (23.6s - 26.6s): LIVE ANIMATED MICRO-UI IMPACT
+        // =====================================================================
+        if (t >= 23.6 && t < 26.6) {
+          const cfg = scenePlan.s7;
+          const theme = getContrastTheme(cfg.bg);
+          ctx.fillStyle = cfg.bg;
+          ctx.fillRect(0, 0, W, H);
+
+          const vennEnter = easeOutCubic(prog(t, 23.65, 24.2));
+          const heroEnter = easeOutCubic(prog(t, 23.7, 24.35));
+
+          const onRight = cfg.anchor.name.includes('right');
+          const onTop = cfg.anchor.name === 'top';
+          const onBottom = cfg.anchor.name === 'bottom';
+          const contentCenterX = isPortrait ? W * 0.5 : (onTop || onBottom ? W * 0.5 : onRight ? W * 0.43 : W * 0.57);
+          const yShift = isPortrait ? 0 : (onTop ? 110 : onBottom ? -80 : 0);
+
+          const isWiping = t >= 25.05;
+          const wipeP = isWiping ? easeInOutCubic(prog(t, 25.05, 26.45)) : 0;
+          const sA = lerp(20, 26, vennEnter) + easeInExpo(prog(t, 25.25, 26.45)) * 330;
+          const sB = lerp(21, 27, vennEnter) + easeInExpo(prog(t, 25.25, 26.45)) * 330;
+
+          const drawS7Venn = () => {
+            ctx.save();
+            ctx.globalAlpha = vennEnter;
+            renderVennTransition(
+              { shape: SHAPE_R, x: lerp(cfg.anchor.ax, W * 0.5, wipeP), y: lerp(cfg.anchor.ay, H * 0.5, wipeP), scale: sA, rot: lerp(cfg.rotA0, cfg.rotA1, wipeP) },
+              cfg.colorA,
+              { shape: SHAPE_ARCH, x: lerp(cfg.anchor.bx, W * 0.5, wipeP), y: lerp(cfg.anchor.by, H * 0.5, wipeP), scale: sB, rot: lerp(cfg.rotB0, cfg.rotB1, wipeP) },
+              cfg.colorB,
+              cfg.nextBg
+            );
+            ctx.restore();
+          };
+
+          const drawS7Content = () => {
+            ctx.save();
+            ctx.globalAlpha = heroEnter;
+            ctx.textAlign = 'center';
+            drawRoundedRect(contentCenterX - 220, (isPortrait ? 130 : 155) + yShift, 440, 50, 25, theme.badgeBg);
+            ctx.fillStyle = theme.badgeText;
+            ctx.font = '700 21px Figtree, sans-serif';
+            ctx.fillText('LIHAT CARA KERJANYA SECARA NYATA', contentCenterX, (isPortrait ? 130 : 155) + 33 + yShift);
+
+            ctx.fillStyle = theme.primaryText;
+            ctx.font = `800 ${isPortrait ? 58 : 74}px "Bricolage Grotesque", sans-serif`;
+            ctx.fillText('Cepat Inputnya,', contentCenterX, lerp(310, isPortrait ? 260 : 295, heroEnter) + yShift);
+            ctx.fillStyle = theme.accentText;
+            ctx.fillText('Tajam Keputusannya.', contentCenterX, lerp(390, isPortrait ? 335 : 380, heroEnter) + yShift);
+
+            const stats = [
+              { title: 'Smart Dry-Run (.xlsx)', sub: '24 KPI *CLA GSI 2026', widget: 'dryrun', accent: PALETTE.petrol, delay: 23.9 },
+              { title: 'Heatmap 12 Bulan', sub: 'Scope Co / Dept / Campuran', widget: 'heatmap', accent: PALETTE.ocean, delay: 24.1 },
+              { title: 'Speedometer 0–120%', sub: 'Komposisi & PDF 1-Klik', widget: 'speedo', accent: PALETTE.gold, delay: 24.3 }
+            ];
+
+            if (isPortrait) {
+              const cardW = 840;
+              stats.forEach((s, idx) => {
+                const cp = easeOutCubic(prog(t, s.delay, s.delay + 0.45));
+                const wp = prog(t, s.delay + 0.1, s.delay + 1.4);
+                const cx = W / 2 - cardW / 2;
+                const cy = lerp(470, 440, cp) + idx * 270;
+                ctx.globalAlpha = cp;
+                drawRoundedRect(cx, cy, cardW, 240, 24, '#ffffff', 'rgba(15, 23, 42, 0.12)');
+                drawRoundedRect(cx + 26, cy + 24, 56, 8, 4, s.accent);
+                ctx.textAlign = 'left';
+                ctx.fillStyle = PALETTE.ink;
+                ctx.font = '700 26px Figtree, sans-serif';
+                ctx.fillText(s.title, cx + 26, cy + 68);
+                ctx.fillStyle = '#475569';
+                ctx.font = '500 19px Figtree, sans-serif';
+                ctx.fillText(s.sub, cx + 26, cy + 98);
+                if (s.widget === 'dryrun') drawMiniDryRun(cx + 26, cy + 128, cardW - 52, 82, wp);
+                else if (s.widget === 'heatmap') drawMiniHeatmap(cx + 26, cy + 120, cardW - 52, 92, wp);
+                else drawMiniSpeedometer(cx + cardW / 2, cy + 206, 76, wp);
+              });
+            } else {
+              const cardW = 390;
+              const gap = 28;
+              const startX = contentCenterX - (cardW * 3 + gap * 2) / 2;
+              stats.forEach((s, idx) => {
+                const cp = easeOutCubic(prog(t, s.delay, s.delay + 0.45));
+                const wp = prog(t, s.delay + 0.1, s.delay + 1.4);
+                const cx = startX + idx * (cardW + gap);
+                const cy = lerp(550, 500, cp) + yShift;
+                ctx.globalAlpha = cp;
+                drawRoundedRect(cx, cy, cardW, 275, 24, '#ffffff', 'rgba(15, 23, 42, 0.12)');
+                drawRoundedRect(cx + 24, cy + 24, 56, 8, 4, s.accent);
+                ctx.textAlign = 'left';
+                ctx.fillStyle = PALETTE.ink;
+                ctx.font = '700 25px Figtree, sans-serif';
+                ctx.fillText(s.title, cx + 24, cy + 68);
+                ctx.fillStyle = '#475569';
+                ctx.font = '500 18px Figtree, sans-serif';
+                ctx.fillText(s.sub, cx + 24, cy + 98);
+
+                if (s.widget === 'dryrun') drawMiniDryRun(cx + 24, cy + 145, cardW - 48, 86, wp);
+                else if (s.widget === 'heatmap') drawMiniHeatmap(cx + 24, cy + 135, cardW - 48, 102, wp);
+                else drawMiniSpeedometer(cx + cardW / 2, cy + 214, 78, wp);
+              });
+            }
+            ctx.restore();
+          };
+
+          if (!isWiping) {
+            drawS7Venn();
+            drawS7Content();
+          } else {
+            drawS7Content();
+            drawS7Venn();
+          }
+          return;
+        }
+
+        // =====================================================================
+        // SCENE 8 (26.6s - 29.8s): END-CARD WITH CLEAN VENN + CENTERED LOCKUP + CTA
+        // =====================================================================
+        drawWelcomeLockup(t, 26.6, 'Coba Dry-Run Excel Pertama Anda Hari Ini  •  rahma-kpi');
+      }
+
+      function syncUi() {
+        scrubber.max = DURATION.toFixed(1);
+        scrubber.value = currentTime.toFixed(2);
+        timeReadout.textContent = `${currentTime.toFixed(2)}s / ${DURATION.toFixed(2)}s`;
+        btnPlayPause.textContent = isPlaying ? 'Pause' : 'Play';
+
+        let activeIdx = 0;
+        if (videoMode === 'full') {
+          if (currentTime >= 26.6) activeIdx = 8;
+          else if (currentTime >= 23.6) activeIdx = 7;
+          else if (currentTime >= 19.8) activeIdx = 6;
+          else if (currentTime >= 16.6) activeIdx = 5;
+          else if (currentTime >= 12.8) activeIdx = 4;
+          else if (currentTime >= 8.8) activeIdx = 3;
+          else if (currentTime >= 5.6) activeIdx = 2;
+          else if (currentTime >= 2.2) activeIdx = 1;
+        }
+        scenePills.forEach((pill, i) => pill.classList.toggle('active', i === activeIdx));
+      }
+
+      function checkAudioTriggers(t) {
+        if (bgmEnabled && isPlaying && !customBgmUrl) {
+          // 124 BPM eighth-note step (~0.2419s)
+          const stepIdx = Math.floor(t / (60 / 124 / 2));
+          if (stepIdx !== lastBgmStep) {
+            lastBgmStep = stepIdx;
+            playBgmStep(stepIdx);
+          }
+        }
+        if (!audioEnabled || !isPlaying) return;
+        const cuts = videoMode === 'full'
+          ? [0.0, 1.1, 2.2, 12.8, 14.05, 15.35, 16.6, 17.65, 18.7]
+          : [0.0, 1.1, 2.2, 5.6, 6.65, 7.75, 8.8];
+        for (let i = 0; i < cuts.length; i++) {
+          if (Math.abs(t - cuts[i]) < 0.05) {
+            const key = `${videoMode}-${i}-${Math.floor(t * 2)}`;
+            if (lastTriggerKey !== key) {
+              lastTriggerKey = key;
+              playCutSfx(i >= 3 ? 'cut' : 'wipe');
+            }
+            break;
+          }
+        }
+      }
+
+      function tick(ts) {
+        if (lastTs === null) lastTs = ts;
+        let dt = (ts - lastTs) / 1000;
+        lastTs = ts;
+        // Prevent tab-switch or heavy-frame dt spikes from skipping scenes during recording
+        if (isRecording) {
+          dt = Math.min(Math.max(dt, 0), 1 / 24);
+        } else {
+          dt = Math.min(Math.max(dt, 0), 0.1);
+        }
+
+        if (isPlaying) {
+          currentTime += dt * speed;
+          if (currentTime >= DURATION) {
+            if (isRecording) {
+              currentTime = DURATION;
+              isPlaying = false;
+            } else {
+              currentTime = currentTime % DURATION;
+              lastTriggerKey = '';
+            }
+          }
+          checkAudioTriggers(currentTime);
+        }
+
+        renderFrame(currentTime);
+        syncUi();
+        requestAnimationFrame(tick);
+      }
+
+      function setAspectRatio(ratio) {
+        ratioMode = ratio;
+        W = ratio === '9:16' ? 1080 : 1920;
+        H = ratio === '9:16' ? 1920 : 1080;
+        canvas.width = W;
+        canvas.height = H;
+        offA.width = W; offA.height = H;
+        offB.width = W; offB.height = H;
+        offTint.width = W; offTint.height = H;
+        offLightMask.width = W; offLightMask.height = H;
+        document.getElementById('videoStageWrap').classList.toggle('portrait', ratio === '9:16');
+        document.getElementById('stageHeading').innerHTML = ratio === '9:16'
+          ? 'RAHMA Governance Reels Video (9:16 &bull; 1080&times;1920) <span class="tag-chip">Hook &bull; Venn &bull; Micro-UI &bull; Cuts</span>'
+          : 'RAHMA Governance Intro Video (16:9 &bull; 1920&times;1080) <span class="tag-chip">Hook &bull; Venn &bull; Micro-UI &bull; Cuts</span>';
+        refreshSceneAnchors();
+        renderFrame(currentTime);
+      }
+
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          videoMode = btn.dataset.mode || 'full';
+          DURATION = videoMode === 'full' ? 29.8 : 12.0;
+          currentTime = 0;
+          isPlaying = true;
+          lastTriggerKey = '';
+          document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          document.getElementById('scenePills').style.opacity = videoMode === 'full' ? '1' : '0.45';
+          document.getElementById('scenePills').style.pointerEvents = videoMode === 'full' ? 'auto' : 'none';
+          renderFrame(currentTime);
+          syncUi();
+        });
+      });
+
+      document.querySelectorAll('.ratio-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ratio = btn.dataset.ratio || '16:9';
+          document.querySelectorAll('.ratio-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          setAspectRatio(ratio);
+        });
+      });
+
+      const btnToggleBgm = document.getElementById('btnToggleBgm');
+      const btnUploadBgm = document.getElementById('btnUploadBgm');
+      const bgmFileInput = document.getElementById('bgmFileInput');
+      const btnToggleAudio = document.getElementById('btnToggleAudio');
+
+      function syncCustomBgmPlayback() {
+        if (!customBgmEl) return;
+        if (bgmEnabled && isPlaying) {
+          customBgmEl.play().catch(() => {});
+        } else {
+          customBgmEl.pause();
+        }
+      }
+
+      btnToggleBgm.addEventListener('click', () => {
+        bgmEnabled = !bgmEnabled;
+        if (bgmEnabled) {
+          ensureAudio();
+          lastBgmStep = -1;
+        }
+        syncCustomBgmPlayback();
+        btnToggleBgm.classList.toggle('active', bgmEnabled);
+        btnToggleBgm.textContent = bgmEnabled ? (customBgmUrl ? 'BGM: Custom On' : 'BGM: On') : 'BGM: Off';
+      });
+
+      btnUploadBgm.addEventListener('click', () => bgmFileInput.click());
+
+      bgmFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        ensureAudio();
+        if (customBgmUrl) URL.revokeObjectURL(customBgmUrl);
+        customBgmUrl = URL.createObjectURL(file);
+        if (!customBgmEl) {
+          customBgmEl = new Audio();
+          customBgmEl.loop = true;
+          customBgmSource = audioCtx.createMediaElementSource(customBgmEl);
+          customBgmSource.connect(bgmGain);
+        }
+        customBgmEl.src = customBgmUrl;
+        customBgmEl.currentTime = currentTime % (customBgmEl.duration || 30);
+        bgmEnabled = true;
+        btnToggleBgm.classList.add('active');
+        btnToggleBgm.textContent = 'BGM: Custom On';
+        syncCustomBgmPlayback();
+      });
+
+      btnToggleAudio.addEventListener('click', () => {
+        audioEnabled = !audioEnabled;
+        if (audioEnabled) {
+          ensureAudio();
+          playCutSfx('cut');
+        }
+        btnToggleAudio.classList.toggle('active', audioEnabled);
+        btnToggleAudio.textContent = audioEnabled ? 'SFX: On' : 'SFX: Off';
+      });
+
+      btnPlayPause.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        if (isPlaying && (audioEnabled || bgmEnabled)) ensureAudio();
+        syncCustomBgmPlayback();
+        syncUi();
+      });
+
+      document.getElementById('btnRandomizeRot').addEventListener('click', () => {
+        randomizeAllVenn(false);
+        renderFrame(currentTime);
+      });
+
+      btnRestart.addEventListener('click', () => {
+        currentTime = 0;
+        isPlaying = true;
+        lastTriggerKey = '';
+        syncUi();
+      });
+
+      scrubber.addEventListener('input', () => {
+        currentTime = Number(scrubber.value);
+        isPlaying = false;
+        renderFrame(currentTime);
+        syncUi();
+      });
+
+      scenePills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          currentTime = Number(pill.dataset.time || 0);
+          isPlaying = true;
+          renderFrame(currentTime);
+          syncUi();
+        });
+      });
+
+      speedBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          speed = Number(btn.dataset.speed || 1);
+          speedBtns.forEach((b) => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      const exportPanel = document.getElementById('exportPanel');
+      const exportBadge = document.getElementById('exportBadge');
+      const exportMeta = document.getElementById('exportMeta');
+      const exportProgressFill = document.getElementById('exportProgressFill');
+      const btnCancelExport = document.getElementById('btnCancelExport');
+      const btnRedownloadExport = document.getElementById('btnRedownloadExport');
+      let exportFormat = 'mp4';
+      let lastExportUrl = null;
+      let lastExportFilename = '';
+      let activeRecorder = null;
+      let activeCheckDone = null;
+      let exportCancelled = false;
+
+      document.querySelectorAll('.format-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          exportFormat = btn.dataset.format || 'mp4';
+          document.querySelectorAll('.format-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          btnExportVideo.textContent = exportFormat === 'mp4'
+            ? 'Record & Download .MP4 Video'
+            : 'Record & Download .WebM Video';
+        });
+      });
+
+      function pickExportMime(format, hasAudio) {
+        if (format === 'mp4') {
+          const mp4Candidates = hasAudio
+            ? [
+                'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+                'video/mp4;codecs=avc1,mp4a.40.2',
+                'video/mp4;codecs=avc1',
+                'video/mp4'
+              ]
+            : [
+                'video/mp4;codecs=avc1',
+                'video/mp4'
+              ];
+          for (const m of mp4Candidates) {
+            if (MediaRecorder.isTypeSupported(m)) return { mimeType: m, ext: 'mp4', fallback: false };
+          }
+          const webmFallback = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+          return { mimeType: webmFallback, ext: 'webm', fallback: true };
+        }
+        const webmMime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+        return { mimeType: webmMime, ext: 'webm', fallback: false };
+      }
+
+      function setExportUi(state, title, meta, pct = 0) {
+        exportPanel.classList.add('visible');
+        exportPanel.classList.remove('is-recording', 'is-processing', 'is-done');
+        btnCancelExport.style.display = 'none';
+        btnRedownloadExport.style.display = 'none';
+
+        if (state === 'recording') {
+          exportPanel.classList.add('is-recording');
+          exportBadge.innerHTML = `<span class="rec-dot"></span><span>${title}</span>`;
+          exportProgressFill.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+          btnCancelExport.style.display = 'inline-flex';
+        } else if (state === 'processing') {
+          exportPanel.classList.add('is-processing');
+          exportBadge.innerHTML = `<span class="proc-spinner"></span><span>${title}</span>`;
+        } else if (state === 'done') {
+          exportPanel.classList.add('is-done');
+          exportBadge.innerHTML = `<span class="done-dot">&#10003;</span><span>${title}</span>`;
+          btnRedownloadExport.style.display = 'inline-flex';
+        }
+        exportMeta.textContent = meta;
+      }
+
+      btnCancelExport.addEventListener('click', () => {
+        if (!isRecording || !activeRecorder) return;
+        exportCancelled = true;
+        if (activeCheckDone) clearInterval(activeCheckDone);
+        activeRecorder.stop();
+      });
+
+      btnRedownloadExport.addEventListener('click', () => {
+        if (!lastExportUrl) return;
+        const a = document.createElement('a');
+        a.href = lastExportUrl;
+        a.download = lastExportFilename;
+        a.click();
+      });
+
+      btnExportVideo.addEventListener('click', async () => {
+        if (isRecording) return;
+        if (typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+          exportStatus.textContent = 'Browser does not support MediaRecorder video export.';
+          return;
+        }
+
+        await document.fonts.ready;
+        isRecording = true;
+        exportCancelled = false;
+        btnExportVideo.disabled = true;
+        if (lastExportUrl) {
+          URL.revokeObjectURL(lastExportUrl);
+          lastExportUrl = null;
+        }
+
+        const hasAudio = audioEnabled || bgmEnabled;
+        const picked = pickExportMime(exportFormat, hasAudio);
+        const mimeType = picked.mimeType;
+        const ext = picked.ext;
+        lastExportFilename = `rahma-${videoMode}-${ratioMode.replace(':', 'x')}.${ext}`;
+        exportStatus.textContent = picked.fallback ? 'MP4 tidak didukung browser ini, fallback ke .WebM.' : '';
+        setExportUi('recording', `Recording ${ext.toUpperCase()} • ${ratioMode} (${videoMode}) • 30fps`, `0.0s / ${DURATION.toFixed(1)}s (0%)`, 0);
+
+        const stream = canvas.captureStream(30);
+        let keepAliveOsc = null;
+        if (hasAudio) {
+          ensureAudio();
+          if (audioCtx && audioDest && audioDest.stream) {
+            // Keep audio stream active across silent gaps so MP4 muxer never stalls
+            keepAliveOsc = audioCtx.createOscillator();
+            const keepAliveGain = audioCtx.createGain();
+            keepAliveGain.gain.value = 0.0001;
+            keepAliveOsc.connect(keepAliveGain);
+            keepAliveGain.connect(audioDest);
+            keepAliveOsc.start();
+            audioDest.stream.getAudioTracks().forEach((tr) => stream.addTrack(tr));
+          }
+        }
+        const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 8_000_000 });
+        activeRecorder = recorder;
+        const chunks = [];
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        recorder.onerror = (e) => {
+          exportStatus.textContent = `Recording error: ${e.error ? e.error.message : 'unknown'}`;
+        };
+
+        recorder.onstop = () => {
+          if (keepAliveOsc) {
+            try { keepAliveOsc.stop(); } catch (_) {}
+            keepAliveOsc = null;
+          }
+          if (exportCancelled) {
+            isRecording = false;
+            activeRecorder = null;
+            btnExportVideo.disabled = false;
+            exportPanel.classList.remove('visible');
+            exportStatus.textContent = 'Recording dibatalkan.';
+            isPlaying = true;
+            return;
+          }
+
+          setExportUi('processing', `Processing ${ext.toUpperCase()}...`, `Mengemas stream .${ext.toUpperCase()} & menyiapkan unduhan`);
+          setTimeout(() => {
+            const blob = new Blob(chunks, { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            lastExportUrl = url;
+            const sizeMb = (blob.size / (1024 * 1024)).toFixed(2);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = lastExportFilename;
+            a.click();
+
+            isRecording = false;
+            activeRecorder = null;
+            btnExportVideo.disabled = false;
+            setExportUi('done', `Export Selesai: ${lastExportFilename}`, `${sizeMb} MB • .${ext.toUpperCase()} siap diputar`, 100);
+            exportStatus.textContent = `Exported ${lastExportFilename}!`;
+            isPlaying = true;
+          }, 280);
+        };
+
+        speed = 1;
+        speedBtns.forEach((b) => b.classList.toggle('active', b.dataset.speed === '1'));
+        currentTime = 0;
+        lastTs = null;
+        isPlaying = true;
+        lastTriggerKey = '';
+        renderFrame(0);
+        recorder.start(1000);
+
+        activeCheckDone = setInterval(() => {
+          const pct = Math.min(100, Math.round((currentTime / DURATION) * 100));
+          setExportUi(
+            'recording',
+            `Recording ${ext.toUpperCase()} • ${ratioMode} (${videoMode}) • 30fps`,
+            `${Math.min(currentTime, DURATION).toFixed(1)}s / ${DURATION.toFixed(1)}s (${pct}%)`,
+            pct
+          );
+          if (currentTime >= DURATION) {
+            clearInterval(activeCheckDone);
+            activeCheckDone = null;
+            setExportUi('processing', `Processing ${ext.toUpperCase()}...`, `Mengemas stream .${ext.toUpperCase()} & menyiapkan unduhan`);
+            setTimeout(() => {
+              if (recorder.state === 'recording') {
+                try { recorder.requestData(); } catch (_) {}
+                recorder.stop();
+              }
+            }, 150);
+          }
+        }, 80);
+      });
+
+      window.__rahmaStudio = {
+        renderAt: (t) => {
+          isPlaying = false;
+          currentTime = t;
+          renderFrame(t);
+          syncUi();
+        },
+        getDuration: () => DURATION,
+        getDimensions: () => ({ width: W, height: H })
+      };
+
+      Promise.all([
+        document.fonts.ready,
+        new Promise((res) => (wordmarkImg.complete ? res() : (wordmarkImg.onload = res, wordmarkImg.onerror = res)))
+      ]).then(() => {
+        renderFrame(0);
+        requestAnimationFrame(tick);
+      });
+    })();
+  </script>
+</body>
+</html>
