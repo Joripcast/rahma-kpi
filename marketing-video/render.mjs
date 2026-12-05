@@ -43,10 +43,11 @@ function startLocalServer(rootDir) {
 
 function parseArgs(argv) {
   const opts = {
-    mode: 'full',     // full | user | cpmd | bod
+    mode: 'full',     // full | user | cpmd | bod | venn-bg
     ratio: '16:9',    // 16:9 | 9:16
     format: 'mp4',    // mp4 | webm
     audio: 'on',      // on | off
+    speed: '1',       // e.g. 0.5, 1, 1.5, 2
     fps: 30,
     out: ''
   };
@@ -260,7 +261,9 @@ async function renderOfflineAudioWav(page, duration, mode) {
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
-  const outName = opts.out || `rahma-${opts.mode}-${opts.ratio.replace(':', 'x')}.${opts.format}`;
+  const speed = Math.max(0.1, Number(opts.speed) || 1);
+  const speedSuffix = speed !== 1 ? `-${speed}x` : '';
+  const outName = opts.out || `rahma-${opts.mode}-${opts.ratio.replace(':', 'x')}${speedSuffix}.${opts.format}`;
   const outPath = path.isAbsolute(outName) ? outName : path.join(outDir, outName);
 
   const ffmpegBin = findFfmpeg();
@@ -283,17 +286,18 @@ async function main() {
 
     if (ffmpegBin) {
       const fps = Number(opts.fps) || 30;
-      const totalFrames = Math.ceil(duration * fps);
+      const effectiveDuration = duration / speed;
+      const totalFrames = Math.ceil(effectiveDuration * fps);
       let tempWavPath = null;
 
       if (opts.audio === 'on') {
         console.log('Synthesizing synced BGM + SFX audio track...');
-        const wavBuf = await renderOfflineAudioWav(page, duration, opts.mode);
+        const wavBuf = await renderOfflineAudioWav(page, effectiveDuration, opts.mode);
         tempWavPath = path.join(outDir, `_tmp_audio_${Date.now()}.wav`);
         fs.writeFileSync(tempWavPath, wavBuf);
       }
 
-      console.log(`Rendering ${totalFrames} deterministic frames (${duration}s @ ${fps}fps, ${dims.width}x${dims.height}) -> ${outPath}`);
+      console.log(`Rendering ${totalFrames} deterministic frames (${effectiveDuration}s @ ${fps}fps, ${speed}x, ${dims.width}x${dims.height}) -> ${outPath}`);
 
       const ffArgs = [
         '-y',
@@ -319,7 +323,7 @@ async function main() {
       ff.stderr.on('data', (d) => { ffErr += d.toString(); });
 
       for (let f = 0; f <= totalFrames; f++) {
-        const t = Math.min(duration - 0.001, f / fps);
+        const t = Math.min(duration - 0.001, (f / fps) * speed);
         await page.evaluate((tm) => window.__rahmaStudio.renderAt(tm), t);
         const dataUrl = await page.evaluate(() => document.getElementById('motionCanvas').toDataURL('image/png'));
         const buf = Buffer.from(dataUrl.split(',')[1], 'base64');

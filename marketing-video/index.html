@@ -1459,82 +1459,139 @@
         drawWelcomeLockup(t, 8.8, sp.cta);
       }
 
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function cubicBezierEase(p1x, p1y, p2x, p2y, x) {
+        const u = clamp01(x);
+        if (u <= 0 || u >= 1) return u;
+        let lo = 0, hi = 1, t = u;
+        for (let i = 0; i < 14; i++) {
+          t = (lo + hi) * 0.5;
+          const inv = 1 - t;
+          const bx = 3 * inv * inv * t * p1x + 3 * inv * t * t * p2x + t * t * t;
+          if (bx < u) lo = t;
+          else hi = t;
+        }
+        const inv = 1 - t;
+        return 3 * inv * inv * t * p1y + 3 * inv * t * t * p2y + t * t * t;
+      }
+
       function renderDynamicVennBackground(t) {
         const isPortrait = H > W;
+        const diag = Math.hypot(W, H);
+        const CYCLE_DUR = 3.0;
+        const NUM_CYCLES = 4;
+        const cycleIdx = Math.floor(t / CYCLE_DUR) % NUM_CYCLES;
+        const localT = (t % CYCLE_DUR) / CYCLE_DUR;
 
-        // 1. Strict Base Canvas Background: Deep Petrol Navy-Teal (#145b7f)
-        ctx.fillStyle = PALETTE.petrol;
-        ctx.fillRect(0, 0, W, H);
+        // 4 seamless chained cycles using strictly our 5 brand colors
+        // Each cycle's intersection color becomes the next cycle's base color!
+        const CYCLES = [
+          { base: PALETTE.petrol, colorA: PALETTE.ocean,  colorB: PALETTE.ice,    intersect: PALETTE.gold },
+          { base: PALETTE.gold,   colorA: PALETTE.petrol, colorB: PALETTE.ocean,  intersect: PALETTE.ice },
+          { base: PALETTE.ice,    colorA: PALETTE.gold,   colorB: PALETTE.petrol, intersect: PALETTE.ocean },
+          { base: PALETTE.ocean,  colorA: PALETTE.ice,    colorB: PALETTE.gold,   intersect: PALETTE.petrol }
+        ];
+        const cyc = CYCLES[cycleIdx];
+        const LIGHT_SET = new Set([PALETTE.ice, PALETTE.gold]);
 
-        // 2. Two closely positioned origin points on left / lower-left quadrant
-        const p1x = 0.14 * W;
-        const p1y = 0.26 * H;
-        const p2x = 0.18 * W;
-        const p2y = 0.68 * H;
+        // Deterministic seeded PRNG per cycle for separated spawn points & rotations
+        const rng = mulberry32(0x9E3779B9 ^ ((cycleIdx + 1) * 2654435761));
+        const p1x = lerp(0.16 * W, 0.84 * W, rng());
+        const p1y = lerp(0.16 * H, 0.84 * H, rng());
 
-        // 3. Proximity Bloom (0.0s - 2.2s) -> Seamless Ambient Loop (2.2s - 12.0s)
-        const bloomP = clamp01(t / 2.2);
-        const bloomEase = 1 - Math.pow(1 - bloomP, 4);
-
-        const targetScale1 = isPortrait ? 58 : 84;
-        const targetScale2 = isPortrait ? 62 : 88;
-
-        let pulse1 = 1;
-        let pulse2 = 1;
-        let rot1Deg = 0;
-        let rot2Deg = 0;
-
-        if (t > 2.2) {
-          const loopPhase = ((t - 2.2) / (DURATION - 2.2)) * Math.PI * 2;
-          pulse1 = 1 + 0.025 * Math.sin(loopPhase);
-          pulse2 = 1 + 0.025 * Math.sin(loopPhase + Math.PI * 0.5);
-          const radToDeg = 180 / Math.PI;
-          rot1Deg = 0.035 * radToDeg * Math.sin(loopPhase);
-          rot2Deg = -0.035 * radToDeg * Math.sin(loopPhase + Math.PI * 0.4);
+        // Separate P2 by 30%–55% of canvas diagonal from P1
+        const sepDist = lerp(0.32, 0.52, rng()) * diag;
+        const sepAng = rng() * Math.PI * 2;
+        let p2x = clamp01((p1x + Math.cos(sepAng) * sepDist) / W) * W;
+        let p2y = clamp01((p1y + Math.sin(sepAng) * sepDist) / H) * H;
+        p2x = Math.max(0.12 * W, Math.min(0.88 * W, p2x));
+        p2y = Math.max(0.12 * H, Math.min(0.88 * H, p2y));
+        if (Math.hypot(p2x - p1x, p2y - p1y) < 0.28 * diag) {
+          p2x = p1x < W * 0.5 ? 0.78 * W : 0.22 * W;
+          p2y = p1y < H * 0.5 ? 0.76 * H : 0.24 * H;
         }
 
-        const scale1 = lerp(0.05, targetScale1, bloomEase) * pulse1;
-        const scale2 = lerp(0.05, targetScale2, bloomEase) * pulse2;
+        const rot1Start = rng() * 360;
+        const rot2Start = rng() * 360;
+        const rot1Drift = (rng() < 0.5 ? 1 : -1) * lerp(15, 25, rng());
+        const rot2Drift = (rng() < 0.5 ? 1 : -1) * lerp(15, 25, rng());
 
-        // Draw Shape 1 (shape-arch.svg -> #0a82bf Mid Cerulean) into offA
+        // Full-viewport scale expansion: cubic-bezier(0.25, 1, 0.5, 1) -> 100% corner coverage
+        const easeP = cubicBezierEase(0.25, 1, 0.5, 1, localT);
+        const scaleCurve = Math.pow(easeP, 4.5);
+        const maxScale = (diag * 1.18) / 5.0; // Inscribed solid radius ~ 5.0 units
+        const scale1 = lerp(0.05, maxScale, scaleCurve);
+        const scale2 = lerp(0.05, maxScale * 1.04, scaleCurve);
+        const rot1 = rot1Start + rot1Drift * easeP;
+        const rot2 = rot2Start + rot2Drift * easeP;
+
+        // 1. Base Canvas Background (inherits previous cycle's full-screen intersection)
+        ctx.fillStyle = cyc.base;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. Shape 1 (shape-arch.svg) into offA & Shape 2 (shape-r.svg) into offB
         ctxA.clearRect(0, 0, W, H);
         ctxA.globalCompositeOperation = 'source-over';
-        drawVectorShape(ctxA, SHAPE_ARCH, p1x, p1y, scale1, PALETTE.ocean, rot1Deg);
+        drawVectorShape(ctxA, SHAPE_ARCH, p1x, p1y, scale1, cyc.colorA, rot1);
 
-        // Draw Shape 2 (shape-r.svg -> #bae7ff Pale Ice Blue) into offB
         ctxB.clearRect(0, 0, W, H);
         ctxB.globalCompositeOperation = 'source-over';
-        drawVectorShape(ctxB, SHAPE_R, p2x, p2y, scale2, PALETTE.ice, rot2Deg);
+        drawVectorShape(ctxB, SHAPE_R, p2x, p2y, scale2, cyc.colorB, rot2);
 
-        // Composite Shape 1 + Shape 2 onto main canvas
+        // Draw Shape 1 & Shape 2 onto main canvas
         ctx.drawImage(offA, 0, 0);
         ctx.drawImage(offB, 0, 0);
 
-        // Compute exact single Venn Intersection (source-in) -> #ffca05 Warm Amber-Gold
+        // Compute exact Venn intersection (A ∩ B) via source-in -> fills 100% viewport at peak
         ctxA.globalCompositeOperation = 'source-in';
         ctxA.drawImage(offB, 0, 0);
-        ctxA.fillStyle = PALETTE.gold;
+        ctxA.fillStyle = cyc.intersect;
         ctxA.fillRect(0, 0, W, H);
         ctxA.globalCompositeOperation = 'source-over';
-
-        // Draw solid #ffca05 Venn intersection onto main canvas
         ctx.drawImage(offA, 0, 0);
 
-        // 4. Center-Locked Wordmark with Geometric Color-Inversion Wipe (no mix-blend-mode)
+        // 3. Center-Locked Wordmark with Exact Multi-Pass Geometric Color-Inversion Wipe
         if (wordmarkImg.complete && wordmarkImg.naturalWidth > 0) {
           const wmW = isPortrait ? W * 0.52 : W * 0.34;
           const wmH = wmW * (wordmarkImg.naturalHeight / wordmarkImg.naturalWidth);
           const wmX = (W - wmW) / 2;
           const wmY = (H - wmH) / 2;
 
-          // Pass 1 (Dark Surface: #145b7f & #0a82bf): render wordmark in Pale Ice Blue (#bae7ff)
+          // Pass 1 (Dark Surface): wordmark in Pale Ice Blue (#bae7ff)
           drawTintedImage(ctx, wordmarkImg, wmX, wmY, wmW, wmH, PALETTE.ice, 0);
 
-          // Pass 2 (Light Surface Wipe: #bae7ff & #ffca05): build light-region mask buffer
+          // Pass 2 (Light Surface Wipe): mirror exact painter's-order light mask (#bae7ff & #ffca05)
           ctxLightMask.clearRect(0, 0, W, H);
           ctxLightMask.globalCompositeOperation = 'source-over';
-          ctxLightMask.drawImage(offB, 0, 0); // #bae7ff shape
-          ctxLightMask.drawImage(offA, 0, 0); // #ffca05 intersection
+          if (LIGHT_SET.has(cyc.base)) {
+            ctxLightMask.fillStyle = '#ffffff';
+            ctxLightMask.fillRect(0, 0, W, H);
+          }
+
+          // Re-render Shape 1 alpha into offTint momentarily to apply to light mask
+          ctxTint.clearRect(0, 0, W, H);
+          ctxTint.globalCompositeOperation = 'source-over';
+          drawVectorShape(ctxTint, SHAPE_ARCH, p1x, p1y, scale1, '#ffffff', rot1);
+          ctxLightMask.globalCompositeOperation = LIGHT_SET.has(cyc.colorA) ? 'source-over' : 'destination-out';
+          ctxLightMask.drawImage(offTint, 0, 0);
+
+          // Apply Shape 2 (offB) to light mask
+          ctxLightMask.globalCompositeOperation = LIGHT_SET.has(cyc.colorB) ? 'source-over' : 'destination-out';
+          ctxLightMask.drawImage(offB, 0, 0);
+
+          // Apply Venn intersection (offA) to light mask
+          ctxLightMask.globalCompositeOperation = LIGHT_SET.has(cyc.intersect) ? 'source-over' : 'destination-out';
+          ctxLightMask.drawImage(offA, 0, 0);
 
           // Render wordmark tinted in Deep Petrol Navy-Teal (#145b7f) into offTint
           ctxTint.clearRect(0, 0, W, H);
@@ -1545,12 +1602,11 @@
           ctxTint.fillRect(wmX - 4, wmY - 4, wmW + 8, wmH + 8);
           ctxTint.globalCompositeOperation = 'source-over';
 
-          // Clip #145b7f wordmark strictly to light-region mask via source-in
+          // Clip #145b7f wordmark strictly to visible light regions
           ctxLightMask.globalCompositeOperation = 'source-in';
           ctxLightMask.drawImage(offTint, 0, 0);
           ctxLightMask.globalCompositeOperation = 'source-over';
 
-          // Composite inverted #145b7f slice cleanly onto main canvas
           ctx.drawImage(offLightMask, 0, 0);
         }
       }
