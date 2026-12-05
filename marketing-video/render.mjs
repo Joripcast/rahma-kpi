@@ -186,8 +186,10 @@ async function renderOfflineAudioWav(page, duration, mode) {
       ao.stop(t + 0.22);
     }
 
-    // 2. Cut & wipe SFX triggers
-    const cuts = m === 'full'
+    // 2. Cut & wipe SFX triggers (skipped for seamless venn-bg ambient loop)
+    const cuts = m === 'venn-bg'
+      ? []
+      : m === 'full'
       ? [0.0, 1.1, 2.2, 12.8, 14.05, 15.35, 16.6, 17.65, 18.7]
       : [0.0, 1.1, 2.2, 5.6, 6.65, 7.75, 8.8];
     cuts.forEach((ct, idx) => {

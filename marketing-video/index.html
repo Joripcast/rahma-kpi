@@ -530,6 +530,7 @@
           <button type="button" class="btn sm mode-btn" data-mode="user">User / Divisi (12s)</button>
           <button type="button" class="btn sm mode-btn" data-mode="cpmd">CPMD (12s)</button>
           <button type="button" class="btn sm mode-btn" data-mode="bod">BOD / Direksi (12s)</button>
+          <button type="button" class="btn sm mode-btn" data-mode="venn-bg">Dynamic Venn Background</button>
         </div>
         <div class="toolbar-group" aria-label="Aspect Ratio">
           <span class="toolbar-label">Rasio:</span>
@@ -615,6 +616,11 @@
       offTint.width = W;
       offTint.height = H;
       const ctxTint = offTint.getContext('2d');
+
+      const offLightMask = document.createElement('canvas');
+      offLightMask.width = W;
+      offLightMask.height = H;
+      const ctxLightMask = offLightMask.getContext('2d');
 
       // Web Audio API Beat, BGM & Hard-Cut SFX Synthesizer
       let audioEnabled = false;
@@ -1453,7 +1459,107 @@
         drawWelcomeLockup(t, 8.8, sp.cta);
       }
 
+      function renderDynamicVennBackground(t) {
+        const isPortrait = H > W;
+
+        // 1. Strict Base Canvas Background: Deep Petrol Navy-Teal (#145b7f)
+        ctx.fillStyle = PALETTE.petrol;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. Two closely positioned origin points on left / lower-left quadrant
+        const p1x = 0.14 * W;
+        const p1y = 0.26 * H;
+        const p2x = 0.18 * W;
+        const p2y = 0.68 * H;
+
+        // 3. Proximity Bloom (0.0s - 2.2s) -> Seamless Ambient Loop (2.2s - 12.0s)
+        const bloomP = clamp01(t / 2.2);
+        const bloomEase = 1 - Math.pow(1 - bloomP, 4);
+
+        const targetScale1 = isPortrait ? 58 : 84;
+        const targetScale2 = isPortrait ? 62 : 88;
+
+        let pulse1 = 1;
+        let pulse2 = 1;
+        let rot1Deg = 0;
+        let rot2Deg = 0;
+
+        if (t > 2.2) {
+          const loopPhase = ((t - 2.2) / (DURATION - 2.2)) * Math.PI * 2;
+          pulse1 = 1 + 0.025 * Math.sin(loopPhase);
+          pulse2 = 1 + 0.025 * Math.sin(loopPhase + Math.PI * 0.5);
+          const radToDeg = 180 / Math.PI;
+          rot1Deg = 0.035 * radToDeg * Math.sin(loopPhase);
+          rot2Deg = -0.035 * radToDeg * Math.sin(loopPhase + Math.PI * 0.4);
+        }
+
+        const scale1 = lerp(0.05, targetScale1, bloomEase) * pulse1;
+        const scale2 = lerp(0.05, targetScale2, bloomEase) * pulse2;
+
+        // Draw Shape 1 (shape-arch.svg -> #0a82bf Mid Cerulean) into offA
+        ctxA.clearRect(0, 0, W, H);
+        ctxA.globalCompositeOperation = 'source-over';
+        drawVectorShape(ctxA, SHAPE_ARCH, p1x, p1y, scale1, PALETTE.ocean, rot1Deg);
+
+        // Draw Shape 2 (shape-r.svg -> #bae7ff Pale Ice Blue) into offB
+        ctxB.clearRect(0, 0, W, H);
+        ctxB.globalCompositeOperation = 'source-over';
+        drawVectorShape(ctxB, SHAPE_R, p2x, p2y, scale2, PALETTE.ice, rot2Deg);
+
+        // Composite Shape 1 + Shape 2 onto main canvas
+        ctx.drawImage(offA, 0, 0);
+        ctx.drawImage(offB, 0, 0);
+
+        // Compute exact single Venn Intersection (source-in) -> #ffca05 Warm Amber-Gold
+        ctxA.globalCompositeOperation = 'source-in';
+        ctxA.drawImage(offB, 0, 0);
+        ctxA.fillStyle = PALETTE.gold;
+        ctxA.fillRect(0, 0, W, H);
+        ctxA.globalCompositeOperation = 'source-over';
+
+        // Draw solid #ffca05 Venn intersection onto main canvas
+        ctx.drawImage(offA, 0, 0);
+
+        // 4. Center-Locked Wordmark with Geometric Color-Inversion Wipe (no mix-blend-mode)
+        if (wordmarkImg.complete && wordmarkImg.naturalWidth > 0) {
+          const wmW = isPortrait ? W * 0.52 : W * 0.34;
+          const wmH = wmW * (wordmarkImg.naturalHeight / wordmarkImg.naturalWidth);
+          const wmX = (W - wmW) / 2;
+          const wmY = (H - wmH) / 2;
+
+          // Pass 1 (Dark Surface: #145b7f & #0a82bf): render wordmark in Pale Ice Blue (#bae7ff)
+          drawTintedImage(ctx, wordmarkImg, wmX, wmY, wmW, wmH, PALETTE.ice, 0);
+
+          // Pass 2 (Light Surface Wipe: #bae7ff & #ffca05): build light-region mask buffer
+          ctxLightMask.clearRect(0, 0, W, H);
+          ctxLightMask.globalCompositeOperation = 'source-over';
+          ctxLightMask.drawImage(offB, 0, 0); // #bae7ff shape
+          ctxLightMask.drawImage(offA, 0, 0); // #ffca05 intersection
+
+          // Render wordmark tinted in Deep Petrol Navy-Teal (#145b7f) into offTint
+          ctxTint.clearRect(0, 0, W, H);
+          ctxTint.globalCompositeOperation = 'source-over';
+          ctxTint.drawImage(wordmarkImg, wmX, wmY, wmW, wmH);
+          ctxTint.globalCompositeOperation = 'source-in';
+          ctxTint.fillStyle = PALETTE.petrol;
+          ctxTint.fillRect(wmX - 4, wmY - 4, wmW + 8, wmH + 8);
+          ctxTint.globalCompositeOperation = 'source-over';
+
+          // Clip #145b7f wordmark strictly to light-region mask via source-in
+          ctxLightMask.globalCompositeOperation = 'source-in';
+          ctxLightMask.drawImage(offTint, 0, 0);
+          ctxLightMask.globalCompositeOperation = 'source-over';
+
+          // Composite inverted #145b7f slice cleanly onto main canvas
+          ctx.drawImage(offLightMask, 0, 0);
+        }
+      }
+
       function renderFrame(t) {
+        if (videoMode === 'venn-bg') {
+          renderDynamicVennBackground(t);
+          return;
+        }
         if (videoMode !== 'full') {
           renderPersonaCut(t, videoMode);
           return;
@@ -2140,6 +2246,7 @@
         offA.width = W; offA.height = H;
         offB.width = W; offB.height = H;
         offTint.width = W; offTint.height = H;
+        offLightMask.width = W; offLightMask.height = H;
         document.getElementById('videoStageWrap').classList.toggle('portrait', ratio === '9:16');
         document.getElementById('stageHeading').innerHTML = ratio === '9:16'
           ? 'RAHMA Governance Reels Video (9:16 &bull; 1080&times;1920) <span class="tag-chip">Hook &bull; Venn &bull; Micro-UI &bull; Cuts</span>'
