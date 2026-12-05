@@ -2196,10 +2196,26 @@ document.addEventListener('DOMContentLoaded', () => {
     );
   });
 
-  // One-Click Executive PDF Report
+  // Universal A4 Print Lifecycle (supports Ctrl+P on active modal or active tab)
+  window.addEventListener('beforeprint', () => {
+    const deptModal = document.getElementById('deptDetailModalOverlay');
+    if (deptModal && deptModal.classList.contains('open')) {
+      document.body.classList.add('printing-dept-modal');
+    }
+  });
+
+  window.addEventListener('afterprint', () => {
+    document.body.classList.remove('printing-dept-modal', 'printing-executive');
+  });
+
+  // One-Click Executive PDF Report (A4 Landscape)
   document.getElementById('btnExportPdf').addEventListener('click', () => {
     renderTabIfDirty('dashboard');
+    document.body.classList.add('printing-executive');
     window.print();
+    setTimeout(() => {
+      document.body.classList.remove('printing-executive');
+    }, 300);
   });
 
   // Backup JSON Export (supports offline local snapshot download)

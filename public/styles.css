@@ -3682,11 +3682,19 @@ html[data-theme="dark"] .dept-scorecard-item {
   .skip-link,
   .sidebar,
   .topbar,
+  .role-context-strip,
   .toast-container,
   .filter-bar-inline,
+  .scope-tabs-bar,
   .kpi-modal-overlay,
   button[data-detail-kpi],
-  .btn-detail-trigger {
+  .btn-detail-trigger,
+  .mini-dept-action-hint,
+  .dept-bar-cta,
+  .print-hide-hint,
+  .tutorial-overlay,
+  .phase-soon-pill,
+  #btnQuickTutorial {
     display: none !important;
   }
 
@@ -3753,11 +3761,51 @@ html[data-theme="dark"] .dept-scorecard-item {
     display: none !important;
   }
 
-  #tab-dashboard {
-    display: flex !important;
-    flex-direction: column !important;
+  .tab-panel.active {
+    display: block !important;
     padding: 0 !important;
-    gap: 12px !important;
+    width: 100% !important;
+  }
+
+  body.printing-executive .tab-panel {
+    display: none !important;
+  }
+
+  body.printing-executive #tab-dashboard {
+    display: block !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  /* Every major section starts on a fresh A4 page so nothing is cut across pages */
+  .tab-panel.active > .exec-top-grid,
+  .tab-panel.active > .card,
+  .tab-panel.active > .spreadsheet-stack > .card {
+    margin-bottom: 14px !important;
+  }
+
+  .tab-panel.active > .card:not(:first-child),
+  .tab-panel.active > .exec-top-grid + .card,
+  .tab-panel.active > .spreadsheet-stack > .card + .card,
+  .tab-panel.active > .cpmd-split-grid > .card + .card {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+
+  /* Keep sections & every sub-part intact (never split mid-card or mid-row) */
+  .exec-top-grid,
+  .card-header,
+  .traffic-stat,
+  .mini-dept-card,
+  .bar-row,
+  .kpi-standard-card,
+  .escalation-item,
+  .dept-scorecard-item,
+  .heatmap-table-wrap,
+  .heatmap-legend,
+  table.data-table tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
   /* Keep clean 2-column & 3-column grids on A4 landscape */
@@ -3784,14 +3832,52 @@ html[data-theme="dark"] .dept-scorecard-item {
   }
 
   /* Flat White Cards with Clean Colored Outlines Only */
-  .card,
-  .gauge-wrapper,
-  .gauge-metric-box,
-  .dept-mini-card,
   .kpi-standard-card {
     grid-template-columns: auto 1fr auto auto !important;
     gap: 8px 14px !important;
     padding: 12px 14px 12px 18px !important;
+  }
+
+  .card,
+  .gauge-wrapper,
+  .gauge-metric-box,
+  .dept-mini-card {
+    background: #ffffff !important;
+    border-radius: 12px !important;
+  }
+
+  .table-responsive,
+  .cpmd-table-wrap,
+  .spreadsheet-wrap {
+    overflow: visible !important;
+    max-height: none !important;
+  }
+
+  .tab-panel.active table.data-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    font-size: 9.5px !important;
+    border-collapse: collapse !important;
+  }
+
+  .tab-panel.active table.data-table th,
+  .tab-panel.active table.data-table td {
+    padding: 5px 4px !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
+
+  .tab-panel.active table.data-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .cpmd-split-grid,
+  .exec-mid-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
   }
 
   .kpi-standard-card,
@@ -4057,9 +4143,19 @@ html[data-theme="dark"] .dept-scorecard-item {
   }
 
   body.printing-dept-modal #deptModalBodyContent {
+    display: block !important;
     padding: 0 !important;
     overflow: visible !important;
-    gap: 12px !important;
+  }
+
+  body.printing-dept-modal #deptModalBodyContent > .dept-modal-hero-grid,
+  body.printing-dept-modal #deptModalBodyContent > .detail-section-card {
+    margin-bottom: 14px !important;
+  }
+
+  body.printing-dept-modal #deptModalBodyContent > .detail-section-card {
+    break-before: page !important;
+    page-break-before: always !important;
   }
 
   body.printing-dept-modal .dept-print-only-banner {
@@ -4068,13 +4164,15 @@ html[data-theme="dark"] .dept-scorecard-item {
     align-items: center;
     border-bottom: 2px solid #007BC8;
     padding-bottom: 8px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
 
   body.printing-dept-modal .dept-modal-hero-grid {
     display: grid !important;
     grid-template-columns: 320px 1fr !important;
     gap: 12px !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
   body.printing-dept-modal .detail-section-card,
