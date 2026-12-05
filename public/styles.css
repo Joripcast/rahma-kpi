@@ -214,7 +214,7 @@ html.phase1-solid-mode .phase2-only-appearance {
   gap: 12px;
   flex-wrap: wrap;
   padding: 12px 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-ui);
   background: rgba(0, 123, 200, 0.08);
   border: 1px solid rgba(0, 123, 200, 0.24);
   color: var(--text-body);
@@ -661,6 +661,16 @@ body.sidebar-collapsed .sidebar {
   gap: 6px;
 }
 
+.rahma-wordmark-svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+html[data-theme="dark"] .rahma-wordmark-svg path {
+  fill: #38bdf8 !important;
+  stroke: #38bdf8 !important;
+}
+
 .nav-label-wrap {
   display: flex;
   flex-direction: column;
@@ -793,11 +803,11 @@ body.sidebar-collapsed .sidebar {
   -webkit-backdrop-filter: var(--glass-blur);
   border-bottom: 1px solid var(--glass-bevel-border);
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05), inset 0 -1px 0 rgba(15, 23, 42, 0.06);
-  padding: 16px 28px;
+  padding: 12px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   position: sticky;
   top: 0;
   z-index: 30;
@@ -807,8 +817,145 @@ body.sidebar-collapsed .sidebar {
 .topbar-controls {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
   flex-wrap: wrap;
+}
+
+.topbar-controls .btn-primary-pdf,
+.topbar-controls .btn-theme-toggle,
+.topbar-controls .btn-red-focus,
+.topbar-controls .select-pill {
+  padding: 7px 11px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.rahma-wordmark-svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+html[data-theme="dark"] .rahma-wordmark-svg path {
+  fill: #38bdf8 !important;
+  stroke: #38bdf8 !important;
+}
+
+.nav-label-wrap {
+  min-width: 0;
+  flex: 1;
+}
+
+.nav-btn .phase-soon-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 10px;
+  padding: 2px 7px;
+}
+
+.role-context-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 12px 18px;
+  border-radius: var(--radius-board);
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-bevel-border);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.role-context-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.role-context-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: rgba(0, 128, 198, 0.12);
+  color: #005d94;
+  border: 1px solid rgba(0, 128, 198, 0.24);
+  white-space: nowrap;
+}
+
+.role-context-text {
+  font-size: 13px;
+  color: var(--text-body);
+  line-height: 1.4;
+}
+
+.role-context-text strong {
+  color: var(--text-heading);
+  font-weight: 700;
+}
+
+.role-context-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.role-context-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  color: var(--text-heading);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+  white-space: nowrap;
+}
+
+.role-context-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.role-context-btn.primary {
+  background: linear-gradient(135deg, #0080c6 0%, #0b5d9e 100%);
+  color: #ffffff;
+  border-color: rgba(0, 128, 198, 0.45);
+}
+
+html[data-theme="dark"] .role-context-strip {
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] .role-context-badge {
+  background: rgba(56, 189, 248, 0.15);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.28);
+}
+
+html[data-theme="dark"] .role-context-btn {
+  background: rgba(15, 23, 42, 0.65);
+  border-color: rgba(148, 163, 184, 0.22);
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] .role-context-btn.primary {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  color: #ffffff;
 }
 
 .control-group {
@@ -1607,7 +1754,7 @@ html[data-theme="dark"] .dept-month-alert-card.is-yellow {
   min-height: 12px;
   height: auto;
   background: #e2e8f0;
-  border-radius: 6px;
+  border-radius: 999px;
   overflow: hidden;
   display: flex;
   align-items: stretch;
@@ -1616,7 +1763,7 @@ html[data-theme="dark"] .dept-month-alert-card.is-yellow {
 .mini-progress-fill {
   min-height: 12px;
   height: auto;
-  border-radius: 6px;
+  border-radius: 999px;
   transition: width 0.3s ease;
 }
 
@@ -3384,7 +3531,7 @@ tr.kpi-clickable-row:hover {
 .dept-scorecard-item {
   position: relative;
   border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: var(--radius-ui);
   padding: 12px 16px 12px 18px;
   background: rgba(255, 255, 255, 0.72);
   cursor: pointer;
@@ -4151,7 +4298,7 @@ html[data-theme="dark"] .dept-scorecard-item {
   align-items: flex-start;
   gap: 2px;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: var(--radius-ui);
   border: 1px solid transparent;
   background: transparent;
   cursor: pointer;

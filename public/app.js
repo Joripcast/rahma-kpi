@@ -688,9 +688,78 @@ function renderExecutiveHeatmapSection(d) {
   });
 }
 
+function renderRoleContextStrip(d) {
+  const strip = document.getElementById('roleContextStrip');
+  if (!strip || !d) return;
+
+  const corp = d.corporate || {};
+  const redCount = Number(corp.redCount || 0);
+  const role = state.role || 'EXECUTIVE';
+
+  let badge = 'Executive BOD';
+  let summary = `Ringkasan korporasi: <strong>${corp.activeScore ?? 0}%</strong> dengan <strong>${corp.greenCount ?? 0} Hijau</strong>, <strong>${corp.yellowCount ?? 0} Kuning</strong>, dan <strong>${redCount} Merah</strong>.`;
+  let actions = `
+    <button type="button" class="role-context-btn${redCount > 0 ? ' primary' : ''}" data-ctx-action="focus-red">
+      ${phIcon('warning-circle', 'ph-icon-sm')} ${redCount > 0 ? `Tinjau Fokus Merah (${redCount})` : 'Semua KPI Aman'}
+    </button>
+    <button type="button" class="role-context-btn" data-ctx-action="export-pdf">
+      ${phIcon('printer', 'ph-icon-sm')} Cetak PDF Eksekutif
+    </button>
+  `;
+
+  if (role === 'DIV_LEADER') {
+    const myDept = (d.departments || []).find((dept) => dept.id === state.departmentId) || d.departments?.[0];
+    badge = myDept ? `Division Leader • ${escapeHtml(myDept.code)}` : 'Division Leader';
+    if (myDept) {
+      const deptRed = myDept.counts?.red ?? 0;
+      summary = `Divisi Anda <strong>${escapeHtml(myDept.name)}</strong> berada di skor <strong>${myDept.activeScore}%</strong> (YTD ${myDept.ytdScore}%) dengan <strong>${deptRed} indikator merah</strong>.`;
+    } else {
+      summary = `Kelola realisasi bulanan dan mitigasi wajib untuk indikator departemen Anda.`;
+    }
+    actions = `
+      <button type="button" class="role-context-btn primary" data-ctx-action="tab-input">
+        ${phIcon('table', 'ph-icon-sm')} Input & Mitigasi Divisi
+      </button>
+      ${redCount > 0 ? `<button type="button" class="role-context-btn" data-ctx-action="focus-red">${phIcon('warning-circle', 'ph-icon-sm')} Fokus Merah (${redCount})</button>` : ''}
+    `;
+  } else if (role === 'CPMD_ADMIN') {
+    const totalDepts = (d.departments || []).length;
+    badge = 'CPMD Admin';
+    summary = `<strong>${totalDepts} departemen</strong> aktif terpantau • <strong>${redCount} indikator merah</strong> memerlukan pengawalan mitigasi & verifikasi CPMD.`;
+    actions = `
+      <button type="button" class="role-context-btn primary" data-ctx-action="tab-cpmd">
+        ${phIcon('books', 'ph-icon-sm')} Buka CPMD Tracker
+      </button>
+      <button type="button" class="role-context-btn" data-ctx-action="tab-input">
+        ${phIcon('table', 'ph-icon-sm')} Input / Import
+      </button>
+    `;
+  }
+
+  strip.innerHTML = `
+    <div class="role-context-main">
+      <span class="role-context-badge">${badge}</span>
+      <span class="role-context-text">${summary}</span>
+    </div>
+    <div class="role-context-actions">${actions}</div>
+  `;
+  strip.style.display = 'flex';
+
+  strip.querySelectorAll('[data-ctx-action]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const act = btn.getAttribute('data-ctx-action');
+      if (act === 'tab-input') document.querySelector('.nav-btn[data-tab="input"]')?.click();
+      else if (act === 'tab-cpmd') document.querySelector('.nav-btn[data-tab="cpmd"]')?.click();
+      else if (act === 'focus-red') document.getElementById('btnFocusRed')?.click();
+      else if (act === 'export-pdf') document.getElementById('btnExportPdf')?.click();
+    });
+  });
+}
+
 function renderExecutiveDashboard() {
   const d = state.dashboard;
   const corp = d.corporate;
+  renderRoleContextStrip(d);
 
   // 1. Corporate Speedometer (Section 9 Row 1 Left Card)
   document.getElementById('corporateGaugeContainer').innerHTML = renderSpeedometerSvg(
@@ -756,7 +825,7 @@ function renderExecutiveDashboard() {
             <div class="mini-progress-fill" style="width:${pctWidth}%;background:${color}"></div>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--text-body)">
-            <span>Monthly: ${dept.monthlyScore}% | YTD: ${dept.ytdScore}%</span>
+            <span>YTD: ${dept.ytdScore}%</span>
             <span class="mini-dept-action-hint">${phIcon('magnifying-glass', 'ph-icon-sm')} Detail</span>
           </div>
         </button>
