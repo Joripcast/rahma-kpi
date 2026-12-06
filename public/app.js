@@ -756,6 +756,126 @@ function renderRoleContextStrip(d) {
   });
 }
 
+function renderPicaMonitoringReport(d = state.dashboard) {
+  const summaryEl = document.getElementById('picaSummaryStrip');
+  const tableEl = document.getElementById('picaMonitoringTableContainer');
+  const badgeEl = document.getElementById('picaTotalBadge');
+  if (!summaryEl || !tableEl || !d) return;
+
+  const filterStatus = document.getElementById('picaStatusFilter')?.value || 'ALL';
+  const items = [];
+
+  for (const k of d.kpis || []) {
+    const cur = k.current || {};
+    const hasCurPica =
+      cur.status_color === 'RED' ||
+      String(cur.problem_identification || '').trim().length > 0 ||
+      String(cur.corrective_action || '').trim().length > 0 ||
+      String(cur.pica_code || '').trim().length > 0;
+
+    if (hasCurPica) {
+      items.push({
+        picaCode: String(cur.pica_code || '').trim() || `PICA-${k.code}-${SHORT_MONTHS[state.month - 1].toUpperCase()}`,
+        deptCode: k.department_code,
+        kpiCode: k.code,
+        kpiTitle: k.title,
+        kpiId: k.id,
+        periodLabel: `${SHORT_MONTHS[state.month - 1]} ${state.year}`,
+        problem: cur.problem_identification || '-',
+        action: cur.corrective_action || '-',
+        pic: cur.action_pic || k.leader_name || '-',
+        dueDate: cur.action_due_date || '-',
+        status: (cur.action_status || 'OPEN').toUpperCase(),
+        isCarryOver: false
+      });
+    }
+
+    for (const co of k.carryOverMitigations || []) {
+      if (Number(co.period_month) === Number(state.month) && Number(co.period_year) === Number(state.year)) continue;
+      items.push({
+        picaCode: String(co.pica_code || '').trim() || `PICA-${k.code}-${SHORT_MONTHS[(co.period_month || 1) - 1].toUpperCase()}`,
+        deptCode: k.department_code,
+        kpiCode: k.code,
+        kpiTitle: k.title,
+        kpiId: k.id,
+        periodLabel: `${SHORT_MONTHS[(co.period_month || 1) - 1]} ${co.period_year}`,
+        problem: co.problem_identification || '-',
+        action: co.corrective_action || '-',
+        pic: co.action_pic || k.leader_name || '-',
+        dueDate: co.action_due_date || '-',
+        status: (co.action_status || 'OPEN').toUpperCase(),
+        isCarryOver: true
+      });
+    }
+  }
+
+  const openCnt = items.filter((i) => i.status === 'OPEN').length;
+  const progCnt = items.filter((i) => i.status === 'IN_PROGRESS').length;
+  const closedCnt = items.filter((i) => i.status === 'CLOSED').length;
+
+  if (badgeEl) {
+    badgeEl.textContent = `${openCnt + progCnt} PICA Aktif • ${items.length} Total`;
+  }
+
+  summaryEl.innerHTML = `
+    <div class="pica-summary-pill"><span>Total Item PICA</span><strong>${items.length}</strong></div>
+    <div class="pica-summary-pill"><span>Status Open</span><strong style="color:var(--danger)">${openCnt}</strong></div>
+    <div class="pica-summary-pill"><span>In Progress</span><strong style="color:var(--warning)">${progCnt}</strong></div>
+    <div class="pica-summary-pill"><span>Closed / Selesai</span><strong style="color:var(--success)">${closedCnt}</strong></div>
+  `;
+
+  const filtered = filterStatus === 'ALL' ? items : items.filter((i) => i.status === filterStatus);
+  if (filtered.length === 0) {
+    tableEl.innerHTML = `<div class="empty-state">Tidak ada item PICA untuk filter status ini.</div>`;
+    return;
+  }
+
+  tableEl.innerHTML = `
+    <div class="pica-cards-grid">
+      ${filtered
+        .map((item) => {
+          const stClass = item.status === 'CLOSED' ? 'GREEN' : item.status === 'IN_PROGRESS' ? 'YELLOW' : 'RED';
+          const stLabel = item.status === 'CLOSED' ? 'Closed' : item.status === 'IN_PROGRESS' ? 'In Progress' : 'Open';
+          const accentColor = item.status === 'CLOSED' ? '#16a34a' : item.status === 'IN_PROGRESS' ? '#f68400' : '#dc2626';
+          return `
+            <article class="pica-item-card is-clickable" data-detail-kpi="${escapeHtml(item.kpiId)}" title="Klik untuk membuka Drawer Perincian 12 Bulan">
+              <div class="kpi-left-accent-bar" style="background:${accentColor}"></div>
+              <div class="pica-card-top">
+                <div class="pica-card-title-group">
+                  <div class="pica-card-meta-row">
+                    <span class="pica-code-badge">${escapeHtml(item.picaCode)}</span>
+                    <span class="pica-period-tag">${escapeHtml(item.periodLabel)}${item.isCarryOver ? ' • Carry-Over' : ''}</span>
+                  </div>
+                  <div class="pica-card-kpi-title">${escapeHtml(item.deptCode)} • ${escapeHtml(item.kpiCode)} — ${escapeHtml(item.kpiTitle)}</div>
+                </div>
+                <span class="status-pill status-${stClass}">${stLabel}</span>
+              </div>
+              <div class="pica-card-body">
+                <div class="pica-card-box">
+                  <span class="pica-box-lbl">${phIcon('warning-circle', 'ph-icon-sm')} Problem Identification</span>
+                  <p>${escapeHtml(item.problem)}</p>
+                </div>
+                <div class="pica-card-box">
+                  <span class="pica-box-lbl">${phIcon('check-circle', 'ph-icon-sm')} Corrective Action</span>
+                  <p>${escapeHtml(item.action)}</p>
+                </div>
+              </div>
+              <div class="pica-card-footer">
+                <div class="pica-pic-meta">
+                  <strong>PIC:</strong> ${escapeHtml(item.pic)}
+                  <span class="pica-due-sep">•</span>
+                  <strong>Due:</strong> ${escapeHtml(item.dueDate)}
+                </div>
+                <span class="mini-dept-action-hint">${phIcon('magnifying-glass', 'ph-icon-sm')} Lihat Rincian</span>
+              </div>
+            </article>
+          `;
+        })
+        .join('')}
+    </div>
+  `;
+}
+
 function renderExecutiveDashboard() {
   const d = state.dashboard;
   const corp = d.corporate;
@@ -866,6 +986,7 @@ function renderExecutiveDashboard() {
 
   // 3. 12-Month Performance Heatmap Matrix (Section 9 Row 3 Full-Width)
   renderExecutiveHeatmapSection(d);
+  renderPicaMonitoringReport(d);
 
   // 4. Escalation & Need Support Board (Red KPIs — Essential Headline Summary + Drill-Down Button)
   const escBoard = document.getElementById('escalationBoardContainer');
@@ -996,7 +1117,16 @@ function renderExecutiveDashboard() {
           const activeStatus = isYtd ? k.ytd.ytdStatusColor : k.current.status_color;
           const activeAchPct = isYtd ? k.ytd.ytdAchievementPct : k.current.achievement_pct;
           const activeWeighted = isYtd ? k.ytd.ytdWeightedScore : k.current.weighted_score;
+          const activePlan = isYtd ? (k.ytd?.ytdTarget ?? k.current.target_value) : k.current.target_value;
+          const activeActual = isYtd ? (k.ytd?.ytdActual ?? k.current.actual_value) : k.current.actual_value;
           const isRedCard = activeStatus === 'RED';
+          const hasPica =
+            isRedCard ||
+            k.current.status_color === 'RED' ||
+            String(k.current.problem_identification || '').trim().length > 0 ||
+            String(k.current.corrective_action || '').trim().length > 0 ||
+            String(k.current.pica_code || '').trim().length > 0 ||
+            (k.carryOverMitigations || []).length > 0;
 
           const mom = k.momDeltaPct;
           const momHtml =
@@ -1030,17 +1160,24 @@ function renderExecutiveDashboard() {
                 ${renderHexBadgesHtml(k.attributes)}
               </div>
 
-              <div style="font-size:13px;font-weight:700;color:var(--text-body)">
-                Divisi: ${escapeHtml(k.department_code)}
-              </div>
-
-              <div>
-                <strong style="font-size:16px;font-weight:700;color:${isRedCard ? 'var(--danger-text)' : 'var(--text-h1)'}">
-                  ${activeAchPct !== null ? `${activeAchPct}%` : '-'}
-                </strong>
-                <span style="font-size:13px;font-weight:600;color:var(--text-body)">
-                  (Skor Bobot: ${activeWeighted ?? '-'})
-                </span>
+              <div class="kpi-metrics-ordered">
+                <span class="kpi-dept-tag">Divisi: ${escapeHtml(k.department_code)}</span>
+                <div class="kpi-metric-cell">
+                  <span class="kpi-metric-lbl">Plan</span>
+                  <strong class="kpi-metric-val">${activePlan !== null && activePlan !== undefined ? `${activePlan} <small>${escapeHtml(k.unit || '')}</small>` : '-'}</strong>
+                </div>
+                <div class="kpi-metric-cell">
+                  <span class="kpi-metric-lbl">Actual</span>
+                  <strong class="kpi-metric-val">${activeActual !== null && activeActual !== undefined ? `${activeActual} <small>${escapeHtml(k.unit || '')}</small>` : '-'}</strong>
+                </div>
+                <div class="kpi-metric-cell">
+                  <span class="kpi-metric-lbl">Ach</span>
+                  <strong class="kpi-metric-val" style="color:${isRedCard ? 'var(--danger-text)' : 'var(--text-h1)'}">${activeAchPct !== null && activeAchPct !== undefined ? `${activeAchPct}%` : '-'}</strong>
+                </div>
+                <div class="kpi-metric-cell">
+                  <span class="kpi-metric-lbl">Bobot</span>
+                  <strong class="kpi-metric-val">${k.weight}% <small>(Skor: ${activeWeighted ?? '-'})</small></strong>
+                </div>
               </div>
 
               <div>${momHtml}</div>
@@ -1052,7 +1189,10 @@ function renderExecutiveDashboard() {
                 ${k.current.is_draft ? `<div style="font-size:11px;color:var(--warning-text);font-weight:700;margin-top:4px;text-align:center">Draft</div>` : ''}
               </div>
 
-              <div style="text-align:right">
+              <div class="kpi-card-actions-col">
+                <button type="button" class="kpi-pica-link ${hasPica ? 'has-pica' : ''}" data-pica-jump="${escapeHtml(k.id)}" title="Lompat ke Laporan Monitoring Progres PICA">
+                  ${phIcon('file-text', 'ph-icon-sm')} PICA Report
+                </button>
                 <button type="button" class="${isRedCard ? 'btn-primary' : 'btn-outline'}" data-detail-kpi="${k.id}">
                   ${phIcon('magnifying-glass')} Lihat Rincian
                 </button>
@@ -1065,6 +1205,28 @@ function renderExecutiveDashboard() {
   `;
 
   bindDetailTriggerButtons(document.getElementById('tab-dashboard'));
+
+  tableContainer.querySelectorAll('[data-pica-jump]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const targetKpiId = btn.getAttribute('data-pica-jump');
+      const sec = document.getElementById('picaMonitoringSection');
+      if (!sec) return;
+      const filterEl = document.getElementById('picaStatusFilter');
+      if (filterEl && filterEl.value !== 'ALL') {
+        filterEl.value = 'ALL';
+        renderPicaMonitoringReport(state.dashboard);
+      }
+      const row = sec.querySelector(`[data-detail-kpi="${targetKpiId}"]`);
+      if (row) {
+        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        row.classList.add('pica-row-highlight');
+        setTimeout(() => row.classList.remove('pica-row-highlight'), 2200);
+      } else {
+        sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
 }
 
 function classifyClientStatus(score, red = 85, yellow = 100) {
@@ -1277,17 +1439,17 @@ function renderSpreadsheetInputView() {
               </div>
               <div>
                 <label>3. Need Support (BOD / Departemen / Divisi / PIC Langsung) *</label>
-                <div class="support-target-chips">
-                  <button type="button" class="support-target-chip" data-kpi-id="${k.id}" data-target-prefix="[BOD / Direksi]" ${locked ? 'disabled' : ''}>BOD / Direksi</button>
-                  <button type="button" class="support-target-chip" data-kpi-id="${k.id}" data-target-prefix="[Departemen / Divisi]" ${locked ? 'disabled' : ''}>Departemen / Divisi</button>
-                  <button type="button" class="support-target-chip" data-kpi-id="${k.id}" data-target-prefix="[PIC Langsung]" ${locked ? 'disabled' : ''}>PIC Langsung</button>
-                </div>
                 <textarea
                   rows="3"
                   id="supp-${k.id}"
                   placeholder="Dukungan yang dibutuhkan dari BOD, Departemen/Divisi lain, atau PIC langsung..."
                   ${locked ? 'disabled' : ''}
                 >${escapeHtml(k.current.need_support || '')}</textarea>
+                <div class="support-target-chips" style="margin-top:6px;margin-bottom:0;">
+                  <button type="button" class="support-target-chip" data-kpi-id="${k.id}" data-target-prefix="[BOD / Direksi]" ${locked ? 'disabled' : ''}>BOD / Direksi</button>
+                  <button type="button" class="support-target-chip" data-kpi-id="${k.id}" data-target-prefix="[Departemen / Divisi]" ${locked ? 'disabled' : ''}>Departemen / Divisi</button>
+                  <button type="button" class="support-target-chip" data-kpi-id="${k.id}" data-target-prefix="[PIC Langsung]" ${locked ? 'disabled' : ''}>PIC Langsung</button>
+                </div>
                 <span class="input-error-helper" id="err-supp-${k.id}" style="display:none">
                   ${phIcon('warning-circle', 'ph-icon-sm')} Kolom Wajib Diisi Sesuai Format Standar Sebelum Submit.
                 </span>
@@ -1295,6 +1457,17 @@ function renderSpreadsheetInputView() {
             </div>
 
             <div class="mitigation-ticket-row">
+              <div>
+                <label for="pica-${k.id}">0. Kode PICA</label>
+                <input
+                  type="text"
+                  id="pica-${k.id}"
+                  class="input-control"
+                  placeholder="PICA-${escapeHtml(k.code)}-${SHORT_MONTHS[state.month - 1].toUpperCase()}"
+                  value="${escapeHtml(k.current.pica_code || '')}"
+                  ${locked ? 'disabled' : ''}
+                />
+              </div>
               <div>
                 <label for="pic-${k.id}">4. PIC Tindak Lanjut *</label>
                 <input
@@ -1332,7 +1505,7 @@ function renderSpreadsheetInputView() {
               ? hasPhaseAccess(2)
                 ? `<div class="carryover-banner">
                   <div class="carryover-banner-title">
-                    ${phIcon('clock', 'ph-icon-sm')} Pengingat Carry-Over Bulan Sebelumnya (${k.carryOverMitigations.length} Tiket Belum Closed)
+                    ${phIcon('clock', 'ph-icon-sm')} PICA yang Belum Selesai (${k.carryOverMitigations.length} Tiket Belum Closed)
                   </div>
                   ${k.carryOverMitigations
                     .map(
@@ -1633,6 +1806,7 @@ async function saveKpiRecord(kpiId, isDraft = false) {
   const probEl = document.getElementById(`prob-${kpiId}`);
   const corrEl = document.getElementById(`corr-${kpiId}`);
   const suppEl = document.getElementById(`supp-${kpiId}`);
+  const picaEl = document.getElementById(`pica-${kpiId}`);
   const picEl = document.getElementById(`pic-${kpiId}`);
   const dueEl = document.getElementById(`due-${kpiId}`);
   const statusEl = document.getElementById(`actstatus-${kpiId}`);
@@ -1640,6 +1814,7 @@ async function saveKpiRecord(kpiId, isDraft = false) {
   const problemIdentification = probEl?.value || '';
   const correctiveAction = corrEl?.value || '';
   const needSupport = suppEl?.value || '';
+  const picaCode = picaEl?.value || '';
   const actionPic = picEl?.value || '';
   const actionDueDate = dueEl?.value || '';
   const actionStatus = statusEl?.value || 'OPEN';
@@ -1668,6 +1843,7 @@ async function saveKpiRecord(kpiId, isDraft = false) {
     problemIdentification,
     correctiveAction,
     needSupport,
+    picaCode,
     actionPic,
     actionDueDate,
     actionStatus,
@@ -2205,7 +2381,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   window.addEventListener('afterprint', () => {
-    document.body.classList.remove('printing-dept-modal', 'printing-executive');
+    document.body.classList.remove('printing-dept-modal', 'printing-executive', 'printing-pica-only');
   });
 
   // One-Click Executive PDF Report (A4 Landscape)
@@ -2215,6 +2391,19 @@ document.addEventListener('DOMContentLoaded', () => {
     window.print();
     setTimeout(() => {
       document.body.classList.remove('printing-executive');
+    }, 300);
+  });
+
+  document.getElementById('picaStatusFilter')?.addEventListener('change', () => {
+    renderPicaMonitoringReport();
+  });
+
+  document.getElementById('btnPrintPicaReport')?.addEventListener('click', () => {
+    renderTabIfDirty('dashboard');
+    document.body.classList.add('printing-executive', 'printing-pica-only');
+    window.print();
+    setTimeout(() => {
+      document.body.classList.remove('printing-executive', 'printing-pica-only');
     }, 300);
   });
 

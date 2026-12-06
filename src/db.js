@@ -199,6 +199,7 @@ async function initSchema() {
       corrective_action TEXT DEFAULT '',
       need_support TEXT DEFAULT '',
       mitigation_tags TEXT DEFAULT '[]',
+      pica_code TEXT DEFAULT '',
       action_pic TEXT DEFAULT '',
       action_due_date TEXT DEFAULT '',
       action_status TEXT DEFAULT 'OPEN',
@@ -209,6 +210,7 @@ async function initSchema() {
       UNIQUE(kpi_id, period_year, period_month)
     );
 
+    ALTER TABLE kpi_monthly_records ADD COLUMN IF NOT EXISTS pica_code TEXT DEFAULT '';
     ALTER TABLE kpi_monthly_records ADD COLUMN IF NOT EXISTS action_pic TEXT DEFAULT '';
     ALTER TABLE kpi_monthly_records ADD COLUMN IF NOT EXISTS action_due_date TEXT DEFAULT '';
     ALTER TABLE kpi_monthly_records ADD COLUMN IF NOT EXISTS action_status TEXT DEFAULT 'OPEN';
@@ -1118,6 +1120,7 @@ async function getEnrichedKpis({ departmentId = null, year = 2026, month = 11 } 
       corrective_action: '',
       need_support: '',
       mitigation_tags: '[]',
+      pica_code: '',
       action_pic: '',
       action_due_date: '',
       action_status: 'OPEN',
@@ -1128,13 +1131,15 @@ async function getEnrichedKpis({ departmentId = null, year = 2026, month = 11 } 
     const carryOverMitigations = monthlyRecords
       .filter((r) => {
         const m = Number(r.period_month);
-        if (m >= Number(month)) return false;
+        if (m > Number(month)) return false;
         const st = (r.action_status || 'OPEN').toUpperCase();
         if (st === 'CLOSED') return false;
         const hasMitigation =
           r.status_color === 'RED' ||
+          String(r.problem_identification || '').trim().length > 0 ||
           String(r.corrective_action || '').trim().length > 0 ||
-          String(r.need_support || '').trim().length > 0;
+          String(r.need_support || '').trim().length > 0 ||
+          String(r.pica_code || '').trim().length > 0;
         return hasMitigation;
       })
       .map((r) => ({
@@ -1147,6 +1152,7 @@ async function getEnrichedKpis({ departmentId = null, year = 2026, month = 11 } 
         problem_identification: r.problem_identification || '',
         corrective_action: r.corrective_action || '',
         need_support: r.need_support || '',
+        pica_code: r.pica_code || '',
         action_pic: r.action_pic || kpi.leader_name || '',
         action_due_date: r.action_due_date || '',
         action_status: (r.action_status || 'OPEN').toUpperCase()
@@ -1401,6 +1407,7 @@ async function getDashboardSummary({ year = 2026, month = 11, mode = 'MONTHLY' }
         problem_identification: k.current.problem_identification || '',
         corrective_action: k.current.corrective_action || '',
         need_support: curSupport,
+        pica_code: k.current.pica_code || '',
         action_pic: k.current.action_pic || k.leader_name || '',
         action_due_date: k.current.action_due_date || '',
         action_status: k.current.action_status || 'OPEN',
@@ -1408,6 +1415,7 @@ async function getDashboardSummary({ year = 2026, month = 11, mode = 'MONTHLY' }
       });
     }
     for (const co of k.carryOverMitigations || []) {
+      if (Number(co.period_month) === Number(month) && Number(co.period_year) === Number(year)) continue;
       const coSupport = String(co.need_support || '').trim();
       if (coSupport.length > 0) {
         bodSupportRequests.push({
@@ -1426,6 +1434,7 @@ async function getDashboardSummary({ year = 2026, month = 11, mode = 'MONTHLY' }
           problem_identification: co.problem_identification || '',
           corrective_action: co.corrective_action || '',
           need_support: coSupport,
+          pica_code: co.pica_code || '',
           action_pic: co.action_pic || k.leader_name || '',
           action_due_date: co.action_due_date || '',
           action_status: co.action_status || 'OPEN',

@@ -367,6 +367,33 @@
           </div>
           <div id="escalationBoardContainer"></div>
         </div>
+
+        <!-- ROW 6: Laporan Monitoring Progres PICA (Problem Identification Corrective Action) -->
+        <div class="card pica-monitoring-card" id="picaMonitoringSection">
+          <div class="card-header">
+            <div>
+              <div class="title-with-badge">
+                <h3><svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><rect x="40" y="40" width="176" height="176" rx="12"/><line x1="88" y1="96" x2="168" y2="96"/><line x1="88" y1="136" x2="168" y2="136"/><line x1="88" y1="176" x2="136" y2="176"/></svg> Laporan Monitoring Progres PICA (Problem Identification &amp; Corrective Action)</h3>
+                <span class="micro-badge" id="picaTotalBadge">0 PICA Aktif</span>
+              </div>
+              <p>Pemantauan progres kode PICA, akar masalah, tindakan korektif, PIC, tenggat waktu, dan status penyelesaian (termasuk carry-over).</p>
+            </div>
+            <div class="filter-bar-inline">
+              <select id="picaStatusFilter" class="select-compact" aria-label="Filter Status Progres PICA">
+                <option value="ALL">Semua Status PICA</option>
+                <option value="OPEN">Open</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="CLOSED">Closed</option>
+              </select>
+              <button type="button" class="btn-secondary" id="btnPrintPicaReport" title="Cetak Laporan Monitoring PICA (A4 Landscape)">
+                <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><polyline points="64 80 64 40 192 40 192 80"/><rect x="64" y="152" width="128" height="68"/><path d="M64,176H28a8,8,0,0,1-8-8V96c0-8.84,7.76-16,17.33-16H218.67C228.24,80,236,87.16,236,96v72a8,8,0,0,1-8,8H192"/><circle cx="188" cy="116" r="10"/></svg>
+                Cetak PICA (A4)
+              </button>
+            </div>
+          </div>
+          <div id="picaSummaryStrip" class="pica-summary-strip"></div>
+          <div class="table-responsive" id="picaMonitoringTableContainer"></div>
+        </div>
       </section>
 
       <!-- =================================================================== -->
