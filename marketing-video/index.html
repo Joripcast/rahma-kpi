@@ -880,9 +880,16 @@
         return copy;
       }
 
+      const VENN_FOUR_COLORS = [
+        PALETTE.petrol,
+        PALETTE.ocean,
+        PALETTE.ice,
+        PALETTE.gold
+      ];
+
       function buildVennSceneConfig(bg, nextBg) {
         const anchors = getEdgeAnchors();
-        const remaining = shuffle(ALL_BRAND_COLORS.filter((c) => c !== bg && c !== nextBg));
+        const remaining = shuffle(VENN_FOUR_COLORS.filter((c) => c !== bg && c !== nextBg));
         const anchorIdx = Math.floor(Math.random() * anchors.length);
         const randAngle = () => Math.round(Math.random() * 320 - 160);
         return {
@@ -890,7 +897,7 @@
           nextBg,
           colorA: remaining[0],
           colorB: remaining[1],
-          color5: remaining[2],
+          color5: PALETTE.sky,
           anchorIdx,
           anchor: anchors[anchorIdx],
           rotA0: randAngle(),
@@ -913,51 +920,53 @@
       function randomizeAllVenn(useDefault = false) {
         const anchors = getEdgeAnchors();
         if (useDefault) {
+          // Every scene uses all 4 core brand colors (bg, colorA, colorB, nextBg)
+          // and chains seamlessly so every color gets equal turns across the video
           scenePlan = {
             s1: {
-              bg: PALETTE.petrol, nextBg: PALETTE.gold,
-              colorA: PALETTE.ocean, colorB: PALETTE.ice, color5: PALETTE.sky,
+              bg: PALETTE.petrol, nextBg: PALETTE.ocean,
+              colorA: PALETTE.ice, colorB: PALETTE.gold, color5: PALETTE.sky,
               anchorIdx: 0, anchor: anchors[0],
               rotA0: -28, rotA1: 19, rotB0: 64, rotB1: -14
             },
             s2: {
-              bg: PALETTE.gold, nextBg: PALETTE.ice,
-              colorA: PALETTE.petrol, colorB: PALETTE.ocean, color5: PALETTE.sky,
+              bg: PALETTE.ocean, nextBg: PALETTE.ice,
+              colorA: PALETTE.gold, colorB: PALETTE.petrol, color5: PALETTE.sky,
               anchorIdx: 1, anchor: anchors[1],
               rotA0: 155, rotA1: -38, rotB0: -22, rotB1: 82
             },
             s3: {
-              bg: PALETTE.ice, nextBg: PALETTE.petrol,
-              colorA: PALETTE.sky, colorB: PALETTE.gold, color5: PALETTE.ocean,
+              bg: PALETTE.ice, nextBg: PALETTE.gold,
+              colorA: PALETTE.petrol, colorB: PALETTE.ocean, color5: PALETTE.sky,
               anchorIdx: 2, anchor: anchors[2],
               rotA0: -12, rotA1: 35, rotB0: 18, rotB1: -88
             },
             s4: {
-              bg: PALETTE.petrol, nextBg: PALETTE.ocean,
-              colorA: PALETTE.ice, colorB: PALETTE.gold, color5: PALETTE.sky,
+              bg: PALETTE.gold, nextBg: PALETTE.petrol,
+              colorA: PALETTE.ocean, colorB: PALETTE.ice, color5: PALETTE.sky,
               anchorIdx: 1, anchor: anchors[1],
               rotA0: 24, rotA1: -42, rotB0: -32, rotB1: 68
             },
             s5: {
-              bg: PALETTE.gold, nextBg: PALETTE.ocean,
-              colorA: PALETTE.petrol, colorB: PALETTE.ice, color5: PALETTE.sky,
+              bg: PALETTE.petrol, nextBg: PALETTE.ice,
+              colorA: PALETTE.gold, colorB: PALETTE.ocean, color5: PALETTE.sky,
               anchorIdx: 3, anchor: anchors[3],
               rotA0: -24, rotA1: 36, rotB0: 18, rotB1: -52
             },
             s6: {
-              bg: PALETTE.ocean, nextBg: PALETTE.sky,
-              colorA: PALETTE.ice, colorB: PALETTE.gold, color5: PALETTE.petrol,
+              bg: PALETTE.ice, nextBg: PALETTE.ocean,
+              colorA: PALETTE.petrol, colorB: PALETTE.gold, color5: PALETTE.sky,
               anchorIdx: 2, anchor: anchors[2],
               rotA0: -18, rotA1: 42, rotB0: 26, rotB1: -64
             },
             s7: {
-              bg: PALETTE.sky, nextBg: PALETTE.petrol,
-              colorA: PALETTE.petrol, colorB: PALETTE.gold, color5: PALETTE.ice,
+              bg: PALETTE.ocean, nextBg: PALETTE.gold,
+              colorA: PALETTE.ice, colorB: PALETTE.petrol, color5: PALETTE.sky,
               anchorIdx: 0, anchor: anchors[0],
               rotA0: 30, rotA1: -28, rotB0: -45, rotB1: 48
             },
             s8: {
-              bg: PALETTE.petrol, nextBg: PALETTE.gold,
+              bg: PALETTE.gold, nextBg: PALETTE.petrol,
               colorA: PALETTE.ocean, colorB: PALETTE.ice, color5: PALETTE.sky,
               anchorIdx: 0, anchor: anchors[0],
               rotA0: -14, rotA1: -14, rotB0: 16, rotB1: 16
@@ -966,16 +975,16 @@
           return;
         }
 
-        const bgCycle = shuffle(ALL_BRAND_COLORS);
+        const c = shuffle(VENN_FOUR_COLORS);
         scenePlan = {
-          s1: buildVennSceneConfig(bgCycle[0], bgCycle[1]),
-          s2: buildVennSceneConfig(bgCycle[1], bgCycle[2]),
-          s3: buildVennSceneConfig(bgCycle[2], bgCycle[3]),
-          s4: buildVennSceneConfig(bgCycle[3], bgCycle[4]),
-          s5: buildVennSceneConfig(bgCycle[4], bgCycle[0]),
-          s6: buildVennSceneConfig(bgCycle[0], bgCycle[1]),
-          s7: buildVennSceneConfig(bgCycle[1], bgCycle[2]),
-          s8: buildVennSceneConfig(bgCycle[2], bgCycle[3])
+          s1: buildVennSceneConfig(c[0], c[1]),
+          s2: buildVennSceneConfig(c[1], c[2]),
+          s3: buildVennSceneConfig(c[2], c[3]),
+          s4: buildVennSceneConfig(c[3], c[0]),
+          s5: buildVennSceneConfig(c[0], c[2]),
+          s6: buildVennSceneConfig(c[2], c[1]),
+          s7: buildVennSceneConfig(c[1], c[3]),
+          s8: buildVennSceneConfig(c[3], c[0])
         };
       }
 

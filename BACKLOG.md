@@ -1,6 +1,6 @@
 # Backlog Fitur & Riwayat Perubahan RAHMA (Sejak 2 Desember 2026)
 
-Dokumen ini merangkum seluruh fitur baru, penyempurnaan produk, pembaruan dokumentasi, serta perangkat *marketing video* yang ditambahkan pada repositori `rahma-kpi` sejak **2 Desember 2026** hingga **4 Desember 2026** (berdasarkan riwayat commit Git dan status workspace terkini).
+Dokumen ini merangkum seluruh fitur baru, penyempurnaan produk, pembaruan dokumentasi, serta perangkat *marketing video* yang ditambahkan pada repositori `rahma-kpi` sejak **2 Desember 2026** hingga **6 Desember 2026** (berdasarkan riwayat commit Git dan status workspace terkini).
 
 ---
 
@@ -11,6 +11,7 @@ Dokumen ini merangkum seluruh fitur baru, penyempurnaan produk, pembaruan dokume
 | **2 Des 2026** | Penyempurnaan UI, *Light/Night-Comfort Dark Mode*, & *Phased Rollout* | `public/app.js`, `public/home.html`, `public/index.html`, `public/login.html`, `public/styles.css` |
 | **3 Des 2026** | Re-sorting 24 KPI & 4 Perspektif, *Target Lock & Revisi Darurat*, *BOD Support Hub*, Visualisasi Komposisi Speedometer & Heatmap Divisi, serta Pembaruan *User Manual PDF* | `src/db.js`, `src/strategic-2026-seed.js`, `app/api/kpis/[id]/target-lock/route.js`, `app/api/records/save/route.js`, `public/*`, `tests/engine.test.js`, `README.md`, `docs-manual/*` |
 | **4 Des 2026** | Pembuatan **RAHMA Brand & Marketing Video Studio** (`16:9` & `9:16`), 4 Mode Persona, Micro-UI Animasi, Web Audio BGM & SFX, Interface *Recording/Processing* `.MP4`/`.WebM`, & *CLI Deterministic Renderer* (`ffmpeg-static`) | `marketing-video/index.html`, `marketing-video/render.mjs`, `marketing-video/assets/*`, `marketing-video/out/*`, `package.json` |
+| **5–6 Des 2026** | Penyelarasan Landing Page 5 warna & wordmark vektor, Refinement UI Workspace per Role (**Role Context Strip**, topbar 1 baris, standardisasi *roundedness*), Cetak **A4 Landscape** universal anti-terpotong, serta **Dynamic Venn Background (36s / 0.5x 72s)** & rantai 4 warna merata di Video Marketing | `public/home.html`, `public/index.html`, `public/app.js`, `public/styles.css`, `marketing-video/index.html`, `marketing-video/render.mjs`, `docs-manual/*`, `README.md` |
 
 ---
 
@@ -63,3 +64,28 @@ Dokumen ini merangkum seluruh fitur baru, penyempurnaan produk, pembaruan dokume
 - **CLI Deterministic Renderer (`marketing-video/render.mjs` + `ffmpeg-static`):**
   - Menjalankan server HTTP lokal sementara agar kanvas tidak terkena *taint* CORS `file://`.
   - Merender seluruh frame secara deterministik (`0` s/d `totalFrames` pada `30fps`), menyintesis track audio `OfflineAudioContext` ke `.wav`, dan melakukan muxing `ffmpeg` (`libx264` + `aac`) ke `marketing-video/out/*.mp4`.
+
+---
+
+## 4. Pembaruan UI, Cetak A4 Universal & Dynamic Venn Background (5–6 Desember 2026)
+
+### A. Landing Page & Identitas Vektor (`public/home.html`, `public/styles.css`, `public/images/rahma-logo.svg`)
+- **Grafis Diagram Venn 5 Warna *Frosted Glass*:** Menyelaraskan latar landing page dengan palet video marketing (`#145b7f`, `#0a82bf`, `#38bdf8`, `#bae7ff`, `#ffca05`) lengkap dengan warna aksen irisan Venn, transisi kombinasi warna per batas *scroll*, serta penyesuaian kontras teks otomatis.
+- **Wordmark Vektor Resmi:** Mengaplikasikan logo vektor `rahma-logo.svg` secara konsisten di halaman landing dan workspace (dengan adaptasi warna otomatis untuk *Light* & *Night-Comfort Dark Mode*).
+
+### B. Refinement Workspace per Role, Roundedness & Cetak A4 Anti-Terpotong (`public/index.html`, `public/app.js`, `public/styles.css`)
+- **Role Context Strip (`#roleContextStrip`):** Strip ringkasan kontekstual 1 baris di atas dashboard dengan pintasan aksi cepat sesuai peran (`CPMD_ADMIN`: **Buka CPMD Tracker** & **Input / Import**; `DIV_LEADER`: skor & jumlah merah divisi sendiri + **Input & Mitigasi Divisi**; `EXECUTIVE`: ringkasan korporasi + **Tinjau Fokus Merah** & **Cetak PDF Eksekutif**).
+- **Topbar 1 Baris & Sidebar Rapi:** Merapikan kontrol topbar (`PDF Eksekutif`, `Panduan`) agar sejajar dalam 1 baris pada `1440×900`, memperbaiki pembungkusan teks `BOD Support Hub` di sidebar, serta menghapus duplikasi metrik pada kartu mini divisi.
+- **Standardisasi Roundedness:** Menyelaraskan seluruh komponen ke token `--radius-board` (`20px`), `--radius-ui` (`15px`), dan `999px` untuk *progress track* / *pill* tanpa sudut lancip.
+- **Format Cetak A4 Landscape Universal & Pemisahan Halaman:**
+  - Mengubah container utama cetak menjadi `display: block` sehingga aturan `break-before: page` (pemisahan per bagian besar / `.card` / `.detail-section-card`) dan `break-inside: avoid` (anti-terpotong pada kartu KPI, bar divisi, eskalasi, dan baris tabel) berjalan akurat di Chromium Print/PDF.
+  - Berlaku universal untuk **Dashboard Eksekutif** (`PDF Eksekutif`), **Laporan Divisi** (`body.printing-dept-modal`, otomatis aktif juga lewat `Ctrl+P`), dan **seluruh tab aktif** (CPMD Hub, Input KPI, BOD Support Hub, Atribut HEX).
+
+### C. Mode Dynamic Venn Background & Video Marketing 4 Warna (`marketing-video/index.html`, `marketing-video/render.mjs`)
+- **Dynamic Venn Background (`36s @ 30fps`, `16:9` & `9:16`):**
+  - 12 siklus berantai (*Eulerian circuit*) yang menempuh seluruh 12 kombinasi terurut `(base → intersect)` dari 4 warna inti (`#145b7f`, `#0a82bf`, `#bae7ff`, `#ffca05`) tanpa *hard cut*.
+  - *Seeded PRNG* (`mulberry32`) per siklus untuk titik asal terpisah (`32%–52%` diagonal kanvas), rotasi acak (`0–360°`), dan ekspansi penuh *edge-to-edge* (`cubic-bezier(0.25, 1, 0.5, 1)`).
+  - *Multi-pass* `source-in` / `destination-out` *geometric color-inversion wipe* pada `rahma-wordmark.png` di tengah layar (tanpa `mix-blend-mode: difference`).
+- **Dukungan Kecepatan Kustom (`--speed=0.5`) & Video Marketing:**
+  - Menambahkan argumen `--speed` di `marketing-video/render.mjs` dan mengekspor wallpaper laptop `0.5x` (`72s @ 30fps`, `1920×1080`, `rahma-venn-bg-16x9-0.5x.mp4`).
+  - Menerapkan siklus kombinasi 4 warna yang merata dan berantai ke seluruh 8 scene (`s1–s8`) Video Marketing (`rahma-full-16x9.mp4`).

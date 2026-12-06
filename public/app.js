@@ -5327,9 +5327,9 @@ function getTutorialStepsForRole(role) {
         target: '#dashScopeTabs'
       },
       {
-        title: '3. Speedometer, Heatmap & Fokus Merah',
-        body: 'Pantau skor korporat pada Speedometer terkalibrasi: Merah (<85%), Kuning (85%–100%), dan Hijau (100%–120%). Aktifkan Fokus Merah untuk menyorot KPI kritis, dan klik KPI mana pun untuk membuka Drawer Perincian 12 Bulan.',
-        target: '#corporateGaugeContainer'
+        title: '3. Role Context Strip, Speedometer & Fokus Merah',
+        body: 'Gunakan Role Context Strip di atas dashboard untuk membuka CPMD Tracker atau Input/Import dalam 1 klik. Pantau skor pada Speedometer, aktifkan Fokus Merah untuk KPI kritis, dan klik KPI mana pun untuk Drawer Perincian 12 Bulan.',
+        target: '#roleContextStrip'
       },
       {
         title: '4. Input KPI & Smart Excel Import (.xlsx)',
@@ -5372,8 +5372,8 @@ function getTutorialStepsForRole(role) {
         target: '#navRedBadge'
       },
       {
-        title: '5. Cetak Laporan Divisi & Mode Malam',
-        body: 'Klik Cetak Laporan untuk mengekspor Scorecard divisi menjadi PDF rapi siap rapat, atau aktifkan Mode Malam di tombol atas. Pratinjau fitur Fase 2 juga dapat dilihat melalui Pengaturan Akun.',
+        title: '5. Cetak Laporan A4 & Mode Malam',
+        body: 'Klik PDF Eksekutif atau Cetak Laporan Divisi untuk ekspor A4 Landscape rapi per bagian (tanpa kartu/tabel terpotong), atau aktifkan Mode Malam di bilah atas. Pratinjau fitur Fase 2 juga dapat dilihat melalui Pengaturan Akun.',
         target: '#btnExportPdf'
       }
     ];
@@ -5393,12 +5393,12 @@ function getTutorialStepsForRole(role) {
     },
     {
       title: '3. Fokus Merah & Drawer Perincian 12 Bulan',
-      body: 'Aktifkan Fokus Merah untuk menyorot indikator kritis (<85%), lalu klik kartu indikator mana pun untuk membuka Drawer Perincian 12 Bulan beserta rencana mitigasinya.',
-      target: '#btnRedSpotlight'
+      body: 'Aktifkan Fokus Merah untuk menyorot indikator kritis (<85%), atau gunakan pintasan di Role Context Strip untuk langsung meninjau eskalasi. Klik kartu indikator mana pun untuk membuka Drawer Perincian 12 Bulan.',
+      target: '#btnFocusRed'
     },
     {
-      title: '4. Mode Malam, PDF 1-Klik & Peta Jalan Fase',
-      body: 'Gunakan tombol Mode Malam untuk kenyamanan baca dan One-Click Executive PDF untuk laporan rapat direksi. Tab BOD Support Hub akan aktif penuh pada Fase 3 setelah Fase 2 selesai diterapkan.',
+      title: '4. Mode Malam, PDF A4 1-Klik & Peta Jalan Fase',
+      body: 'Gunakan Mode Malam untuk kenyamanan baca dan PDF Eksekutif untuk laporan A4 Landscape rapi per halaman (setiap bagian tidak terpotong). Tab BOD Support Hub akan aktif penuh pada Fase 3 setelah Fase 2 selesai diterapkan.',
       target: '#btnExportPdf'
     }
   ];
