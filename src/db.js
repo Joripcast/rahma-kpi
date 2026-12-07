@@ -993,10 +993,176 @@ async function initDatabase() {
       await initSchema();
       await seedInitialDataIfEmpty();
       await syncStrategic2026Catalog();
+      await syncExtendedGsiDepartments();
       await ensureUserPasswordColumn();
     })();
   }
   return initPromise;
+}
+
+async function syncExtendedGsiDepartments() {
+  const extraDepts = [
+    {
+      id: 'dept-ga',
+      code: 'GA',
+      name: 'General Affairs',
+      leader_name: 'Rini Kartika (Manager GA)',
+      description: 'Pengelolaan fasilitas kantor, aset umum, pengadaan operasional, dan layanan umum PT GSI.',
+      kpi: {
+        id: 'kpi-ga-01',
+        code: 'KPI-GA-01',
+        title: 'Facility & General Service SLA Fulfillment',
+        unit: '%',
+        target: 95,
+        actuals: [95, 96, 95.5, 96, 97, 96.5, 97, 96, 97.5, 98, 97.2],
+        attrId: 'attr-ops',
+        attrName: 'Internal Process'
+      }
+    },
+    {
+      id: 'dept-ps',
+      code: 'PS',
+      name: 'Process Solution',
+      leader_name: 'Dimas Pratama (Head of Process Solution)',
+      description: 'Optimalisasi proses bisnis, standar operasional, dan solusi rekayasa proses klien PT GSI.',
+      kpi: {
+        id: 'kpi-ps-01',
+        code: 'KPI-PS-01',
+        title: 'Business Process Improvement Implementation Rate',
+        unit: '%',
+        target: 90,
+        actuals: [88, 90, 91, 92, 91.5, 93, 94, 93.5, 95, 94.5, 96],
+        attrId: 'attr-ops',
+        attrName: 'Internal Process'
+      }
+    },
+    {
+      id: 'dept-ms',
+      code: 'MS',
+      name: 'Manpower Solution',
+      leader_name: 'Andi Wijaya (Head of Manpower Solution)',
+      description: 'Penyediaan, penempatan, dan pengelolaan tenaga kerja operasional serta teknisi ahli PT GSI.',
+      kpi: {
+        id: 'kpi-ms-01',
+        code: 'KPI-MS-01',
+        title: 'Manpower Deployment & Fulfillment SLA',
+        unit: '%',
+        target: 95,
+        actuals: [94, 95, 95.5, 96, 96.5, 95, 97, 96.8, 97.5, 98, 98.2],
+        attrId: 'attr-lg',
+        attrName: 'Learning & Growth'
+      }
+    }
+  ];
+
+  for (const d of extraDepts) {
+    await db.run(
+      `INSERT INTO departments (id, code, name, leader_name, description)
+       VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (id) DO NOTHING`,
+      d.id,
+      d.code,
+      d.name,
+      d.leader_name,
+      d.description
+    );
+
+    const existingKpis = await db.get(
+      `SELECT id FROM kpi_dictionary WHERE department_id = $1 LIMIT 1`,
+      d.id
+    );
+    if (!existingKpis) {
+      await db.run(
+        `INSERT INTO kpi_dictionary (
+           id, department_id, code, title, unit, polarity, ytd_method,
+           weight, cap_score, red_threshold, yellow_threshold, baseline_target,
+           kpi_scope, strategic_initiative, is_cla
+         ) VALUES ($1, $2, $3, $4, $5, 'MAXIMIZE', 'AVG', 100, 120, 85, 100, $6, 'DEPARTMENT', '', 0)
+         ON CONFLICT (id) DO NOTHING`,
+        d.kpi.id,
+        d.id,
+        d.kpi.code,
+        d.kpi.title,
+        d.kpi.unit,
+        d.kpi.target
+      );
+      const attrRow = await db.get(
+        `SELECT id FROM kpi_attributes WHERE id = $1 OR LOWER(name) = LOWER($2) LIMIT 1`,
+        d.kpi.attrId,
+        d.kpi.attrName
+      );
+      if (attrRow) {
+        await db.run(
+          `INSERT INTO kpi_attribute_assignments (kpi_id, attribute_id)
+           VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+          d.kpi.id,
+          attrRow.id
+        );
+      }
+      for (let m = 1; m <= 11; m++) {
+        const act = d.kpi.actuals[m - 1];
+        const ach = calculateAchievementPct(act, d.kpi.target, 'MAXIMIZE', 120);
+        const wScore = calculateWeightedScore(ach, 100);
+        const st = classifyStatusColor(ach, 85, 100);
+        await db.run(
+          `INSERT INTO kpi_monthly_records (
+             id, kpi_id, period_year, period_month, target_value, actual_value,
+             achievement_pct, weighted_score, status_color, is_draft, is_locked
+           ) VALUES ($1, $2, 2026, $3, $4, $5, $6, $7, $8, 0, $9)
+           ON CONFLICT (kpi_id, period_year, period_month) DO NOTHING`,
+          `rec-${d.kpi.id}-2026-${m}`,
+          d.kpi.id,
+          m,
+          d.kpi.target,
+          act,
+          ach,
+          wScore,
+          st,
+          m < 11 ? 1 : 0
+        );
+      }
+    }
+  }
+
+  // Realign KPIs to their most relevant GSI departments & keep every department at 100% weight
+  const kpiRealignments = [
+    // COM (100%)
+    { code: 'KPI-COM-01', deptId: 'dept-com', weight: 40 },
+    { code: 'KPI-COM-02', deptId: 'dept-com', weight: 60 },
+    // GA (100%): Karya Bakti CSR/Public Contribution + Facility SLA
+    { code: 'KPI-COM-03', deptId: 'dept-ga', weight: 30 },
+    { code: 'KPI-COM-04', deptId: 'dept-ga', weight: 30 },
+    { code: 'KPI-GA-01', deptId: 'dept-ga', weight: 40 },
+    // PS (100%): Process Improvement + Governance & Compliance + Internal Control (ICSA)
+    { code: 'KPI-PS-01', deptId: 'dept-ps', weight: 50 },
+    { code: 'KPI-OPS-04', deptId: 'dept-ps', weight: 25 },
+    { code: 'KPI-FIN-04', deptId: 'dept-ps', weight: 25 },
+    // MS (100%): Manpower Deployment SLA + Manpower Productivity Ratio
+    { code: 'KPI-MS-01', deptId: 'dept-ms', weight: 50 },
+    { code: 'KPI-OPS-03', deptId: 'dept-ms', weight: 50 },
+    // FAT (100%)
+    { code: 'KPI-FIN-01', deptId: 'dept-fin', weight: 40 },
+    { code: 'KPI-FIN-02', deptId: 'dept-fin', weight: 35 },
+    { code: 'KPI-FIN-03', deptId: 'dept-fin', weight: 25 },
+    // OPS (100%)
+    { code: 'KPI-OPS-01', deptId: 'dept-ops', weight: 35 },
+    { code: 'KPI-OPS-02', deptId: 'dept-ops', weight: 25 },
+    { code: 'KPI-OPS-05', deptId: 'dept-ops', weight: 15 },
+    { code: 'KPI-OPS-06', deptId: 'dept-ops', weight: 15 },
+    { code: 'KPI-OPS-07', deptId: 'dept-ops', weight: 10 }
+  ];
+
+  for (const r of kpiRealignments) {
+    await db.run(
+      `UPDATE kpi_dictionary SET department_id = $1, weight = $2 WHERE code = $3`,
+      r.deptId,
+      r.weight,
+      r.code
+    );
+  }
+
+  // Remove duplicate test KPI-HC-002 so HC sums cleanly to 100%
+  await db.run(`DELETE FROM kpi_dictionary WHERE code = 'KPI-HC-002'`);
 }
 
 async function authenticateUser(email, password) {
