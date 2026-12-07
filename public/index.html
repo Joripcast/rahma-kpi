@@ -333,6 +333,7 @@
               </p>
             </div>
             <div class="filter-bar-inline">
+              <input type="search" id="dashSearchInput" class="select-compact search-compact" placeholder="Cari kode, nama KPI, atau inisiatif..." aria-label="Cari KPI" />
               <select id="dashDeptFilter" class="select-compact">
                 <option value="ALL">Semua Departemen</option>
               </select>
@@ -379,6 +380,10 @@
               <p>Pemantauan progres kode PICA, akar masalah, tindakan korektif, PIC, tenggat waktu, dan status penyelesaian (termasuk carry-over).</p>
             </div>
             <div class="filter-bar-inline">
+              <input type="search" id="picaSearchInput" class="select-compact search-compact" placeholder="Cari Kode PICA, PIC, Masalah..." aria-label="Cari PICA" />
+              <select id="picaDeptFilter" class="select-compact" aria-label="Filter Departemen PICA">
+                <option value="ALL">Semua Departemen</option>
+              </select>
               <select id="picaStatusFilter" class="select-compact" aria-label="Filter Status Progres PICA">
                 <option value="ALL">Semua Status PICA</option>
                 <option value="OPEN">Open</option>
@@ -461,6 +466,17 @@
                 Import Excel (.XLSX)
               </button>
             </div>
+          </div>
+        </div>
+
+        <div id="unsavedBatchBar" class="unsaved-batch-bar" style="display:none;" aria-live="polite">
+          <div class="unsaved-batch-info">
+            <span class="unsaved-dot"></span>
+            <span id="unsavedBatchText">0 KPI memiliki perubahan belum disimpan</span>
+          </div>
+          <div class="unsaved-batch-actions">
+            <button type="button" class="btn-secondary" id="btnSaveAllDirtyDraft">Simpan Draft Semua</button>
+            <button type="button" class="btn-primary" id="btnSaveAllDirty">Simpan Semua Perubahan</button>
           </div>
         </div>
 

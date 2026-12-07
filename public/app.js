@@ -756,13 +756,43 @@ function renderRoleContextStrip(d) {
   });
 }
 
+function getPicaDueUrgencyHtml(dueDateStr, status) {
+  if (status === 'CLOSED' || !dueDateStr || dueDateStr === '-') return '';
+  const parsed = new Date(`${dueDateStr}T23:59:59`);
+  if (Number.isNaN(parsed.getTime())) return '';
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const target = new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+  const diffDays = Math.round((target.getTime() - today.getTime()) / 86400000);
+  if (diffDays < 0) {
+    return `<span class="pica-urgency-pill is-overdue">Overdue ${Math.abs(diffDays)}h</span>`;
+  }
+  if (diffDays <= 3) {
+    return `<span class="pica-urgency-pill is-soon">${diffDays === 0 ? 'Jatuh Tempo Hari Ini' : `H-${diffDays}`}</span>`;
+  }
+  return '';
+}
+
 function renderPicaMonitoringReport(d = state.dashboard) {
   const summaryEl = document.getElementById('picaSummaryStrip');
   const tableEl = document.getElementById('picaMonitoringTableContainer');
   const badgeEl = document.getElementById('picaTotalBadge');
   if (!summaryEl || !tableEl || !d) return;
 
+  const deptSel = document.getElementById('picaDeptFilter');
+  if (deptSel && Array.isArray(d.departments)) {
+    const prevDept = deptSel.value || 'ALL';
+    deptSel.innerHTML =
+      '<option value="ALL">Semua Departemen</option>' +
+      d.departments
+        .map((dept) => `<option value="${escapeHtml(dept.id)}">${escapeHtml(dept.code)} — ${escapeHtml(dept.name)}</option>`)
+        .join('');
+    deptSel.value = d.departments.some((dept) => dept.id === prevDept) ? prevDept : 'ALL';
+  }
+
+  const filterDept = deptSel?.value || 'ALL';
   const filterStatus = document.getElementById('picaStatusFilter')?.value || 'ALL';
+  const searchQuery = (document.getElementById('picaSearchInput')?.value || '').trim().toLowerCase();
   const items = [];
 
   for (const k of d.kpis || []) {
@@ -775,6 +805,8 @@ function renderPicaMonitoringReport(d = state.dashboard) {
 
     if (hasCurPica) {
       items.push({
+        recordId: cur.id || null,
+        departmentId: k.department_id,
         picaCode: String(cur.pica_code || '').trim() || `PICA-${k.code}-${SHORT_MONTHS[state.month - 1].toUpperCase()}`,
         deptCode: k.department_code,
         kpiCode: k.code,
@@ -793,6 +825,8 @@ function renderPicaMonitoringReport(d = state.dashboard) {
     for (const co of k.carryOverMitigations || []) {
       if (Number(co.period_month) === Number(state.month) && Number(co.period_year) === Number(state.year)) continue;
       items.push({
+        recordId: co.recordId || null,
+        departmentId: k.department_id,
         picaCode: String(co.pica_code || '').trim() || `PICA-${k.code}-${SHORT_MONTHS[(co.period_month || 1) - 1].toUpperCase()}`,
         deptCode: k.department_code,
         kpiCode: k.code,
@@ -824,9 +858,18 @@ function renderPicaMonitoringReport(d = state.dashboard) {
     <div class="pica-summary-pill"><span>Closed / Selesai</span><strong style="color:var(--success)">${closedCnt}</strong></div>
   `;
 
-  const filtered = filterStatus === 'ALL' ? items : items.filter((i) => i.status === filterStatus);
+  const filtered = items.filter((i) => {
+    if (filterDept !== 'ALL' && i.departmentId !== filterDept) return false;
+    if (filterStatus !== 'ALL' && i.status !== filterStatus) return false;
+    if (searchQuery) {
+      const hay = `${i.picaCode} ${i.deptCode} ${i.kpiCode} ${i.kpiTitle} ${i.pic} ${i.problem} ${i.action}`.toLowerCase();
+      if (!hay.includes(searchQuery)) return false;
+    }
+    return true;
+  });
+
   if (filtered.length === 0) {
-    tableEl.innerHTML = `<div class="empty-state">Tidak ada item PICA untuk filter status ini.</div>`;
+    tableEl.innerHTML = `<div class="empty-state">Tidak ada item PICA untuk filter/pencarian ini.</div>`;
     return;
   }
 
@@ -837,6 +880,17 @@ function renderPicaMonitoringReport(d = state.dashboard) {
           const stClass = item.status === 'CLOSED' ? 'GREEN' : item.status === 'IN_PROGRESS' ? 'YELLOW' : 'RED';
           const stLabel = item.status === 'CLOSED' ? 'Closed' : item.status === 'IN_PROGRESS' ? 'In Progress' : 'Open';
           const accentColor = item.status === 'CLOSED' ? '#16a34a' : item.status === 'IN_PROGRESS' ? '#f68400' : '#dc2626';
+          const urgencyHtml = getPicaDueUrgencyHtml(item.dueDate, item.status);
+          const canEditStatus =
+            item.recordId &&
+            (state.role === 'CPMD_ADMIN' || (state.role === 'DIV_LEADER' && item.departmentId === state.departmentId));
+          const statusControlHtml = canEditStatus
+            ? `<select class="pica-inline-status-select status-${stClass}" data-pica-record-id="${escapeHtml(item.recordId)}" aria-label="Ubah Status ${escapeHtml(item.picaCode)}">
+                <option value="OPEN" ${item.status === 'OPEN' ? 'selected' : ''}>Open</option>
+                <option value="IN_PROGRESS" ${item.status === 'IN_PROGRESS' ? 'selected' : ''}>In Progress</option>
+                <option value="CLOSED" ${item.status === 'CLOSED' ? 'selected' : ''}>Closed</option>
+              </select>`
+            : `<span class="status-pill status-${stClass}">${stLabel}</span>`;
           return `
             <article class="pica-item-card is-clickable" data-detail-kpi="${escapeHtml(item.kpiId)}" title="Klik untuk membuka Drawer Perincian 12 Bulan">
               <div class="kpi-left-accent-bar" style="background:${accentColor}"></div>
@@ -845,10 +899,11 @@ function renderPicaMonitoringReport(d = state.dashboard) {
                   <div class="pica-card-meta-row">
                     <span class="pica-code-badge">${escapeHtml(item.picaCode)}</span>
                     <span class="pica-period-tag">${escapeHtml(item.periodLabel)}${item.isCarryOver ? ' • Carry-Over' : ''}</span>
+                    ${urgencyHtml}
                   </div>
                   <div class="pica-card-kpi-title">${escapeHtml(item.deptCode)} • ${escapeHtml(item.kpiCode)} — ${escapeHtml(item.kpiTitle)}</div>
                 </div>
-                <span class="status-pill status-${stClass}">${stLabel}</span>
+                ${statusControlHtml}
               </div>
               <div class="pica-card-body">
                 <div class="pica-card-box">
@@ -874,6 +929,31 @@ function renderPicaMonitoringReport(d = state.dashboard) {
         .join('')}
     </div>
   `;
+
+  tableEl.querySelectorAll('.pica-inline-status-select').forEach((sel) => {
+    sel.addEventListener('click', (e) => e.stopPropagation());
+    sel.addEventListener('change', async (e) => {
+      e.stopPropagation();
+      const recordId = sel.dataset.picaRecordId;
+      const actionStatus = sel.value;
+      try {
+        const res = await fetch('/api/records/action-status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ recordId, actionStatus })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || 'Gagal memperbarui status PICA.', true);
+          return;
+        }
+        showToast(data.message || 'Status PICA diperbarui.');
+        await refreshDashboardData();
+      } catch (_err) {
+        showToast('Gagal menghubungi server untuk memperbarui status PICA.', true);
+      }
+    });
+  });
 }
 
 function renderExecutiveDashboard() {
@@ -1105,6 +1185,13 @@ function renderExecutiveDashboard() {
     filteredKpis = filteredKpis.filter((k) => {
       const st = state.mode === 'YTD' ? k.ytd.ytdStatusColor : k.current.status_color;
       return st === 'RED' || k.current.status_color === 'RED';
+    });
+  }
+  const dashQuery = (document.getElementById('dashSearchInput')?.value || '').trim().toLowerCase();
+  if (dashQuery) {
+    filteredKpis = filteredKpis.filter((k) => {
+      const hay = `${k.code} ${k.title} ${k.strategic_initiative || ''} ${k.department_code || ''}`.toLowerCase();
+      return hay.includes(dashQuery);
     });
   }
 
@@ -1792,14 +1879,71 @@ function bindSpreadsheetInputEvents() {
 
   bindDetailTriggerButtons(document.getElementById('tab-input'));
 
-  document.querySelectorAll('#tab-input .escalation-grid textarea').forEach((ta) => {
-    ta.addEventListener('input', () => {
-      state.hasUnsavedInputChanges = true;
+  const dirtyKpiIds = state.dirtyKpiIds || (state.dirtyKpiIds = new Set());
+  document.querySelectorAll('#tab-input .kpi-input-row-card').forEach((cardEl) => {
+    const kId = cardEl.id.replace('row-card-', '');
+    cardEl.classList.toggle('is-dirty-card', dirtyKpiIds.has(kId));
+    cardEl.querySelectorAll('input, textarea, select').forEach((ctrl) => {
+      const evtName = ctrl.tagName === 'SELECT' || ctrl.type === 'date' ? 'change' : 'input';
+      ctrl.addEventListener(evtName, () => {
+        markKpiDirty(kId);
+      });
     });
   });
+  updateUnsavedBatchBar();
 }
 
-async function saveKpiRecord(kpiId, isDraft = false) {
+function updateUnsavedBatchBar() {
+  const dirty = state.dirtyKpiIds || new Set();
+  state.hasUnsavedInputChanges = dirty.size > 0;
+  const bar = document.getElementById('unsavedBatchBar');
+  const txt = document.getElementById('unsavedBatchText');
+  if (!bar) return;
+  if (dirty.size === 0) {
+    bar.style.display = 'none';
+    return;
+  }
+  bar.style.display = 'flex';
+  if (txt) {
+    txt.textContent = `${dirty.size} KPI memiliki perubahan belum disimpan`;
+  }
+}
+
+function markKpiDirty(kpiId) {
+  if (!state.dirtyKpiIds) state.dirtyKpiIds = new Set();
+  state.dirtyKpiIds.add(kpiId);
+  document.getElementById(`row-card-${kpiId}`)?.classList.add('is-dirty-card');
+  updateUnsavedBatchBar();
+}
+
+function clearKpiDirty(kpiId) {
+  if (!state.dirtyKpiIds) return;
+  state.dirtyKpiIds.delete(kpiId);
+  document.getElementById(`row-card-${kpiId}`)?.classList.remove('is-dirty-card');
+  updateUnsavedBatchBar();
+}
+
+async function saveAllDirtyKpis(isDraft = false) {
+  const ids = Array.from(state.dirtyKpiIds || []);
+  if (ids.length === 0) return;
+  let okCount = 0;
+  let failCount = 0;
+  for (const id of ids) {
+    const ok = await saveKpiRecord(id, isDraft, { silent: true, skipRefresh: true });
+    if (ok) okCount += 1;
+    else failCount += 1;
+  }
+  if (okCount > 0) {
+    await refreshDashboardData();
+  }
+  if (failCount === 0) {
+    showToast(`${okCount} KPI berhasil disimpan sekaligus.`);
+  } else {
+    showToast(`${okCount} KPI tersimpan, ${failCount} KPI perlu melengkapi Gerbang Mitigasi (<85%).`, true);
+  }
+}
+
+async function saveKpiRecord(kpiId, isDraft = false, opts = {}) {
   const card = document.getElementById(`row-card-${kpiId}`);
   const targetValue = card.querySelector('.target-input').value;
   const actualValue = card.querySelector('.actual-input').value;
@@ -1897,12 +2041,14 @@ async function saveKpiRecord(kpiId, isDraft = false) {
     const errMsg = data.validationErrors
       ? `${data.error}\n• ${data.validationErrors.join('\n• ')}`
       : data.error;
-    showToast(errMsg, true);
-    return;
+    if (!opts.silent) showToast(errMsg, true);
+    return false;
   }
 
-  showToast(data.message, false);
-  await refreshDashboardData();
+  clearKpiDirty(kpiId);
+  if (!opts.silent) showToast(data.message, false);
+  if (!opts.skipRefresh) await refreshDashboardData();
+  return true;
 }
 
 // ============================================================================
@@ -2394,8 +2540,30 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 300);
   });
 
+  document.getElementById('dashSearchInput')?.addEventListener('input', () => {
+    renderExecutiveDashboard();
+  });
+
   document.getElementById('picaStatusFilter')?.addEventListener('change', () => {
     renderPicaMonitoringReport();
+  });
+
+  document.getElementById('picaDeptFilter')?.addEventListener('change', () => {
+    renderPicaMonitoringReport();
+  });
+
+  document.getElementById('picaSearchInput')?.addEventListener('input', () => {
+    renderPicaMonitoringReport();
+  });
+
+  document.getElementById('btnSaveAllDirty')?.addEventListener('click', () => saveAllDirtyKpis(false));
+  document.getElementById('btnSaveAllDirtyDraft')?.addEventListener('click', () => saveAllDirtyKpis(true));
+
+  window.addEventListener('beforeunload', (e) => {
+    if (state.dirtyKpiIds && state.dirtyKpiIds.size > 0) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
   });
 
   document.getElementById('btnPrintPicaReport')?.addEventListener('click', () => {

@@ -3119,6 +3119,110 @@ html[data-theme="dark"] .kpi-row-main>div:first-child {
   white-space: nowrap;
 }
 
+.search-compact {
+  min-width: 220px;
+  background-image: none !important;
+  padding-right: 12px !important;
+}
+
+.unsaved-batch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+  border-radius: var(--radius-board);
+  background: rgba(254, 243, 199, 0.85);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  border: 1.5px solid rgba(245, 158, 11, 0.55);
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 136px;
+  z-index: 25;
+}
+
+.unsaved-batch-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #92400e;
+}
+
+.unsaved-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #f59e0b;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22);
+}
+
+.unsaved-batch-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kpi-input-row-card.is-dirty-card {
+  border-color: #f59e0b !important;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2), var(--shadow-sm) !important;
+}
+
+.pica-urgency-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pica-urgency-pill.is-overdue {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+.pica-urgency-pill.is-soon {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.pica-inline-status-select {
+  padding: 4px 26px 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1.5px solid var(--border-color);
+  background-color: #ffffff;
+  color: var(--text-h1);
+}
+
+.pica-inline-status-select.status-RED {
+  background-color: var(--danger-pill-bg);
+  color: var(--danger-text);
+  border-color: var(--danger-border);
+}
+
+.pica-inline-status-select.status-YELLOW {
+  background-color: var(--warning-pill-bg);
+  color: var(--warning-text);
+  border-color: var(--warning-border);
+}
+
+.pica-inline-status-select.status-GREEN {
+  background-color: var(--success-pill-bg);
+  color: var(--success-text);
+  border-color: var(--success-border);
+}
+
 .pica-cards-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3232,7 +3336,111 @@ html[data-theme="dark"] .kpi-row-main>div:first-child {
 }
 
 @media (max-width: 1100px) {
-  .pica-cards-grid {
+  .search-compact {
+  min-width: 220px;
+  background-image: none !important;
+  padding-right: 12px !important;
+}
+
+.unsaved-batch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+  border-radius: var(--radius-board);
+  background: rgba(254, 243, 199, 0.85);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  border: 1.5px solid rgba(245, 158, 11, 0.55);
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 136px;
+  z-index: 25;
+}
+
+.unsaved-batch-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #92400e;
+}
+
+.unsaved-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #f59e0b;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22);
+}
+
+.unsaved-batch-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kpi-input-row-card.is-dirty-card {
+  border-color: #f59e0b !important;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2), var(--shadow-sm) !important;
+}
+
+.pica-urgency-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pica-urgency-pill.is-overdue {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+.pica-urgency-pill.is-soon {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.pica-inline-status-select {
+  padding: 4px 26px 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1.5px solid var(--border-color);
+  background-color: #ffffff;
+  color: var(--text-h1);
+}
+
+.pica-inline-status-select.status-RED {
+  background-color: var(--danger-pill-bg);
+  color: var(--danger-text);
+  border-color: var(--danger-border);
+}
+
+.pica-inline-status-select.status-YELLOW {
+  background-color: var(--warning-pill-bg);
+  color: var(--warning-text);
+  border-color: var(--warning-border);
+}
+
+.pica-inline-status-select.status-GREEN {
+  background-color: var(--success-pill-bg);
+  color: var(--success-text);
+  border-color: var(--success-border);
+}
+
+.pica-cards-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -5535,6 +5743,15 @@ html[data-theme="dark"] .pica-card-footer {
   border-top-color: rgba(148, 163, 184, 0.16);
 }
 
+html[data-theme="dark"] .unsaved-batch-bar {
+  background: rgba(120, 53, 15, 0.78);
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+html[data-theme="dark"] .unsaved-batch-info {
+  color: #fde68a;
+}
+
 html[data-theme="dark"] .pica-code-badge {
   background: rgba(56, 189, 248, 0.16);
   color: #7dd3fc;
@@ -5582,6 +5799,15 @@ html[data-theme="dark"] .pica-card-box {
 
 html[data-theme="dark"] .pica-card-footer {
   border-top-color: rgba(148, 163, 184, 0.16);
+}
+
+html[data-theme="dark"] .unsaved-batch-bar {
+  background: rgba(120, 53, 15, 0.78);
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+html[data-theme="dark"] .unsaved-batch-info {
+  color: #fde68a;
 }
 
 html[data-theme="dark"] .pica-code-badge {
