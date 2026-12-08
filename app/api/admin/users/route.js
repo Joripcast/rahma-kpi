@@ -10,7 +10,7 @@ export async function GET(req) {
     if (errorResponse) return errorResponse;
 
     const users = await db.all(
-      `SELECT u.id, u.department_id, u.name, u.email, u.role, u.title, u.created_at,
+      `SELECT u.id, u.department_id, u.name, u.email, u.role, u.title,
               d.code AS department_code, d.name AS department_name
        FROM users u
        LEFT JOIN departments d ON d.id = u.department_id

@@ -134,7 +134,7 @@ const { buildKpiExcelTemplateBuffer, validateExcelImportRows } = require('../src
   const attrs = await getAllAttributes();
   assert.ok(attrs.length >= 10, 'Seeded HEX attributes should exist in PostgreSQL');
   const summary = await getDashboardSummary({ year: 2026, month: 11, mode: 'MONTHLY' });
-  assert.ok(summary.departments.length >= 8);
+  assert.ok(summary.departments.length >= 7);
   assert.ok(summary.redEscalations.length >= 3);
   console.log('✅ [PASS] PostgreSQL Database Integration (rahma_kpi)');
 

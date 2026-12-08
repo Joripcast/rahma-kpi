@@ -1015,22 +1015,45 @@ async function initDatabase() {
 }
 
 async function syncExtendedGsiDepartments() {
+  // Rename COM -> MKT (Marketing) and merge HC + GA -> HCGA (Human Capital & General Affairs)
+  await db.run(
+    `UPDATE departments SET code = 'MKT', name = 'Marketing', leader_name = 'Ratna Dewi (GM Marketing)' WHERE id = 'dept-com'`
+  );
+  await db.run(
+    `UPDATE departments SET code = 'HCGA', name = 'Human Capital & General Affairs', leader_name = 'Siti Rahmawati (GM HC & GA)', description = 'Pengembangan SDM, keselamatan kerja (HSE), layanan umum (GA), dan kontribusi sosial PT GSI.' WHERE id = 'dept-hc'`
+  );
+
   const extraDepts = [
     {
-      id: 'dept-ga',
-      code: 'GA',
-      name: 'General Affairs',
-      leader_name: 'Rini Kartika (Manager GA)',
-      description: 'Pengelolaan fasilitas kantor, aset umum, pengadaan operasional, dan layanan umum PT GSI.',
+      id: 'dept-scs',
+      code: 'SCS',
+      name: 'Sales & Commercial Solution',
+      leader_name: 'Rendra Pratama (GM Sales)',
+      description: 'Akuisisi kontrak B2B, konversi pipeline penjualan, dan perluasan pelanggan Non-AHEMCE PT GSI.',
       kpi: {
-        id: 'kpi-ga-01',
-        code: 'KPI-GA-01',
-        title: 'Facility & General Service SLA Fulfillment',
+        id: 'kpi-scs-01',
+        code: 'KPI-SCS-01',
+        title: 'B2B Sales Pipeline & Contract Closing Rate',
         unit: '%',
-        target: 95,
-        actuals: [95, 96, 95.5, 96, 97, 96.5, 97, 96, 97.5, 98, 97.2],
-        attrId: 'attr-ops',
-        attrName: 'Internal Process'
+        target: 90,
+        actuals: [88, 90, 91, 92, 90.5, 93, 94, 92.5, 95, 94, 96],
+        attrId: 'attr-cust',
+        attrName: 'Customer'
+      }
+    },
+    {
+      id: 'dept-mkt-extra',
+      targetDeptId: 'dept-com',
+      skipDeptInsert: true,
+      kpi: {
+        id: 'kpi-mkt-01',
+        code: 'KPI-MKT-01',
+        title: 'Marketing Qualified Lead & Brand Engagement Rate',
+        unit: '%',
+        target: 90,
+        actuals: [89, 91, 90, 92, 93, 91.5, 94, 93, 95, 94.5, 95.2],
+        attrId: 'attr-cust',
+        attrName: 'Customer'
       }
     },
     {
@@ -1070,22 +1093,26 @@ async function syncExtendedGsiDepartments() {
   ];
 
   for (const d of extraDepts) {
-    await db.run(
-      `INSERT INTO departments (id, code, name, leader_name, description)
-       VALUES ($1, $2, $3, $4, $5)
-       ON CONFLICT (id) DO NOTHING`,
-      d.id,
-      d.code,
-      d.name,
-      d.leader_name,
-      d.description
-    );
+    const targetDeptId = d.targetDeptId || d.id;
+    if (!d.skipDeptInsert) {
+      await db.run(
+        `INSERT INTO departments (id, code, name, leader_name, description)
+         VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT (id) DO NOTHING`,
+        d.id,
+        d.code,
+        d.name,
+        d.leader_name,
+        d.description
+      );
+    }
 
-    const existingKpis = await db.get(
-      `SELECT id FROM kpi_dictionary WHERE department_id = $1 LIMIT 1`,
-      d.id
+    const existingKpi = await db.get(
+      `SELECT id FROM kpi_dictionary WHERE id = $1 OR code = $2 LIMIT 1`,
+      d.kpi.id,
+      d.kpi.code
     );
-    if (!existingKpis) {
+    if (!existingKpi) {
       await db.run(
         `INSERT INTO kpi_dictionary (
            id, department_id, code, title, unit, polarity, ytd_method,
@@ -1094,7 +1121,7 @@ async function syncExtendedGsiDepartments() {
          ) VALUES ($1, $2, $3, $4, $5, 'MAXIMIZE', 'AVG', 100, 120, 85, 100, $6, 'DEPARTMENT', '', 0)
          ON CONFLICT (id) DO NOTHING`,
         d.kpi.id,
-        d.id,
+        targetDeptId,
         d.kpi.code,
         d.kpi.title,
         d.kpi.unit,
@@ -1140,30 +1167,38 @@ async function syncExtendedGsiDepartments() {
 
   // Realign KPIs to their most relevant GSI departments & keep every department at 100% weight
   const kpiRealignments = [
-    // COM (100%)
-    { code: 'KPI-COM-01', deptId: 'dept-com', weight: 40 },
-    { code: 'KPI-COM-02', deptId: 'dept-com', weight: 60 },
-    // GA (100%): Karya Bakti CSR/Public Contribution + Facility SLA
-    { code: 'KPI-COM-03', deptId: 'dept-ga', weight: 30 },
-    { code: 'KPI-COM-04', deptId: 'dept-ga', weight: 30 },
-    { code: 'KPI-GA-01', deptId: 'dept-ga', weight: 40 },
-    // PS (100%): Process Improvement + Governance & Compliance + Internal Control (ICSA)
-    { code: 'KPI-PS-01', deptId: 'dept-ps', weight: 50 },
-    { code: 'KPI-OPS-04', deptId: 'dept-ps', weight: 25 },
-    { code: 'KPI-FIN-04', deptId: 'dept-ps', weight: 25 },
+    // MKT (100%): Customer Satisfaction + Marketing Qualified Lead
+    { code: 'KPI-COM-01', deptId: 'dept-com', weight: 50 },
+    { code: 'KPI-MKT-01', deptId: 'dept-com', weight: 50 },
+    // SCS (100%): New Customer Non-AHEMCE + B2B Sales Pipeline & Closing Rate
+    { code: 'KPI-COM-02', deptId: 'dept-scs', weight: 50 },
+    { code: 'KPI-SCS-01', deptId: 'dept-scs', weight: 50 },
+    // HCGA (100%): HC (60%) + GA/CSR (20%) + HSE/ESG AFR/AGC/AFC (20%)
+    { code: 'KPI-HC-01', deptId: 'dept-hc', weight: 10 },
+    { code: 'KPI-HC-02', deptId: 'dept-hc', weight: 10 },
+    { code: 'KPI-HC-03', deptId: 'dept-hc', weight: 10 },
+    { code: 'KPI-HC-04', deptId: 'dept-hc', weight: 10 },
+    { code: 'KPI-HC-05', deptId: 'dept-hc', weight: 10 },
+    { code: 'KPI-HC-06', deptId: 'dept-hc', weight: 10 },
+    { code: 'KPI-COM-03', deptId: 'dept-hc', weight: 5 },
+    { code: 'KPI-COM-04', deptId: 'dept-hc', weight: 5 },
+    { code: 'KPI-GA-01', deptId: 'dept-hc', weight: 10 },
+    { code: 'KPI-OPS-01', deptId: 'dept-hc', weight: 10 },
+    { code: 'KPI-OPS-05', deptId: 'dept-hc', weight: 5 },
+    { code: 'KPI-OPS-06', deptId: 'dept-hc', weight: 5 },
+    // PS (100%): Process Improvement + Productivity Asset + Governance & Compliance + ICSA + ACMS
+    { code: 'KPI-PS-01', deptId: 'dept-ps', weight: 30 },
+    { code: 'KPI-OPS-02', deptId: 'dept-ps', weight: 25 },
+    { code: 'KPI-OPS-04', deptId: 'dept-ps', weight: 20 },
+    { code: 'KPI-FIN-04', deptId: 'dept-ps', weight: 15 },
+    { code: 'KPI-OPS-07', deptId: 'dept-ps', weight: 10 },
     // MS (100%): Manpower Deployment SLA + Manpower Productivity Ratio
     { code: 'KPI-MS-01', deptId: 'dept-ms', weight: 50 },
     { code: 'KPI-OPS-03', deptId: 'dept-ms', weight: 50 },
     // FAT (100%)
     { code: 'KPI-FIN-01', deptId: 'dept-fin', weight: 40 },
     { code: 'KPI-FIN-02', deptId: 'dept-fin', weight: 35 },
-    { code: 'KPI-FIN-03', deptId: 'dept-fin', weight: 25 },
-    // OPS (100%)
-    { code: 'KPI-OPS-01', deptId: 'dept-ops', weight: 35 },
-    { code: 'KPI-OPS-02', deptId: 'dept-ops', weight: 25 },
-    { code: 'KPI-OPS-05', deptId: 'dept-ops', weight: 15 },
-    { code: 'KPI-OPS-06', deptId: 'dept-ops', weight: 15 },
-    { code: 'KPI-OPS-07', deptId: 'dept-ops', weight: 10 }
+    { code: 'KPI-FIN-03', deptId: 'dept-fin', weight: 25 }
   ];
 
   for (const r of kpiRealignments) {
@@ -1174,6 +1209,11 @@ async function syncExtendedGsiDepartments() {
       r.code
     );
   }
+
+  // Reassign any users from merged dept-ga / removed dept-ops and delete dept-ga & dept-ops
+  await db.run(`UPDATE users SET department_id = 'dept-hc' WHERE department_id = 'dept-ga'`);
+  await db.run(`UPDATE users SET department_id = 'dept-ps' WHERE department_id = 'dept-ops'`);
+  await db.run(`DELETE FROM departments WHERE id IN ('dept-ga', 'dept-ops')`);
 
   // Ensure GA, PS, MS KPIs have perspective attributes assigned and recompute weighted_score after weight changes
   const extraAttrBindings = [
@@ -1210,8 +1250,16 @@ async function syncExtendedGsiDepartments() {
   // Seed default Division Leader accounts for GA, PS, and MS
   const extraUsers = [
     {
+      id: 'usr-scs',
+      department_id: 'dept-scs',
+      name: 'Rendra Pratama (GM Sales)',
+      email: 'rendra.scs@gsi.co.id',
+      role: 'DIV_LEADER',
+      title: 'GM Sales & Commercial Solution'
+    },
+    {
       id: 'usr-ga',
-      department_id: 'dept-ga',
+      department_id: 'dept-hc',
       name: 'Rini Kartika (Manager GA)',
       email: 'rini.ga@gsi.co.id',
       role: 'DIV_LEADER',
