@@ -217,6 +217,20 @@ async function initSchema() {
 
     CREATE INDEX IF NOT EXISTS idx_records_period ON kpi_monthly_records(period_year, period_month);
     CREATE INDEX IF NOT EXISTS idx_kpi_dept ON kpi_dictionary(department_id, fiscal_year);
+
+    CREATE TABLE IF NOT EXISTS audit_logs (
+      id TEXT PRIMARY KEY,
+      actor_id TEXT,
+      actor_name TEXT NOT NULL,
+      actor_role TEXT NOT NULL,
+      action TEXT NOT NULL,
+      entity_type TEXT NOT NULL,
+      entity_id TEXT,
+      summary TEXT NOT NULL,
+      details_json TEXT DEFAULT '{}',
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP::TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs(created_at DESC);
   `);
 }
 
@@ -1161,8 +1175,80 @@ async function syncExtendedGsiDepartments() {
     );
   }
 
+  // Ensure GA, PS, MS KPIs have perspective attributes assigned and recompute weighted_score after weight changes
+  const extraAttrBindings = [
+    { kpiCode: 'KPI-GA-01', attrId: 'attr-ops', attrName: 'Internal Process' },
+    { kpiCode: 'KPI-PS-01', attrId: 'attr-ops', attrName: 'Internal Process' },
+    { kpiCode: 'KPI-MS-01', attrId: 'attr-lg', attrName: 'Learning & Growth' }
+  ];
+  for (const b of extraAttrBindings) {
+    const kRow = await db.get(`SELECT id FROM kpi_dictionary WHERE code = $1 LIMIT 1`, b.kpiCode);
+    const aRow = await db.get(
+      `SELECT id FROM kpi_attributes WHERE id = $1 OR LOWER(name) = LOWER($2) LIMIT 1`,
+      b.attrId,
+      b.attrName
+    );
+    if (kRow && aRow) {
+      await db.run(
+        `INSERT INTO kpi_attribute_assignments (kpi_id, attribute_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+        kRow.id,
+        aRow.id
+      );
+    }
+  }
+
+  await db.run(`
+    UPDATE kpi_monthly_records r
+    SET weighted_score = ROUND(((r.achievement_pct * k.weight) / 100.0)::numeric, 2)
+    FROM kpi_dictionary k
+    WHERE r.kpi_id = k.id AND r.achievement_pct IS NOT NULL
+  `);
+
   // Remove duplicate test KPI-HC-002 so HC sums cleanly to 100%
   await db.run(`DELETE FROM kpi_dictionary WHERE code = 'KPI-HC-002'`);
+
+  // Seed default Division Leader accounts for GA, PS, and MS
+  const extraUsers = [
+    {
+      id: 'usr-ga',
+      department_id: 'dept-ga',
+      name: 'Rini Kartika (Manager GA)',
+      email: 'rini.ga@gsi.co.id',
+      role: 'DIV_LEADER',
+      title: 'Manager General Affairs'
+    },
+    {
+      id: 'usr-ps',
+      department_id: 'dept-ps',
+      name: 'Dimas Pratama (Head of Process Solution)',
+      email: 'dimas.ps@gsi.co.id',
+      role: 'DIV_LEADER',
+      title: 'Head of Process Solution'
+    },
+    {
+      id: 'usr-ms',
+      department_id: 'dept-ms',
+      name: 'Andi Wijaya (Head of Manpower Solution)',
+      email: 'andi.ms@gsi.co.id',
+      role: 'DIV_LEADER',
+      title: 'Head of Manpower Solution'
+    }
+  ];
+  const defaultHash = hashPassword('rahma2026');
+  for (const u of extraUsers) {
+    await db.run(
+      `INSERT INTO users (id, department_id, name, email, role, title, password_hash)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       ON CONFLICT (email) DO NOTHING`,
+      u.id,
+      u.department_id,
+      u.name,
+      u.email,
+      u.role,
+      u.title,
+      defaultHash
+    );
+  }
 }
 
 async function authenticateUser(email, password) {
@@ -1673,6 +1759,38 @@ async function getDashboardSummary({ year = 2026, month = 11, mode = 'MONTHLY' }
   };
 }
 
+async function logAudit({ actor, action, entityType, entityId = '', summary, details = {} }) {
+  try {
+    const id = `aud-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    await db.run(
+      `INSERT INTO audit_logs (id, actor_id, actor_name, actor_role, action, entity_type, entity_id, summary, details_json)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      id,
+      actor?.id || 'system',
+      actor?.name || 'System',
+      actor?.role || 'SYSTEM',
+      action,
+      entityType,
+      String(entityId || ''),
+      summary,
+      JSON.stringify(details || {})
+    );
+  } catch (_err) {
+    // Non-fatal audit logging
+  }
+}
+
+async function getAuditLogs(limit = 100) {
+  const safeLimit = Math.max(1, Math.min(300, Number(limit) || 100));
+  return db.all(
+    `SELECT id, actor_id, actor_name, actor_role, action, entity_type, entity_id, summary, details_json, created_at
+     FROM audit_logs
+     ORDER BY created_at DESC
+     LIMIT $1`,
+    safeLimit
+  );
+}
+
 module.exports = {
   db,
   pool,
@@ -1684,5 +1802,7 @@ module.exports = {
   computeHexAccentMeta,
   hashPassword,
   verifyPassword,
-  authenticateUser
+  authenticateUser,
+  logAudit,
+  getAuditLogs
 };

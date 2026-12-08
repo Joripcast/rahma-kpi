@@ -2057,6 +2057,7 @@ async function saveKpiRecord(kpiId, isDraft = false, opts = {}) {
 function renderCpmdHubView() {
   const d = state.dashboard;
   const tracker = d.submissionTracker;
+  loadAdminUsersAndAudit();
 
   document.getElementById('trackerProgressBadge').textContent =
     `${tracker.submittedCount}/${tracker.totalDepartments} Divisi Selesai Submit Final`;
@@ -2278,6 +2279,126 @@ async function handleDeleteKpi(kpiId) {
   await refreshDashboardData();
 }
 
+async function loadAdminUsersAndAudit() {
+  const usersCard = document.getElementById('adminUsersCard');
+  const auditCard = document.getElementById('adminAuditCard');
+  if (state.role !== 'CPMD_ADMIN') {
+    if (usersCard) usersCard.style.display = 'none';
+    if (auditCard) auditCard.style.display = 'none';
+    return;
+  }
+  if (usersCard) usersCard.style.display = '';
+  if (auditCard) auditCard.style.display = '';
+
+  const deptSel = document.getElementById('newUserDept');
+  if (deptSel && state.dashboard?.departments) {
+    deptSel.innerHTML = state.dashboard.departments
+      .map((d) => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.code)} — ${escapeHtml(d.name)}</option>`)
+      .join('');
+  }
+
+  try {
+    const [uRes, aRes] = await Promise.all([
+      fetch('/api/admin/users'),
+      fetch('/api/admin/audit-logs?limit=60')
+    ]);
+    const uData = uRes.ok ? await uRes.json() : { users: [] };
+    const aData = aRes.ok ? await aRes.json() : { logs: [] };
+
+    const usersBox = document.getElementById('adminUsersTableContainer');
+    if (usersBox) {
+      usersBox.innerHTML = `
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Nama</th>
+              <th>Email</th>
+              <th>Peran (RBAC)</th>
+              <th>Departemen</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${(uData.users || [])
+              .map(
+                (u) => `
+              <tr>
+                <td><strong>${escapeHtml(u.name)}</strong></td>
+                <td>${escapeHtml(u.email)}</td>
+                <td><span class="micro-badge">${escapeHtml(u.role)}</span></td>
+                <td>${u.department_code ? `${escapeHtml(u.department_code)} — ${escapeHtml(u.department_name || '')}` : 'Semua (Korporat)'}</td>
+                <td>
+                  <button type="button" class="btn-secondary btn-reset-user-pw" data-user-id="${escapeHtml(u.id)}" data-user-email="${escapeHtml(u.email)}">
+                    Reset Sandi
+                  </button>
+                </td>
+              </tr>`
+              )
+              .join('')}
+          </tbody>
+        </table>
+      `;
+      usersBox.querySelectorAll('.btn-reset-user-pw').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const userId = btn.dataset.userId;
+          const email = btn.dataset.userEmail;
+          const newPassword = window.prompt(`Masukkan kata sandi baru untuk ${email} (minimal 6 karakter):`);
+          if (!newPassword) return;
+          const res = await fetch('/api/admin/users', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'RESET_PASSWORD', userId, newPassword })
+          });
+          const d = await res.json();
+          if (!res.ok) {
+            showToast(d.error || 'Gagal mereset sandi.', true);
+            return;
+          }
+          showToast(d.message);
+          await loadAdminUsersAndAudit();
+        });
+      });
+    }
+
+    const auditBox = document.getElementById('adminAuditTableContainer');
+    if (auditBox) {
+      const logs = aData.logs || [];
+      auditBox.innerHTML =
+        logs.length === 0
+          ? `<div class="empty-state">Belum ada catatan aktivitas audit.</div>`
+          : `
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Aktor</th>
+              <th>Aksi</th>
+              <th>Entitas</th>
+              <th>Ringkasan</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${logs
+              .map(
+                (l) => `
+              <tr>
+                <td style="white-space:nowrap;font-size:11.5px">${escapeHtml(String(l.created_at || '').slice(0, 19).replace('T', ' '))}</td>
+                <td><strong>${escapeHtml(l.actor_name)}</strong> <span class="micro-badge">${escapeHtml(l.actor_role)}</span></td>
+                <td><span class="pica-code-badge">${escapeHtml(l.action)}</span></td>
+                <td>${escapeHtml(l.entity_id || l.entity_type)}</td>
+                <td style="white-space:normal;font-size:12px">${escapeHtml(l.summary)}</td>
+              </tr>`
+              )
+              .join('')}
+          </tbody>
+        </table>
+      `;
+    }
+  } catch (_err) {
+    // non-fatal
+  }
+}
+
 // ============================================================================
 // VIEW 4: CRUD NAMA ATRIBUT KPI & WARNA AKSEN TINGKAT HEX (#RRGGBB)
 // ============================================================================
@@ -2422,6 +2543,126 @@ async function handleDeleteAttr(attrId) {
   }
   showToast(data.message);
   await refreshDashboardData();
+}
+
+async function loadAdminUsersAndAudit() {
+  const usersCard = document.getElementById('adminUsersCard');
+  const auditCard = document.getElementById('adminAuditCard');
+  if (state.role !== 'CPMD_ADMIN') {
+    if (usersCard) usersCard.style.display = 'none';
+    if (auditCard) auditCard.style.display = 'none';
+    return;
+  }
+  if (usersCard) usersCard.style.display = '';
+  if (auditCard) auditCard.style.display = '';
+
+  const deptSel = document.getElementById('newUserDept');
+  if (deptSel && state.dashboard?.departments) {
+    deptSel.innerHTML = state.dashboard.departments
+      .map((d) => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.code)} — ${escapeHtml(d.name)}</option>`)
+      .join('');
+  }
+
+  try {
+    const [uRes, aRes] = await Promise.all([
+      fetch('/api/admin/users'),
+      fetch('/api/admin/audit-logs?limit=60')
+    ]);
+    const uData = uRes.ok ? await uRes.json() : { users: [] };
+    const aData = aRes.ok ? await aRes.json() : { logs: [] };
+
+    const usersBox = document.getElementById('adminUsersTableContainer');
+    if (usersBox) {
+      usersBox.innerHTML = `
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Nama</th>
+              <th>Email</th>
+              <th>Peran (RBAC)</th>
+              <th>Departemen</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${(uData.users || [])
+              .map(
+                (u) => `
+              <tr>
+                <td><strong>${escapeHtml(u.name)}</strong></td>
+                <td>${escapeHtml(u.email)}</td>
+                <td><span class="micro-badge">${escapeHtml(u.role)}</span></td>
+                <td>${u.department_code ? `${escapeHtml(u.department_code)} — ${escapeHtml(u.department_name || '')}` : 'Semua (Korporat)'}</td>
+                <td>
+                  <button type="button" class="btn-secondary btn-reset-user-pw" data-user-id="${escapeHtml(u.id)}" data-user-email="${escapeHtml(u.email)}">
+                    Reset Sandi
+                  </button>
+                </td>
+              </tr>`
+              )
+              .join('')}
+          </tbody>
+        </table>
+      `;
+      usersBox.querySelectorAll('.btn-reset-user-pw').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const userId = btn.dataset.userId;
+          const email = btn.dataset.userEmail;
+          const newPassword = window.prompt(`Masukkan kata sandi baru untuk ${email} (minimal 6 karakter):`);
+          if (!newPassword) return;
+          const res = await fetch('/api/admin/users', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'RESET_PASSWORD', userId, newPassword })
+          });
+          const d = await res.json();
+          if (!res.ok) {
+            showToast(d.error || 'Gagal mereset sandi.', true);
+            return;
+          }
+          showToast(d.message);
+          await loadAdminUsersAndAudit();
+        });
+      });
+    }
+
+    const auditBox = document.getElementById('adminAuditTableContainer');
+    if (auditBox) {
+      const logs = aData.logs || [];
+      auditBox.innerHTML =
+        logs.length === 0
+          ? `<div class="empty-state">Belum ada catatan aktivitas audit.</div>`
+          : `
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Aktor</th>
+              <th>Aksi</th>
+              <th>Entitas</th>
+              <th>Ringkasan</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${logs
+              .map(
+                (l) => `
+              <tr>
+                <td style="white-space:nowrap;font-size:11.5px">${escapeHtml(String(l.created_at || '').slice(0, 19).replace('T', ' '))}</td>
+                <td><strong>${escapeHtml(l.actor_name)}</strong> <span class="micro-badge">${escapeHtml(l.actor_role)}</span></td>
+                <td><span class="pica-code-badge">${escapeHtml(l.action)}</span></td>
+                <td>${escapeHtml(l.entity_id || l.entity_type)}</td>
+                <td style="white-space:normal;font-size:12px">${escapeHtml(l.summary)}</td>
+              </tr>`
+              )
+              .join('')}
+          </tbody>
+        </table>
+      `;
+    }
+  } catch (_err) {
+    // non-fatal
+  }
 }
 
 // ============================================================================
@@ -2582,6 +2823,75 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     window.open('/api/export/backup', '_blank');
+  });
+
+  // Restore Backup (.JSON) — CPMD_ADMIN
+  const btnRestore = document.getElementById('btnRestoreBackup');
+  const restoreInput = document.getElementById('restoreBackupFileInput');
+  if (btnRestore && restoreInput) {
+    btnRestore.addEventListener('click', () => restoreInput.click());
+    restoreInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      restoreInput.value = '';
+      if (!file) return;
+      if (!window.confirm(`Pulihkan database dari snapshot "${file.name}"? Data yang cocok akan ditimpa.`)) {
+        return;
+      }
+      try {
+        const text = await file.text();
+        const snapshot = JSON.parse(text);
+        const res = await fetch('/api/import/backup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ snapshot })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || 'Gagal memulihkan backup JSON.', true);
+          return;
+        }
+        showToast(data.message);
+        await refreshDashboardData();
+      } catch (_err) {
+        showToast('Berkas JSON tidak valid atau gagal diunggah.', true);
+      }
+    });
+  }
+
+  // Export Rekap KPI & PICA (.xlsx)
+  document.getElementById('btnExportPicaExcel')?.addEventListener('click', () => {
+    const url = `/api/export/excel?year=${encodeURIComponent(state.year)}&month=${encodeURIComponent(state.month)}&mode=${encodeURIComponent(state.mode)}`;
+    window.open(url, '_blank');
+  });
+
+  // Admin User Management & Audit Log listeners
+  document.getElementById('formCreateUser')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      action: 'CREATE',
+      name: document.getElementById('newUserName')?.value || '',
+      email: document.getElementById('newUserEmail')?.value || '',
+      role: document.getElementById('newUserRole')?.value || 'DIV_LEADER',
+      departmentId: document.getElementById('newUserDept')?.value || '',
+      password: document.getElementById('newUserPassword')?.value || ''
+    };
+    const res = await fetch('/api/admin/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.error || 'Gagal membuat akun pengguna.', true);
+      return;
+    }
+    showToast(data.message);
+    e.target.reset();
+    await loadAdminUsersAndAudit();
+  });
+
+  document.getElementById('btnRefreshAuditLogs')?.addEventListener('click', () => {
+    loadAdminUsersAndAudit();
   });
 
   // Offline Auto-Backup & Sync Listeners
@@ -3391,6 +3701,9 @@ function applyRbacUiVisibility() {
   if (navCpmd) navCpmd.style.display = isCpmd ? '' : 'none';
   if (navAttrs) navAttrs.style.display = isCpmd ? '' : 'none';
   if (btnBackup) btnBackup.style.display = isCpmd ? '' : 'none';
+  const btnRestore = document.getElementById('btnRestoreBackup');
+  if (btnRestore) btnRestore.style.display = isCpmd ? '' : 'none';
+  if (isCpmd) loadAdminUsersAndAudit();
 
   if (inputDeptSel) {
     if (role === 'DIV_LEADER' && state.departmentId) {

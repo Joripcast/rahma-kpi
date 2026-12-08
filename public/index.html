@@ -141,6 +141,11 @@
           <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><line x1="128" y1="144" x2="128" y2="32"/><polyline points="216 144 216 208 40 208 40 144"/><polyline points="168 104 128 144 88 104"/></svg>
           Backup Data Mandiri (.JSON)
         </button>
+        <button class="btn-ghost-sm" id="btnRestoreBackup" style="display:none;" title="Pulihkan Snapshot Backup JSON (Khusus CPMD Admin)">
+          <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><line x1="128" y1="32" x2="128" y2="144"/><polyline points="88 72 128 32 168 72"/><polyline points="216 144 216 208 40 208 40 144"/></svg>
+          Restore Backup (.JSON)
+        </button>
+        <input type="file" id="restoreBackupFileInput" accept=".json,application/json" hidden />
       </div>
     </aside>
 
@@ -390,6 +395,10 @@
                 <option value="IN_PROGRESS">In Progress</option>
                 <option value="CLOSED">Closed</option>
               </select>
+              <button type="button" class="btn-secondary" id="btnExportPicaExcel" title="Ekspor Rekap KPI & Monitoring PICA ke Excel (.xlsx)">
+                <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><line x1="128" y1="144" x2="128" y2="32"/><polyline points="216 144 216 208 40 208 40 144"/><polyline points="168 104 128 144 88 104"/></svg>
+                Export .XLSX
+              </button>
               <button type="button" class="btn-secondary" id="btnPrintPicaReport" title="Cetak Laporan Monitoring PICA (A4 Landscape)">
                 <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><polyline points="64 80 64 40 192 40 192 80"/><rect x="64" y="152" width="128" height="68"/><path d="M64,176H28a8,8,0,0,1-8-8V96c0-8.84,7.76-16,17.33-16H218.67C228.24,80,236,87.16,236,96v72a8,8,0,0,1-8,8H192"/><circle cx="188" cy="116" r="10"/></svg>
                 Cetak PICA (A4)
@@ -549,6 +558,41 @@
           </div>
           <div id="weightValidationBanner" class="weight-validation-banner"></div>
           <div class="table-responsive" id="dictionaryTableContainer"></div>
+        </div>
+
+        <!-- Manajemen User & Akun RBAC (Khusus CPMD Admin) -->
+        <div class="card" id="adminUsersCard" style="display:none;">
+          <div class="card-header">
+            <div>
+              <h3><svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><circle cx="108" cy="96" r="44"/><path d="M32,208a76,76,0,0,1,152,0"/><line x1="184" y1="128" x2="232" y2="128"/><line x1="208" y1="104" x2="208" y2="152"/></svg> Manajemen Akun Pengguna (RBAC)</h3>
+              <p>Buat akun Division Leader / Executive / CPMD Admin, tetapkan departemen, dan reset kata sandi saat self-signup dinonaktifkan.</p>
+            </div>
+          </div>
+          <form id="formCreateUser" class="admin-user-form">
+            <input type="text" id="newUserName" class="input-control" placeholder="Nama Lengkap" required />
+            <input type="email" id="newUserEmail" class="input-control" placeholder="email@gsi.co.id" required />
+            <select id="newUserRole" class="select-control">
+              <option value="DIV_LEADER">DIV_LEADER</option>
+              <option value="EXECUTIVE">EXECUTIVE</option>
+              <option value="CPMD_ADMIN">CPMD_ADMIN</option>
+            </select>
+            <select id="newUserDept" class="select-control"></select>
+            <input type="password" id="newUserPassword" class="input-control" placeholder="Sandi Awal (min 6)" required />
+            <button type="submit" class="btn-primary">Tambah Akun</button>
+          </form>
+          <div class="table-responsive" id="adminUsersTableContainer" style="margin-top:14px;"></div>
+        </div>
+
+        <!-- Audit Log Aktivitas Sistem (Khusus CPMD Admin) -->
+        <div class="card" id="adminAuditCard" style="display:none;">
+          <div class="card-header">
+            <div>
+              <h3><svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><circle cx="128" cy="128" r="96"/><polyline points="128 72 128 128 168 152"/></svg> Audit Log Aktivitas Sistem</h3>
+              <p>Rekam jejak perubahan KPI, status PICA, manajemen pengguna, dan pemulihan backup.</p>
+            </div>
+            <button type="button" class="btn-secondary" id="btnRefreshAuditLogs">Muat Ulang Log</button>
+          </div>
+          <div class="table-responsive" id="adminAuditTableContainer"></div>
         </div>
       </section>
 

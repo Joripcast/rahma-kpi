@@ -1,4 +1,4 @@
-import { db, getEnrichedKpis } from '../../../../src/db.js';
+import { db, getEnrichedKpis, logAudit } from '../../../../src/db.js';
 import {
   calculateAchievementPct,
   calculateWeightedScore,
@@ -218,6 +218,15 @@ export async function POST(req) {
       month: numMonth
     });
     const updatedKpi = deptKpis.find((item) => item.id === kpiId);
+
+    await logAudit({
+      actor: user,
+      action: isDraft ? 'KPI_SAVE_DRAFT' : 'KPI_SUBMIT',
+      entityType: 'KPI_RECORD',
+      entityId: kpi.code,
+      summary: `${isDraft ? 'Draft' : 'Submit'} ${kpi.code} (${numMonth}/${numYear}): Actual ${numericActual}, Ach ${achievementPct}% (${statusColor})`,
+      details: { kpiId, year: numYear, month: numMonth, actual: numericActual, achievementPct, statusColor, picaCode }
+    });
 
     return jsonOk({
       message: isDraft

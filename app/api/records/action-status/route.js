@@ -1,4 +1,4 @@
-import { db } from '../../../../src/db.js';
+import { db, logAudit } from '../../../../src/db.js';
 import { requireAuth } from '../../../../src/lib/auth.js';
 import {
   ALLOWED_ACTION_STATUSES,
@@ -56,6 +56,15 @@ export async function POST(req) {
       user.name,
       recordId
     );
+
+    await logAudit({
+      actor: user,
+      action: 'PICA_STATUS_UPDATE',
+      entityType: 'PICA_TICKET',
+      entityId: existingRec.kpi_code,
+      summary: `Ubah status PICA ${existingRec.kpi_code} (Bulan ${existingRec.period_month}) -> ${nextStatus}`,
+      details: { recordId, nextStatus }
+    });
 
     return jsonOk({
       message: `Status tiket mitigasi ${existingRec.kpi_code} (Bulan ${existingRec.period_month}) diperbarui menjadi ${nextStatus}.`
