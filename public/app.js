@@ -513,15 +513,15 @@ function renderAllViews() {
 
   const bodReqs = d.bodSupportRequests || [];
   const activeBodCount = bodReqs.filter((r) => r.action_status !== 'CLOSED').length;
+  const navBodBtn = document.getElementById('navBodSupportBtn');
   const navBodBadge = document.getElementById('navBodSupportBadge');
-  if (navBodBadge) {
-    if (!hasPhaseAccess(3)) {
-      navBodBadge.className = 'phase-soon-pill';
-      navBodBadge.textContent = 'Segera Hadir • Fase 3';
-    } else {
-      navBodBadge.className = 'nav-pill-alert';
-      navBodBadge.textContent = `${activeBodCount} Aktif`;
-    }
+  const phase3Unlocked = hasPhaseAccess(3);
+  if (navBodBtn) {
+    navBodBtn.style.display = phase3Unlocked ? '' : 'none';
+  }
+  if (navBodBadge && phase3Unlocked) {
+    navBodBadge.className = 'nav-pill-alert';
+    navBodBadge.textContent = `${activeBodCount} Aktif`;
   }
 
   dirtyTabs.add('dashboard');
@@ -1588,9 +1588,8 @@ function renderSpreadsheetInputView() {
           </div>
 
           ${
-            k.carryOverMitigations && k.carryOverMitigations.length > 0
-              ? hasPhaseAccess(2)
-                ? `<div class="carryover-banner">
+            k.carryOverMitigations && k.carryOverMitigations.length > 0 && hasPhaseAccess(2)
+              ? `<div class="carryover-banner">
                   <div class="carryover-banner-title">
                     ${phIcon('clock', 'ph-icon-sm')} PICA yang Belum Selesai (${k.carryOverMitigations.length} Tiket Belum Closed)
                   </div>
@@ -1623,15 +1622,6 @@ function renderSpreadsheetInputView() {
                     )
                     .join('')}
                 </div>`
-                : `<div class="carryover-banner" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;">
-                    <div class="carryover-banner-title">
-                      ${phIcon('clock', 'ph-icon-sm')} Action Tracker Carry-Over Lintas Bulan (${k.carryOverMitigations.length} Tiket)
-                      <span class="phase-soon-pill">Segera Hadir • Fase 2</span>
-                    </div>
-                    <button type="button" class="btn-secondary btn-preview-phase2" style="min-height:32px;padding:4px 12px;font-size:12px">
-                      Pratinjau Fitur Fase 2
-                    </button>
-                  </div>`
               : ''
           }
         </div>
@@ -2426,8 +2416,7 @@ function renderAttributesStudioView() {
         : `
               <span class="attr-badge-solid" style="background:${acc.hex};color:${acc.textOnSolid}">
                 ${escapeHtml(a.name)}
-              </span>
-              <span class="phase-soon-pill">Terkunci &bull; Fase 1</span>`;
+              </span>`;
       const actionMarkup = isPhase2Unlocked
         ? `
             <div style="display:flex;gap:8px;align-items:center">
@@ -2438,7 +2427,7 @@ function renderAttributesStudioView() {
                 ${phIcon('trash', 'ph-icon-sm')} Hapus
               </button>
             </div>`
-        : `<span style="font-size:11.5px;color:var(--text-caption);font-weight:600;">Palet Standar Fase 1</span>`;
+        : ``;
 
       return `
         <div class="attr-catalog-card" style="${borderStyle}">
@@ -5882,50 +5871,43 @@ function enableNextPhasePreview(callback = null) {
 
 function applyPhasedRolloutUi() {
   const phase2Unlocked = hasPhaseAccess(2);
+  const phase3Unlocked = hasPhaseAccess(3);
   document.documentElement.classList.toggle('phase1-solid-mode', !phase2Unlocked);
   document.documentElement.classList.toggle('phase2-preview-active', phase2Unlocked);
 
+  // Hide future-phase teasers instead of showing "Segera Hadir" or "Preview Fitur"
   const appearanceNotice = document.getElementById('appearancePhase1Notice');
   if (appearanceNotice) {
-    appearanceNotice.style.display = phase2Unlocked ? 'none' : 'flex';
+    appearanceNotice.style.display = 'none';
   }
-  const btnPreviewApp = document.getElementById('btnPreviewPhase2FromAppearance');
-  if (btnPreviewApp && !btnPreviewApp.dataset.bound) {
-    btnPreviewApp.dataset.bound = '1';
-    btnPreviewApp.addEventListener('click', () => enableNextPhasePreview());
-  }
-
   const navAttrBadge = document.getElementById('navAttrPhaseBadge');
   if (navAttrBadge) {
-    navAttrBadge.style.display = phase2Unlocked ? 'none' : 'inline-flex';
+    navAttrBadge.style.display = 'none';
   }
   const attrNotice = document.getElementById('attrPhase1Notice');
   if (attrNotice) {
-    attrNotice.style.display = phase2Unlocked ? 'none' : 'flex';
-  }
-  const btnPreviewAttrs = document.getElementById('btnPreviewPhase2FromAttrs');
-  if (btnPreviewAttrs && !btnPreviewAttrs.dataset.bound) {
-    btnPreviewAttrs.dataset.bound = '1';
-    btnPreviewAttrs.addEventListener('click', () => enableNextPhasePreview());
+    attrNotice.style.display = 'none';
   }
   const btnNewAttr = document.getElementById('btnOpenNewAttrModal');
   if (btnNewAttr) {
-    btnNewAttr.title = phase2Unlocked
-      ? 'Tambah Atribut HEX Baru'
-      : 'Studio Atribut HEX tersedia mulai Fase 2';
+    btnNewAttr.style.display = phase2Unlocked ? '' : 'none';
+    btnNewAttr.title = 'Tambah Atribut HEX Baru';
   }
 
+  const navBodBtn = document.getElementById('navBodSupportBtn');
+  if (navBodBtn) {
+    navBodBtn.style.display = phase3Unlocked ? '' : 'none';
+  }
   const navBodBadge = document.getElementById('navBodSupportBadge');
-  if (navBodBadge && state.dashboard) {
+  if (navBodBadge && phase3Unlocked && state.dashboard) {
     const bodReqs = state.dashboard.bodSupportRequests || [];
     const activeBodCount = bodReqs.filter((r) => r.action_status !== 'CLOSED').length;
-    if (!hasPhaseAccess(3)) {
-      navBodBadge.className = 'phase-soon-pill';
-      navBodBadge.textContent = 'Segera Hadir • Fase 3';
-    } else {
-      navBodBadge.className = 'nav-pill-alert';
-      navBodBadge.textContent = `${activeBodCount} Aktif`;
-    }
+    navBodBadge.className = 'nav-pill-alert';
+    navBodBadge.textContent = `${activeBodCount} Aktif`;
+  }
+  const fullAccessRow = document.getElementById('prefFullAccessRow');
+  if (fullAccessRow) {
+    fullAccessRow.style.display = 'none';
   }
   const fullAccessEl = document.getElementById('prefFullAccessOverride');
   if (fullAccessEl) {
