@@ -1,8 +1,47 @@
-# Backlog Fitur & Riwayat Perubahan RAHMA (Sejak 2 Desember 2026)
+# Product Backlog & Riwayat Perubahan — RAHMA
 
-Dokumen ini merangkum seluruh fitur baru, penyempurnaan produk, pembaruan dokumentasi, serta perangkat *marketing video* yang ditambahkan pada repositori `rahma-kpi` sejak **2 Desember 2026** hingga **6 Desember 2026** (berdasarkan riwayat commit Git dan status workspace terkini).
+Dokumen ini merangkum status fitur, backlog terjadwal, serta riwayat perubahan pada repositori `rahma-kpi` (**PT Global Service Indonesia — CPMD**).
 
 ---
+
+## Ringkasan Status Fitur
+
+| Kode / Modul | Deskripsi | Status | Referensi |
+|--------------|-----------|--------|-----------|
+| `rahma-kpi-core` | Katalog KPI (`Company`/`Dept`/`Campuran` & `*CLA GSI 2026`), kalkulasi polaritas/YTD, gerbang PICA `< 85%`, Target Lock, Smart Excel `.xlsx`, & Cetak A4 | **Done** | [PRD-RAHMA-KPI.md](PRD-RAHMA-KPI.md) |
+| `rahma-video-studio` | Marketing Video Studio (`16:9` & `9:16`), Web Audio BGM/SFX, Dynamic Venn Background, & CLI Deterministic Renderer | **Done** | `marketing-video/` |
+| `002-gsi-fleet-bridge` | Integrasi `HMAC-SHA256` dengan PRESTON & DERBY, `/api/v1/bridge/kpi-sync`, SSO Handoff & GSI Fleet App Switcher | **Done** | [specs/002-gsi-fleet-bridge/spec.md](specs/002-gsi-fleet-bridge/spec.md) |
+
+---
+
+## Backlog Terjadwal (Fase Selanjutnya)
+
+### Prioritas Tinggi (`P1`)
+- [ ] **BL-R01 · Otomasi Sinkronisasi KPI Lintas Armada (`PRESTON` & `DERBY`)**
+  - Lengkapi monitor status sinkronisasi `/api/v1/bridge/kpi-sync` pada tab CPMD Hub agar admin dapat meninjau log snapshot bulanan dari PRESTON (`HCGA`) dan DERBY (`ITDT`/`HCGA`).
+- [ ] **BL-R02 · Manajemen Akun & Reset Sandi Admin di UI CPMD**
+  - Tambah panel CRUD user & aktivasi akun langsung dari CPMD Hub untuk `CPMD_ADMIN` tanpa skrip manual.
+
+### Prioritas Menengah (`P2`)
+- [ ] **BL-R03 · Notifikasi Eskalasi PICA & Need Support BOD**
+  - Integrasikan pengingat otomatis (email/webhook) untuk tiket PICA yang melewati `Due Date` atau berstatus `Need Support: BOD`.
+- [ ] **BL-R04 · Ekspor Laporan Monitoring PICA ke `.xlsx`**
+  - Tambah tombol ekspor daftar PICA aktif/closed beserta `pica_code` ke format Excel terstandar.
+
+### Prioritas Rendah (`P3`)
+- [ ] **BL-R05 · Perbandingan Tren YoY (Year-over-Year) di Executive Dashboard**
+  - Tambah mode perbandingan skor YTD tahun berjalan terhadap tahun sebelumnya pada grafik heatmap.
+
+---
+
+## Konvensi Pembaruan Backlog
+
+1. Setiap item baru wajib mencantumkan ID (`BL-RXX`), prioritas (`P1`/`P2`/`P3`), dan kriteria selesai yang terukur.
+2. Saat item selesai diimplementasikan dan lolos `npm run build` + `npm test`, ubah status checklist menjadi `[x]` atau pindahkan ke tabel **Ringkasan Status Fitur**.
+
+---
+
+## Riwayat Perubahan Terperinci (2–6 Desember 2026)
 
 ## 1. Ringkasan Timeline per Tanggal
 

@@ -49,7 +49,8 @@ RAHMA menerapkan perlindungan keamanan berlapis di sisi server ([src/lib/auth.js
 | **Mesin Kalkulasi & Smart Excel** | [src/engine.js](src/engine.js), [src/xlsx.js](src/xlsx.js), [src/excel-import.js](src/excel-import.js) | Kalkulasi polaritas/YTD, validasi gerbang mitigasi + tiket, generator & parser `.xlsx` murni Node.js, & Dry-Run Validation |
 | **Frontend Workspace & Halaman** | [public/home.html](public/home.html), [public/index.html](public/index.html), [public/app.js](public/app.js), [public/styles.css](public/styles.css), [public/login.html](public/login.html), [public/signup.html](public/signup.html) | Landing Page, Portal Login/Sign Up, Executive Dashboard, BOD Support Hub, Input KPI + Carry-Over + Smart Excel, CPMD Hub, & Studio Atribut HEX |
 | **Server HTTP Legacy (Cadangan)** | [server.js](server.js) | Server Node.js standalone versi awal (`npm run start:legacy`) |
-| **Buku Panduan Pengguna (PDF)** | [docs-manual/User-Manual.pdf](docs-manual/User-Manual.pdf), [docs-manual/manual.html](docs-manual/manual.html), [docs-manual/generate-pdf.js](docs-manual/generate-pdf.js) | Buku Panduan Pengguna resmi berbahasa Indonesia (A4 PDF) |
+| **Buku Panduan Pengguna** | [docs/USER_MANUAL.md](docs/USER_MANUAL.md), [docs-manual/User-Manual.pdf](docs-manual/User-Manual.pdf), [docs-manual/manual.html](docs-manual/manual.html), [docs-manual/generate-pdf.js](docs-manual/generate-pdf.js) | Panduan pengguna Markdown & Buku Panduan Pengguna resmi berbahasa Indonesia (A4 PDF) |
+| **GSI Fleet Bridge** | [src/lib/bridge.js](src/lib/bridge.js), [specs/002-gsi-fleet-bridge/spec.md](specs/002-gsi-fleet-bridge/spec.md) | Integrasi `HMAC-SHA256` dengan PRESTON & DERBY, endpoint `/api/v1/bridge/kpi-sync`, serta SSO Handoff & App Switcher |
 | **Marketing Video Studio & CLI** | [marketing-video/index.html](marketing-video/index.html), [marketing-video/render.mjs](marketing-video/render.mjs), [marketing-video/assets/](marketing-video/assets/) | Studio animasi brand 5 warna (`16:9` & `9:16`), mode **Dynamic Venn Background (36s)**, BGM/SFX, & ekspor MP4/WebM deterministik (`--speed`) |
 | **Pengujian Engine & Stress Test** | [tests/engine.test.js](tests/engine.test.js) | Unit test polaritas, gerbang mitigasi & tiket, `.xlsx` round-trip + dry-run, integrasi PostgreSQL, & uji stres 10.000 agregasi YTD |
 
@@ -133,3 +134,13 @@ Jika terdapat pembaruan antarmuka dan Anda ingin mengambil ulang seluruh screens
 node docs-manual/generate-pdf.js
 ```
 Berkas hasil ekspor akan tersimpan otomatis di `docs-manual/User-Manual.pdf` beserta tangkapan layar terbaru di `docs-manual/screenshots/`.
+
+---
+
+## Dokumentasi Terkait
+
+- **Backlog & Riwayat Perubahan:** [BACKLOG.md](BACKLOG.md)
+- **Panduan Pengguna (Markdown):** [docs/USER_MANUAL.md](docs/USER_MANUAL.md)
+- **Panduan Pengguna (PDF Manual):** [docs-manual/User-Manual.pdf](docs-manual/User-Manual.pdf) *(generate ulang via `node docs-manual/generate-pdf.js`)*
+- **PRD RAHMA KPI:** [PRD-RAHMA-KPI.md](PRD-RAHMA-KPI.md)
+- **Spesifikasi GSI Fleet Bridge (`002`):** [specs/002-gsi-fleet-bridge/spec.md](specs/002-gsi-fleet-bridge/spec.md)
