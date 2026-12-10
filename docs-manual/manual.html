@@ -792,7 +792,22 @@ node server.js
             <p>
               Bagi <em>Division Leader</em> atau anggota Direksi baru, klik tautan <strong>Daftar Akun Baru (Sign Up)</strong>,
               isi nama lengkap, email korporasi <code>@gsi.co.id</code>, jabatan, pilih peran (<em>Division Leader</em>
-              wajib memilih departemen pemilik), dan buat kata sandi minimal 6 karakter.
+              wajib memilih departemen pemilik), dan buat kata sandi minimal 6 karakter. Pada ekosistem terpusat (Phase 4),
+              pendaftaran juga dapat dilakukan melalui <strong>STAFFORD Role Directory</strong> (<code>:3002</code>) yang otomatis menyinkronkan akun ke RAHMA.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-block">
+          <div class="step-num-badge primary">03</div>
+          <div class="step-content">
+            <h4>Masuk dengan STAFFORD (GSI Single Sign-On — Phase 4)</h4>
+            <p>
+              Saat <code>RAHMA_ROLLOUT_PHASE=4</code> aktif, halaman <code>/login</code> menampilkan tombol
+              <strong>Masuk dengan STAFFORD (GSI Single Sign-On)</strong>. Login sekali melalui STAFFORD (<code>:3002</code>)
+              menerbitkan token SSO sekali pakai berumur 60 detik ke <code>/api/auth/sso-callback</code>. Di dalam dashboard,
+              gunakan ikon grid 9-titik (<code>Alt+G</code>) untuk berpindah langsung ke <strong>PRESTON</strong>, <strong>DERBY</strong>,
+              atau <strong>STAFFORD</strong> tanpa login ulang.
             </p>
           </div>
         </div>

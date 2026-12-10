@@ -85,6 +85,17 @@ Seluruh akun demo bawaan menggunakan kata sandi default **`rahma2026`** (**wajib
 - **Division Leader (ITDT):** `arif.it@gsi.co.id`
 - **Executive / BOD:** `darmawan.bod@gsi.co.id`
 
+### Tata Cara Login, Signup & STAFFORD SSO (Phase 4)
+1. **Login via STAFFORD SSO (Direkomendasikan saat `RAHMA_ROLLOUT_PHASE=4`):**
+   - Buka `http://localhost:3456/login` lalu klik tombol **"Masuk dengan STAFFORD (GSI Single Sign-On)"** (beraksen Royal Indigo `#4338CA`).
+   - Browser diarahkan ke `STAFFORD` (`http://localhost:3002/api/sso/authorize?client_id=RAHMA&redirect_uri=...`), lalu kembali ke `/api/auth/sso-callback` dengan token sekali pakai berumur 60 detik untuk menerbitkan sesi `HttpOnly` RAHMA secara otomatis.
+2. **Login Lokal (`/login`):**
+   - Masukkan email korporasi dan kata sandi; RAHMA mendukung verifikasi hash ganda (`scryptSync` maupun `bcryptjs`) sehingga satu kata sandi STAFFORD/PRESTON/DERBY dapat langsung digunakan.
+3. **Signup / Pendaftaran Akun Baru (`/signup` & Identity Sync):**
+   - Pada lingkungan *development* (atau saat `RAHMA_ALLOW_PUBLIC_SIGNUP=true`), pengguna dapat mendaftar melalui `/signup`. Pada mode produksi/ekosistem terpusat, pendaftaran akun baru dilakukan melalui **STAFFORD Role Directory** (`:3002/directory`) yang otomatis menyinkronkan akun ke RAHMA melalui `POST /api/v1/bridge/identity-sync`.
+4. **Perpindahan Aplikasi & Global Logout:**
+   - Gunakan ikon grid 9-titik (**GSI Fleet App Switcher**, pintasan `Alt+G`) di header untuk berpindah ke **PRESTON**, **DERBY**, atau **STAFFORD** tanpa login ulang, atau pilih **Keluar Global** (`POST /api/auth/logout?global=1`) untuk mencabut sesi di seluruh aplikasi.
+
 ---
 
 ## Persyaratan & Cara Menjalankan
@@ -102,7 +113,9 @@ Seluruh akun demo bawaan menggunakan kata sandi default **`rahma2026`** (**wajib
 | `RAHMA_ALLOW_PUBLIC_SIGNUP` | `false` | Setel `true` hanya jika pendaftaran publik ingin dibuka di produksi |
 | `RAHMA_HIDE_DEMO_LOGIN` | `true` | Menyembunyikan panel *quick-login* akun demo di halaman `/login` |
 | `RAHMA_COOKIE_SECURE` | `false` | Setel `true` jika aplikasi diakses lewat HTTPS |
-| `RAHMA_ROLLOUT_PHASE` | `1` | Fase rollout UI (`1` = Core Telemetry, Smart Excel, Light/Dark Mode & warna atribut sederhana; `2` = Atmosfer, Studio HEX & Carry-Over; `3` = BOD Support Hub, Kunci Periode & Backup JSON) |
+| `RAHMA_ROLLOUT_PHASE` | `1` | Fase rollout UI (`1` = Core Telemetry, Smart Excel, Light/Dark Mode & warna atribut sederhana; `2` = Atmosfer, Studio HEX & Carry-Over; `3` = BOD Support Hub, Kunci Periode & Backup JSON; `4` = STAFFORD SSO, Dual-Hash, Canonical RBAC & GSI Fleet App Switcher) |
+| `STAFFORD_BASE_URL` | `http://localhost:3002` | URL dasar Central IdP **STAFFORD** untuk SSO & Fleet Manifest (Phase 4) |
+| `GSI_BRIDGE_SECRET` | *(sesuai `.env`)* | Rahasia bersama `HMAC-SHA256` untuk SSO & sinkronisasi identitas antar-aplikasi |
 | `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`, `PGDATABASE` | `127.0.0.1`, `5432`, `postgres`, *(kosong)*, `rahma_kpi` | Konfigurasi koneksi PostgreSQL |
 
 ### 2. Instalasi, Build & Menjalankan Server
