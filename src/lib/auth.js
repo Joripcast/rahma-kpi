@@ -8,6 +8,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { db, initDatabase } from '../db.js';
+import { mapRahmaRoleToCanonical, normalizeDivisionCode } from './canonical-rbac.js';
 
 const SESSION_COOKIE = 'rahma_session';
 const DATA_DIR = path.join(process.cwd(), 'data');
@@ -95,6 +96,7 @@ function createSessionToken(user, passwordHash = '') {
       id: user.id,
       role: user.role,
       department_id: user.department_id,
+      iat: Date.now(),
       pwdSig: passwordHash ? computePasswordFingerprint(passwordHash) : undefined,
       exp: Date.now() + 8 * 60 * 60 * 1000
     })
@@ -159,20 +161,31 @@ async function getAuthenticatedUser(req) {
 
     const dbUser = await db.get(
       `SELECT u.id, u.department_id, u.name, u.email, u.role, u.title, u.password_hash,
+              u.canonical_role, u.division_code, u.avatar_url, u.is_active, u.pwd_sig, u.min_token_iat,
               d.code as department_code, d.name as department_name
        FROM users u
        LEFT JOIN departments d ON d.id = u.department_id
        WHERE u.id = ?`,
       parsed.id
     );
-    if (!dbUser) return null;
+    if (!dbUser || dbUser.is_active === false) return null;
+
+    if (dbUser.min_token_iat && parsed.iat && Number(parsed.iat) < Number(dbUser.min_token_iat)) {
+      return null;
+    }
 
     if (parsed.pwdSig && dbUser.password_hash) {
-      const currentPwdSig = computePasswordFingerprint(dbUser.password_hash);
+      const currentPwdSig = dbUser.pwd_sig || computePasswordFingerprint(dbUser.password_hash);
       if (parsed.pwdSig !== currentPwdSig) return null;
     }
 
     const { password_hash: _omitted, ...safeUser } = dbUser;
+    if (!safeUser.canonical_role) {
+      safeUser.canonical_role = mapRahmaRoleToCanonical(safeUser.role, safeUser.department_code);
+    }
+    if (!safeUser.division_code && safeUser.department_code) {
+      safeUser.division_code = normalizeDivisionCode(safeUser.department_code);
+    }
     return safeUser;
   } catch {
     return null;
@@ -243,11 +256,11 @@ async function requireAuth(req, { cpmdOnly = false, forbidExecutive = false } = 
     };
   }
 
-  if (forbidExecutive && user.role === 'EXECUTIVE') {
+  if (forbidExecutive && (user.role === 'EXECUTIVE' || user.role === 'INTERN_READONLY')) {
     return {
       user: null,
       errorResponse: NextResponse.json(
-        { error: 'Akses ditolak (RBAC 403): Role Executive (BOD) hanya memiliki akses Read-Only.' },
+        { error: `Akses ditolak (RBAC 403): Role "${user.role}" hanya memiliki akses Read-Only.` },
         { status: 403 }
       )
     };
@@ -275,12 +288,21 @@ function getFleetBaseUrl(targetApp) {
 function createSsoHandoffToken(user, targetApp, ttlMs = 60 * 1000) {
   const secret = getSsoSigningSecret();
   const now = Date.now();
+  const jti = crypto.randomUUID();
+  const canonicalRole =
+    user?.canonical_role ||
+    mapRahmaRoleToCanonical(user?.role, user?.department_code);
+  const divisionCode =
+    normalizeDivisionCode(user?.division_code || user?.department_code) || null;
   const payload = Buffer.from(
     JSON.stringify({
-      nonce: crypto.randomUUID(),
+      jti,
+      nonce: jti,
       email: String(user?.email || '').trim().toLowerCase(),
       name: String(user?.name || '').trim(),
       role: String(user?.role || '').trim(),
+      canonical_role: canonicalRole,
+      division_code: divisionCode,
       sourceApp: 'RAHMA',
       targetApp: String(targetApp || '').trim().toUpperCase(),
       iat: now,
@@ -329,6 +351,7 @@ export {
   resetRateLimit,
   verifyOtpTimingSafe,
   createSessionToken,
+  computePasswordFingerprint,
   revokeSessionTokenFromRequest,
   getAuthenticatedUser,
   checkCsrfOrigin,

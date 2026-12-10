@@ -5,9 +5,12 @@ import {
   verifyOtpTimingSafe,
   revokeSessionTokenFromRequest,
   createSessionToken,
+  computePasswordFingerprint,
   isHttpsRequest,
   buildSessionCookieHeader
 } from '../../../../../src/lib/auth.js';
+import { isPhase4Enabled, mapRahmaRoleToCanonical } from '../../../../../src/lib/canonical-rbac.js';
+import { dispatchIdentitySync } from '../../../../../src/lib/bridge.js';
 import { jsonOk, jsonError, parseJsonBody, handleRouteError } from '../../../../../src/lib/api-utils.js';
 
 export async function POST(req) {
@@ -47,10 +50,31 @@ export async function POST(req) {
     }
 
     const nextHash = hashPassword(newPassword);
-    await db.run(`UPDATE users SET password_hash = ? WHERE id = ?`, nextHash, user.id);
+    const nextPwdSig = computePasswordFingerprint(nextHash);
+    await db.run(
+      `UPDATE users SET password_hash = ?, pwd_sig = ?, min_token_iat = ? WHERE id = ?`,
+      nextHash,
+      nextPwdSig,
+      Date.now(),
+      user.id
+    );
     otpStore.delete(recordKey);
     revokeSessionTokenFromRequest(req);
     const refreshedToken = createSessionToken(user, nextHash);
+
+    if (isPhase4Enabled()) {
+      void dispatchIdentitySync({
+        email: user.email,
+        fullName: user.name,
+        passwordHash: nextHash,
+        pwdSig: nextPwdSig,
+        canonicalRole:
+          user.canonical_role || mapRahmaRoleToCanonical(user.role, user.department_code),
+        divisionCode: user.division_code || user.department_code || null,
+        isActive: true,
+        invalidateSessions: true
+      });
+    }
 
     return jsonOk(
       { message: 'Kata sandi berhasil diperbarui. Seluruh sesi lama telah dicabut secara otomatis.' },

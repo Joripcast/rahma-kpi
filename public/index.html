@@ -233,40 +233,55 @@
             <span>Panduan</span>
           </button>
 
-          <!-- GSI Fleet App Switcher -->
-          <div class="fleet-switcher" id="gsiFleetSwitcher">
+          <!-- GSI Fleet App Switcher (Phase 4) -->
+          <div class="fleet-switcher" id="gsiFleetSwitcher" hidden>
             <button type="button" class="btn-theme-toggle fleet-switcher-trigger" id="btnFleetSwitcher"
-              aria-haspopup="true" aria-expanded="false" title="Pindah antar aplikasi GSI Fleet">
-              <span class="fleet-dot" style="background:#0084D1;" aria-hidden="true"></span>
+              aria-haspopup="menu" aria-expanded="false" title="Pindah antar aplikasi GSI Fleet (Alt+G)">
+              <svg class="ph-icon ph-icon-sm" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+                <circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/>
+                <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
+                <circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/>
+              </svg>
               <span>GSI Fleet</span>
-              <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><polyline points="64 96 128 160 192 96"/></svg>
+              <kbd class="fleet-kbd">Alt+G</kbd>
             </button>
             <div class="fleet-switcher-menu" id="fleetSwitcherMenu" role="menu" aria-label="GSI Fleet Applications" hidden>
-              <div class="fleet-menu-header">GSI Fleet Ecosystem</div>
+              <div class="fleet-menu-header">
+                <span>GSI Fleet Workspace</span>
+                <span class="fleet-sso-pill">SSO 60d</span>
+              </div>
               <button type="button" class="fleet-menu-item is-active" data-fleet-app="RAHMA" role="menuitem">
                 <span class="fleet-app-badge" style="background:#0084D1;">R</span>
                 <span class="fleet-app-info">
-                  <strong>RAHMA</strong>
-                  <small>KPI Governance &amp; PICA</small>
+                  <strong>RAHMA <span class="fleet-health-dot" data-fleet-health="RAHMA" title="Status layanan"></span></strong>
+                  <small>KPI Governance &amp; Mitigasi PICA</small>
+                  <span class="fleet-role-badge" data-fleet-role="RAHMA">CPMD_ADMIN</span>
                 </span>
                 <span class="fleet-active-pill">Aktif</span>
               </button>
               <button type="button" class="fleet-menu-item" data-fleet-app="PRESTON" role="menuitem">
                 <span class="fleet-app-badge" style="background:#0A7B83;">P</span>
                 <span class="fleet-app-info">
-                  <strong>PRESTON</strong>
-                  <small>HCGA &amp; People Operations</small>
+                  <strong>PRESTON <span class="fleet-health-dot" data-fleet-health="PRESTON" title="Status layanan"></span></strong>
+                  <small>Rekrutmen, Kontrak &amp; Kanban</small>
+                  <span class="fleet-role-badge" data-fleet-role="PRESTON">HRD</span>
                 </span>
                 <span class="fleet-arrow-icon" aria-hidden="true">&#8599;</span>
               </button>
               <button type="button" class="fleet-menu-item" data-fleet-app="DERBY" role="menuitem">
                 <span class="fleet-app-badge" style="background:#D97706;">D</span>
                 <span class="fleet-app-info">
-                  <strong>DERBY</strong>
-                  <small>ITDT &amp; Digital Operations</small>
+                  <strong>DERBY <span class="fleet-health-dot" data-fleet-health="DERBY" title="Status layanan"></span></strong>
+                  <small>Knowledge &amp; Handover Vault</small>
+                  <span class="fleet-role-badge" data-fleet-role="DERBY">HC_ADMIN</span>
                 </span>
                 <span class="fleet-arrow-icon" aria-hidden="true">&#8599;</span>
               </button>
+              <div class="fleet-menu-footer">
+                <button type="button" class="fleet-global-logout" id="btnFleetGlobalLogout">
+                  Keluar Serentak (Global Logout)
+                </button>
+              </div>
             </div>
           </div>
         </div>

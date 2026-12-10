@@ -364,7 +364,9 @@ const { buildKpiExcelTemplateBuffer, validateExcelImportRows } = require('../src
     const dupSyncJson = await dupSyncRes.json();
     assert.equal(dupSyncJson.duplicate, true);
 
-    // SSO Handoff & Consume
+    // SSO Handoff & Consume (Phase 4 enabled)
+    const prevPhase = process.env.RAHMA_ROLLOUT_PHASE;
+    process.env.RAHMA_ROLLOUT_PHASE = '4';
     const activeUserRes = await pool.query(
       `SELECT id, department_id, name, email, role, password_hash FROM users LIMIT 1`
     );
@@ -397,8 +399,9 @@ const { buildKpiExcelTemplateBuffer, validateExcelImportRows } = require('../src
     assert.ok(handoffJson.redirectUrl.startsWith(`${process.env.PRESTON_BASE_URL}/api/auth/sso-consume?token=`));
     assert.ok(handoffJson.redirectUrl.includes('&next=%2Finterns%2F42'));
 
+    const rahmaToken = createSsoHandoffToken(activeUser, 'RAHMA', 60 * 1000);
     const consumeRes = await ssoConsumeGet(
-      new Request(`http://localhost:3456/api/auth/sso-consume?token=${encodeURIComponent(handoffJson.token)}`)
+      new Request(`http://localhost:3456/api/auth/sso-consume?token=${encodeURIComponent(rahmaToken)}`)
     );
     assert.equal(consumeRes.status, 302);
     const setCookieHeader = consumeRes.headers.get('set-cookie') || '';
@@ -418,6 +421,108 @@ const { buildKpiExcelTemplateBuffer, validateExcelImportRows } = require('../src
     assert.equal(expiredConsume.status, 401);
 
     console.log('✅ [PASS] GSI Fleet Bridge (/api/v1/bridge/kpi-sync), Idempotency & SSO Handoff\n');
+
+    // Phase 4: Dual-Hash, Canonical RBAC, Gate (403), Identity Sync Idempotency & SSO Anti-Replay
+    const bcrypt = require('bcryptjs');
+    const { verifyPassword } = require('../src/db');
+    const {
+      isPhase4Enabled,
+      mapCanonicalToRahmaRole,
+      getFleetRolesForCanonical
+    } = await import('../src/lib/canonical-rbac.js');
+    const { POST: identitySyncPost } = await import('../app/api/v1/bridge/identity-sync/route.js');
+
+    const bcryptHash = bcrypt.hashSync('Phase4Secret!', 10);
+    assert.equal(verifyPassword('Phase4Secret!', bcryptHash), true);
+    assert.equal(verifyPassword('WrongSecret!', bcryptHash), false);
+
+    assert.deepEqual(mapCanonicalToRahmaRole('INTERN'), { role: 'INTERN_READONLY', departmentCode: null });
+    assert.equal(getFleetRolesForCanonical('SYSTEM_ADMIN').PRESTON, 'ADMIN');
+
+    process.env.RAHMA_ROLLOUT_PHASE = '3';
+    assert.equal(isPhase4Enabled(), false);
+    const blockedSyncRes = await identitySyncPost(
+      new Request('http://localhost:3456/api/v1/bridge/identity-sync', { method: 'POST', body: '{}' })
+    );
+    assert.equal(blockedSyncRes.status, 403);
+
+    process.env.RAHMA_ROLLOUT_PHASE = '4';
+    const p4Email = 'phase4.rahma.sync@gsi.co.id';
+    const p4EventId = `evt-p4-${Date.now()}`;
+    const p4Ts = String(Math.floor(Date.now() / 1000));
+    const p4Body = JSON.stringify({
+      eventType: 'user.identity.synced',
+      user: {
+        email: p4Email,
+        fullName: 'Phase 4 Rahma User',
+        passwordHash: bcryptHash,
+        canonicalRole: 'HC_OFFICER',
+        divisionCode: 'HCGA',
+        isActive: true
+      }
+    });
+    const p4Sig = computeBridgeSignature({
+      timestamp: p4Ts,
+      eventId: p4EventId,
+      rawBody: p4Body,
+      secret: process.env.GSI_BRIDGE_SECRET
+    });
+
+    const syncRes1 = await identitySyncPost(
+      new Request('http://localhost:3456/api/v1/bridge/identity-sync', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-GSI-Source': 'PRESTON',
+          'X-GSI-Timestamp': p4Ts,
+          'X-GSI-Event-Id': p4EventId,
+          'X-GSI-Signature': p4Sig
+        },
+        body: p4Body
+      })
+    );
+    assert.equal(syncRes1.status, 200);
+    const syncJson1 = await syncRes1.json();
+    assert.equal(syncJson1.idempotent, false);
+    assert.equal(syncJson1.localRole, 'DIV_LEADER');
+
+    const syncRes2 = await identitySyncPost(
+      new Request('http://localhost:3456/api/v1/bridge/identity-sync', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-GSI-Source': 'PRESTON',
+          'X-GSI-Timestamp': p4Ts,
+          'X-GSI-Event-Id': p4EventId,
+          'X-GSI-Signature': p4Sig
+        },
+        body: p4Body
+      })
+    );
+    assert.equal(syncRes2.status, 200);
+    const syncJson2 = await syncRes2.json();
+    assert.equal(syncJson2.idempotent, true);
+
+    const p4SsoToken = createSsoHandoffToken(
+      { email: p4Email, name: 'Phase 4 Rahma User', role: 'DIV_LEADER', canonical_role: 'HC_OFFICER', division_code: 'HCGA' },
+      'RAHMA',
+      60 * 1000
+    );
+    const consumeRes1 = await ssoConsumeGet(
+      new Request(`http://localhost:3456/api/auth/sso-consume?token=${encodeURIComponent(p4SsoToken)}`)
+    );
+    assert.equal(consumeRes1.status, 302);
+    const consumeReplay = await ssoConsumeGet(
+      new Request(`http://localhost:3456/api/auth/sso-consume?token=${encodeURIComponent(p4SsoToken)}`)
+    );
+    assert.equal(consumeReplay.status, 401);
+
+    await pool.query(`DELETE FROM users WHERE email = $1`, [p4Email]);
+    await pool.query(`DELETE FROM processed_bridge_events WHERE event_id = $1`, [p4EventId]);
+    await pool.query(`DELETE FROM sso_consumed_nonces WHERE email = $1`, [p4Email]);
+    if (prevPhase === undefined) delete process.env.RAHMA_ROLLOUT_PHASE;
+    else process.env.RAHMA_ROLLOUT_PHASE = prevPhase;
+    console.log('✅ [PASS] Phase 4 Dual-Hash, Canonical RBAC, Identity Sync & SSO Anti-Replay\n');
   } finally {
     await pool.query(`DELETE FROM processed_bridge_events WHERE event_id = $1`, [testEventId]);
     await pool.query(`DELETE FROM audit_logs WHERE details_json LIKE $1`, [`%${testEventId}%`]);

@@ -4,6 +4,7 @@
  */
 
 const crypto = require('node:crypto');
+const bcrypt = require('bcryptjs');
 const { Pool, Client, types } = require('pg');
 const {
   normalizeHexColor,
@@ -88,12 +89,28 @@ function hashPassword(plainPassword) {
 }
 
 function verifyPassword(plainPassword, storedHash) {
-  if (!storedHash || !storedHash.includes(':')) return false;
-  const [salt, keyHex] = storedHash.split(':');
-  const keyBuf = Buffer.from(keyHex, 'hex');
-  const derivedBuf = crypto.scryptSync(String(plainPassword), salt, 64);
-  if (keyBuf.length !== derivedBuf.length) return false;
-  return crypto.timingSafeEqual(keyBuf, derivedBuf);
+  if (!storedHash || typeof storedHash !== 'string') return false;
+  if (/^\$2[aby]\$\d{2}\$/.test(storedHash)) {
+    try {
+      return bcrypt.compareSync(String(plainPassword), storedHash);
+    } catch {
+      return false;
+    }
+  }
+  const normalized = storedHash.startsWith('scrypt:')
+    ? storedHash.slice(7)
+    : storedHash;
+  if (!normalized.includes(':')) return false;
+  const [salt, keyHex] = normalized.split(':');
+  if (!salt || !keyHex) return false;
+  try {
+    const keyBuf = Buffer.from(keyHex, 'hex');
+    const derivedBuf = crypto.scryptSync(String(plainPassword), salt, 64);
+    if (keyBuf.length !== derivedBuf.length) return false;
+    return crypto.timingSafeEqual(keyBuf, derivedBuf);
+  } catch {
+    return false;
+  }
 }
 
 async function ensureDatabaseExists() {
@@ -139,7 +156,26 @@ async function initSchema() {
       email TEXT UNIQUE NOT NULL,
       role TEXT NOT NULL,
       title TEXT,
-      password_hash TEXT
+      password_hash TEXT,
+      canonical_role TEXT,
+      division_code TEXT,
+      avatar_url TEXT,
+      is_active BOOLEAN NOT NULL DEFAULT true,
+      pwd_sig TEXT,
+      min_token_iat BIGINT
+    );
+
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS canonical_role TEXT;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS division_code TEXT;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT true;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS pwd_sig TEXT;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS min_token_iat BIGINT;
+
+    CREATE TABLE IF NOT EXISTS sso_consumed_nonces (
+      jti TEXT PRIMARY KEY,
+      email TEXT NOT NULL,
+      expires_at TIMESTAMPTZ NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS kpi_attributes (

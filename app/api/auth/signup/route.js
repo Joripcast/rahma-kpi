@@ -8,6 +8,9 @@ import {
   buildSessionCookieHeader
 } from '../../../../src/lib/auth.js';
 import { jsonOk, jsonError, parseJsonBody, handleRouteError } from '../../../../src/lib/api-utils.js';
+import { computePasswordFingerprint } from '../../../../src/lib/auth.js';
+import { isPhase4Enabled, mapRahmaRoleToCanonical } from '../../../../src/lib/canonical-rbac.js';
+import { dispatchIdentitySync } from '../../../../src/lib/bridge.js';
 
 export async function POST(req) {
   try {
@@ -73,17 +76,38 @@ export async function POST(req) {
 
     const userId = `user-${Date.now()}`;
     const pwdHash = hashPassword(password);
+    const pwdSig = computePasswordFingerprint(pwdHash);
+    const deptRow = departmentId
+      ? await db.get('SELECT code FROM departments WHERE id = ? LIMIT 1', departmentId)
+      : null;
+    const canonicalRole = mapRahmaRoleToCanonical(role, deptRow?.code || null);
     await db.run(
-      `INSERT INTO users (id, department_id, name, email, role, title, password_hash)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO users (id, department_id, name, email, role, title, password_hash, canonical_role, division_code, is_active, pwd_sig)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, true, ?)`,
       userId,
       departmentId,
       name,
       email,
       role,
       title || (role === 'EXECUTIVE' ? 'Executive / BOD' : 'Division Leader'),
-      pwdHash
+      pwdHash,
+      canonicalRole,
+      deptRow?.code || null,
+      pwdSig
     );
+
+    if (isPhase4Enabled()) {
+      void dispatchIdentitySync({
+        email,
+        fullName: name,
+        passwordHash: pwdHash,
+        pwdSig,
+        canonicalRole,
+        divisionCode: deptRow?.code || null,
+        isActive: true,
+        invalidateSessions: false
+      });
+    }
 
     const newUser = await db.get(
       `SELECT u.id, u.department_id, u.name, u.email, u.role, u.title,

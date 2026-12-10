@@ -1,5 +1,7 @@
 import { db } from '../../../../src/db.js';
 import { requireAuth, getAuthenticatedUser } from '../../../../src/lib/auth.js';
+import { isPhase4Enabled, mapRahmaRoleToCanonical } from '../../../../src/lib/canonical-rbac.js';
+import { dispatchIdentitySync } from '../../../../src/lib/bridge.js';
 import { jsonOk, jsonError, parseJsonBody, handleRouteError } from '../../../../src/lib/api-utils.js';
 
 export async function PUT(req) {
@@ -21,6 +23,19 @@ export async function PUT(req) {
       user.id
     );
     const updatedUser = await getAuthenticatedUser(req);
+    if (isPhase4Enabled() && updatedUser) {
+      void dispatchIdentitySync({
+        email: updatedUser.email,
+        fullName: updatedUser.name,
+        canonicalRole:
+          updatedUser.canonical_role ||
+          mapRahmaRoleToCanonical(updatedUser.role, updatedUser.department_code),
+        divisionCode: updatedUser.division_code || updatedUser.department_code || null,
+        avatarUrl: updatedUser.avatar_url ?? null,
+        isActive: updatedUser.is_active !== false,
+        invalidateSessions: false
+      });
+    }
     return jsonOk({
       message: 'Profil akun berhasil diperbarui.',
       user: updatedUser

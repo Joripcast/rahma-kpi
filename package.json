@@ -17,6 +17,7 @@
   "author": "PT Global Service Indonesia (CPMD)",
   "license": "PROPRIETARY",
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "next": "^16.4.6",
     "pg": "^8.23.1",
     "react": "^19.3.1",

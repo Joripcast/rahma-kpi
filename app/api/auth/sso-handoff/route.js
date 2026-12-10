@@ -3,15 +3,19 @@ import {
   createSsoHandoffToken,
   getFleetBaseUrl
 } from '../../../../src/lib/auth.js';
+import { isPhase4Enabled } from '../../../../src/lib/canonical-rbac.js';
 import { jsonOk, jsonError, parseJsonBody, handleRouteError } from '../../../../src/lib/api-utils.js';
 
 export async function POST(req) {
   try {
+    if (!isPhase4Enabled()) {
+      return jsonError('Fitur Phase 4 (Unified SSO) belum diaktifkan.', 403);
+    }
     const { user, errorResponse } = await requireAuth(req);
     if (errorResponse) return errorResponse;
 
     const body = await parseJsonBody(req);
-    const targetApp = String(body.targetApp || '').trim().toUpperCase();
+    const targetApp = String(body.targetApp || body.target || '').trim().toUpperCase();
     if (targetApp !== 'PRESTON' && targetApp !== 'DERBY') {
       return jsonError('Aplikasi tujuan SSO tidak valid (gunakan PRESTON atau DERBY).', 400);
     }

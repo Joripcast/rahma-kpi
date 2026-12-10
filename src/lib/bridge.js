@@ -106,11 +106,63 @@ function verifyBridgeRequest({ headers, rawBody = '', maxSkewMs = MAX_BRIDGE_SKE
   };
 }
 
+async function sendBridgeEvent(targetBaseUrl, path, payloadObj, eventId = crypto.randomUUID()) {
+  const baseUrl = String(targetBaseUrl || '').trim().replace(/\/+$/, '');
+  const secret = getBridgeSecret();
+  if (!baseUrl || !secret) return { ok: false, skipped: true };
+
+  const rawBody = JSON.stringify(payloadObj);
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  const signature = computeBridgeSignature({ timestamp, eventId, rawBody, secret });
+
+  try {
+    const res = await fetch(`${baseUrl}${path}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-GSI-Source': 'RAHMA',
+        'X-GSI-Timestamp': timestamp,
+        'X-GSI-Event-Id': eventId,
+        'X-GSI-Signature': signature
+      },
+      body: rawBody,
+      signal: AbortSignal.timeout(4000)
+    });
+    return { ok: res.ok, status: res.status };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Network error' };
+  }
+}
+
+async function dispatchIdentitySync(userPayload) {
+  const targets = [process.env.PRESTON_BASE_URL, process.env.DERBY_BASE_URL].filter(Boolean);
+  const eventId = crypto.randomUUID();
+  const payload = { eventType: 'user.identity.synced', user: userPayload };
+  return Promise.all(
+    targets.map((url) => sendBridgeEvent(url, '/api/v1/bridge/identity-sync', payload, eventId))
+  );
+}
+
+async function dispatchGlobalLogout(email) {
+  const targets = [process.env.PRESTON_BASE_URL, process.env.DERBY_BASE_URL].filter(Boolean);
+  const eventId = crypto.randomUUID();
+  const payload = {
+    eventType: 'user.session.revoked',
+    user: { email: String(email || '').trim().toLowerCase(), revokedAt: Date.now() }
+  };
+  return Promise.all(
+    targets.map((url) => sendBridgeEvent(url, '/api/v1/bridge/identity-sync', payload, eventId))
+  );
+}
+
 export {
   ALLOWED_BRIDGE_SOURCES,
   MAX_BRIDGE_SKEW_MS,
   getBridgeSecret,
   parseBridgeTimestampMs,
   computeBridgeSignature,
-  verifyBridgeRequest
+  verifyBridgeRequest,
+  sendBridgeEvent,
+  dispatchIdentitySync,
+  dispatchGlobalLogout
 };

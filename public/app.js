@@ -369,6 +369,8 @@ async function loadBootstrapAndDashboard() {
         const cfg = await cfgRes.json();
         state.rolloutPhase = Number(cfg.rolloutPhase || 1);
         state.rolloutFeatures = cfg.features || {};
+        state.fleetUrls = cfg.fleetUrls || null;
+        if (typeof updateFleetSwitcherUi === 'function') updateFleetSwitcherUi();
       } catch (_e) {}
     }
     if (bootData.currentUser) {
@@ -3310,15 +3312,84 @@ async function launchFleetSsoHandoff(targetApp, targetPath = '') {
   window.location.href = data.redirectUrl;
 }
 
+function getFleetRoleBadgesForUser(user) {
+  const canonical =
+    user?.canonical_role ||
+    (user?.role === 'CPMD_ADMIN'
+      ? 'SYSTEM_ADMIN'
+      : user?.role === 'EXECUTIVE'
+        ? 'EXECUTIVE_BOD'
+        : user?.role === 'INTERN_READONLY'
+          ? 'INTERN'
+          : user?.department_code === 'HCGA'
+            ? 'HC_OFFICER'
+            : 'DIV_STAFF');
+  const map = {
+    SYSTEM_ADMIN: { RAHMA: 'CPMD_ADMIN', PRESTON: 'ADMIN', DERBY: 'SUPER_ADMIN' },
+    EXECUTIVE_BOD: { RAHMA: 'EXECUTIVE', PRESTON: 'HR_MANAGER', DERBY: 'HC_ADMIN' },
+    HC_OFFICER: { RAHMA: 'DIV_LEADER (HCGA)', PRESTON: 'HRD', DERBY: 'HC_ADMIN' },
+    DIVISION_MENTOR: { RAHMA: 'DIV_LEADER', PRESTON: 'MENTOR', DERBY: 'MENTOR' },
+    DIV_STAFF: { RAHMA: 'DIV_LEADER', PRESTON: 'EMPLOYEE', DERBY: 'DIV_STAFF' },
+    INTERN: { RAHMA: 'INTERN_READONLY', PRESTON: 'INTERN', DERBY: 'INTERN' }
+  };
+  return map[canonical] || map.DIV_STAFF;
+}
+
+function updateFleetSwitcherUi() {
+  const wrap = document.getElementById('gsiFleetSwitcher');
+  if (!wrap) return;
+  const enabled = Number(state.rolloutPhase || 1) >= 4;
+  wrap.hidden = !enabled;
+  if (!enabled) return;
+
+  const badges = getFleetRoleBadgesForUser(state.currentUser);
+  wrap.querySelectorAll('[data-fleet-role]').forEach((el) => {
+    const app = el.dataset.fleetRole;
+    if (app && badges[app]) el.textContent = badges[app];
+  });
+}
+
+async function probeFleetHealth() {
+  const urls = state.fleetUrls || {
+    RAHMA: window.location.origin,
+    PRESTON: 'http://localhost:3000',
+    DERBY: 'http://localhost:3001'
+  };
+  for (const app of ['RAHMA', 'PRESTON', 'DERBY']) {
+    const dot = document.querySelector(`[data-fleet-health="${app}"]`);
+    if (!dot) continue;
+    const base = String(urls[app] || '').replace(/\/+$/, '');
+    if (!base) continue;
+    try {
+      const res = await fetch(`${base}/api/health`, {
+        signal: AbortSignal.timeout(1800)
+      });
+      dot.classList.toggle('is-online', res.ok);
+      dot.classList.toggle('is-offline', !res.ok);
+    } catch {
+      dot.classList.remove('is-online');
+      dot.classList.add('is-offline');
+    }
+  }
+}
+
 function initFleetSwitcher() {
   const wrap = document.getElementById('gsiFleetSwitcher');
   const trigger = document.getElementById('btnFleetSwitcher');
   const menu = document.getElementById('fleetSwitcherMenu');
+  const globalLogoutBtn = document.getElementById('btnFleetGlobalLogout');
   if (!wrap || !trigger || !menu) return;
 
+  updateFleetSwitcherUi();
+
   function setOpen(open) {
+    if (Number(state.rolloutPhase || 1) < 4) return;
     menu.hidden = !open;
     trigger.setAttribute('aria-expanded', String(open));
+    if (open) {
+      updateFleetSwitcherUi();
+      void probeFleetHealth();
+    }
   }
 
   trigger.addEventListener('click', (e) => {
@@ -3331,8 +3402,26 @@ function initFleetSwitcher() {
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !menu.hidden) setOpen(false);
+    if (e.altKey && e.key.toLowerCase() === 'g' && Number(state.rolloutPhase || 1) >= 4) {
+      e.preventDefault();
+      setOpen(menu.hidden);
+      return;
+    }
+    if (e.key === 'Escape' && !menu.hidden) {
+      setOpen(false);
+      trigger.focus();
+    }
   });
+
+  if (globalLogoutBtn) {
+    globalLogoutBtn.addEventListener('click', async () => {
+      try {
+        await fetch('/api/auth/logout?global=1', { method: 'POST' });
+      } finally {
+        showLoginOverlay('logged_out');
+      }
+    });
+  }
 
   menu.querySelectorAll('.fleet-menu-item').forEach((item) => {
     item.addEventListener('click', async () => {
