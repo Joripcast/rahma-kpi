@@ -735,41 +735,114 @@
       transition: background 0.45s ease;
     }
 
-    .rk-stage-photo-banner {
+    .rk-stage-widget {
       position: relative;
       width: 100%;
-      height: 118px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
+      border-radius: 16px;
+      padding: 15px 17px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .rk-stage-photo-banner img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    html[data-theme="dark"] .rk-stage-widget {
+      background: rgba(15, 23, 42, 0.68);
+      border-color: rgba(148, 163, 184, 0.24);
+      box-shadow: 0 8px 22px rgba(2, 6, 23, 0.4);
     }
 
-    .rk-stage-window:hover .rk-stage-photo-banner img {
-      transform: scale(1.03);
+    .rk-stage-widget-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .rk-stage-photo-pill {
-      position: absolute;
-      left: 10px;
-      bottom: 10px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.32);
-      color: #ffffff;
+    .rk-stage-widget-label {
       font-size: 11px;
       font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--p-muted);
+    }
+
+    .rk-stage-bar-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+    }
+
+    .rk-stage-bar-seg {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .rk-stage-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--p-ink);
+    }
+
+    .rk-stage-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .rk-stage-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .rk-stage-stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .rk-stage-stat-cell {
+      border-radius: 10px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .rk-stage-stat-cell strong {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .rk-stage-score-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rk-stage-score-num {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--p-ink);
     }
 
     /* Magnifik Landscape Gallery Section (#atmosphere) */
@@ -2320,10 +2393,21 @@
                 agar prioritas penting langsung terlihat jelas.</p>
               <figure class="mo-pc__visual">
                 <div class="rk-stage-window">
-                  <div class="rk-stage-photo-banner">
-                    <img src="/assets/photos/img/m44931831-1200.webp" loading="lazy" decoding="async"
-                      alt="Pemandangan Sløverfjorden di Lofoten" />
-                    <span class="rk-stage-photo-pill">Sløverfjorden, Lofoten</span>
+                  <div class="rk-stage-widget">
+                    <div class="rk-stage-widget-top">
+                      <span class="rk-stage-widget-label">Distribusi Bobot Divisi</span>
+                      <span class="rk-pill rk-pill--green">100% PAS</span>
+                    </div>
+                    <div class="rk-stage-bar-track" aria-hidden="true">
+                      <span class="rk-stage-bar-seg" style="width:45%;background:#0a82bf;"></span>
+                      <span class="rk-stage-bar-seg" style="width:30%;background:#145b7f;"></span>
+                      <span class="rk-stage-bar-seg" style="width:25%;background:#ffca05;"></span>
+                    </div>
+                    <div class="rk-stage-legend">
+                      <span class="rk-stage-legend-item"><i class="rk-stage-dot" style="background:#0a82bf;"></i>Pertumbuhan 45%</span>
+                      <span class="rk-stage-legend-item"><i class="rk-stage-dot" style="background:#145b7f;"></i>Layanan 30%</span>
+                      <span class="rk-stage-legend-item"><i class="rk-stage-dot" style="background:#ffca05;"></i>Efisiensi 25%</span>
+                    </div>
                   </div>
                   <div class="rk-stage-head"><span>PENGATURAN &middot; KAMUS KPI</span><code>PERAN: ADMIN</code></div>
                   <div class="rk-stage-rows">
@@ -2341,10 +2425,22 @@
                 disimpan.</p>
               <figure class="mo-pc__visual">
                 <div class="rk-stage-window">
-                  <div class="rk-stage-photo-banner">
-                    <img src="/assets/photos/img/m113462760-1200.webp" loading="lazy" decoding="async"
-                      alt="Pemandangan Viðareiði di Faroe Islands" />
-                    <span class="rk-stage-photo-pill">Viðareiði Sunbeams, Faroe</span>
+                  <div class="rk-stage-widget">
+                    <div class="rk-stage-widget-top">
+                      <span class="rk-stage-widget-label">Status Capaian &amp; Rencana Perbaikan</span>
+                      <span class="rk-pill rk-pill--red">3 PERLU SOLUSI</span>
+                    </div>
+                    <div class="rk-stage-stat-row">
+                      <div class="rk-stage-stat-cell" style="background:#dcfce7;color:#065f46;">
+                        <strong>19</strong><span>Hijau (&ge;100%)</span>
+                      </div>
+                      <div class="rk-stage-stat-cell" style="background:#fef3c7;color:#92400e;">
+                        <strong>6</strong><span>Kuning (85–99%)</span>
+                      </div>
+                      <div class="rk-stage-stat-cell" style="background:#fee2e2;color:#991b1b;">
+                        <strong>3</strong><span>Merah (&lt;85%)</span>
+                      </div>
+                    </div>
                   </div>
                   <div class="rk-stage-head"><span>INPUT CAPAIAN &middot; DIVISI</span><code>PERAN: KEPALA DIVISI</code>
                   </div>
@@ -2365,10 +2461,21 @@
                 langsung melihat ringkasan warna hijau-kuning-merah, riwayat 12 bulan, dan mencetak laporan PDF A4.</p>
               <figure class="mo-pc__visual">
                 <div class="rk-stage-window">
-                  <div class="rk-stage-photo-banner">
-                    <img src="/assets/photos/img/m164989354-1200.webp" loading="lazy" decoding="async"
-                      alt="Pemandangan pegunungan salju pesisir timur Islandia" />
-                    <span class="rk-stage-photo-pill">East Coast Peaks, Iceland</span>
+                  <div class="rk-stage-widget">
+                    <div class="rk-stage-widget-top">
+                      <span class="rk-stage-widget-label">Ringkasan Skor &bull; Nov 2026</span>
+                      <span class="rk-pill rk-pill--green">TERKUNCI &amp; SIAP CETAK</span>
+                    </div>
+                    <div class="rk-stage-score-row">
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="rk-stage-score-num">96.4%</span>
+                        <span class="rk-pill rk-pill--green">&#9650; +2,8% vs bln lalu</span>
+                      </div>
+                      <span style="font-size:11.5px;font-weight:700;color:var(--p-muted);">7/7 Divisi Lengkap</span>
+                    </div>
+                    <div class="rk-stage-bar-track" aria-hidden="true">
+                      <span class="rk-stage-bar-seg" style="width:96.4%;background:linear-gradient(90deg,#0a82bf 0%,#10b981 100%);"></span>
+                    </div>
                   </div>
                   <div class="rk-stage-head"><span>TAMPILAN DIREKSI &middot; TAHUNAN</span><code>PERAN: DIREKSI</code></div>
                   <div class="rk-stage-rows">
