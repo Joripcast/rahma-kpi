@@ -3350,6 +3350,31 @@ function updateFleetSwitcherUi() {
 }
 
 async function probeFleetHealth() {
+  try {
+    const manifestRes = await fetch('/api/v1/fleet/manifest', {
+      signal: AbortSignal.timeout(2200)
+    });
+    if (manifestRes.ok) {
+      const mJson = await manifestRes.json();
+      const apps = mJson?.data?.apps || [];
+      if (Array.isArray(apps) && apps.length > 0) {
+        apps.forEach((app) => {
+          const dot = document.querySelector(`[data-fleet-health="${app.id}"]`);
+          if (!dot) return;
+          const ok = Boolean(app?.health?.ok);
+          dot.classList.toggle('is-online', ok);
+          dot.classList.toggle('is-offline', !ok);
+          if (typeof app?.health?.latencyMs === 'number') {
+            dot.title = `${app.health.status || (ok ? 'HEALTHY' : 'OFFLINE')} (${app.health.latencyMs}ms)`;
+          }
+        });
+        return;
+      }
+    }
+  } catch {
+    // Fallback to direct /api/health probes
+  }
+
   const urls = state.fleetUrls || {
     RAHMA: window.location.origin,
     PRESTON: 'http://localhost:3000',

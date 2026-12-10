@@ -37,6 +37,7 @@ export async function GET() {
     features,
     fleetUrls: rolloutPhase >= 4
       ? {
+          STAFFORD: process.env.STAFFORD_BASE_URL || 'http://localhost:3002',
           RAHMA: process.env.RAHMA_BASE_URL || 'http://localhost:3456',
           PRESTON: process.env.PRESTON_BASE_URL || 'http://localhost:3000',
           DERBY: process.env.DERBY_BASE_URL || 'http://localhost:3001'

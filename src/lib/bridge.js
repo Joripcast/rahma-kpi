@@ -5,7 +5,7 @@
 
 import crypto from 'node:crypto';
 
-const ALLOWED_BRIDGE_SOURCES = new Set(['PRESTON', 'DERBY']);
+const ALLOWED_BRIDGE_SOURCES = new Set(['PRESTON', 'DERBY', 'STAFFORD']);
 const MAX_BRIDGE_SKEW_MS = 5 * 60 * 1000;
 
 function readHeader(headers, name) {
