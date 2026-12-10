@@ -3,7 +3,7 @@
  * Validates X-GSI-Source, X-GSI-Timestamp (±5 min), X-GSI-Event-Id, and X-GSI-Signature.
  */
 
-const crypto = require('node:crypto');
+import crypto from 'node:crypto';
 
 const ALLOWED_BRIDGE_SOURCES = new Set(['PRESTON', 'DERBY']);
 const MAX_BRIDGE_SKEW_MS = 5 * 60 * 1000;
@@ -106,7 +106,7 @@ function verifyBridgeRequest({ headers, rawBody = '', maxSkewMs = MAX_BRIDGE_SKE
   };
 }
 
-module.exports = {
+export {
   ALLOWED_BRIDGE_SOURCES,
   MAX_BRIDGE_SKEW_MS,
   getBridgeSecret,

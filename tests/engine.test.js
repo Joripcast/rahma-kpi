@@ -221,7 +221,7 @@ const { buildKpiExcelTemplateBuffer, validateExcelImportRows } = require('../src
   process.env.PRESTON_BASE_URL = process.env.PRESTON_BASE_URL || 'http://localhost:3460';
   process.env.DERBY_BASE_URL = process.env.DERBY_BASE_URL || 'http://localhost:3470';
 
-  const { computeBridgeSignature } = require('../src/lib/bridge');
+  const { computeBridgeSignature } = await import('../src/lib/bridge.js');
   const { POST: bridgeSyncPost } = await import('../app/api/v1/bridge/kpi-sync/route.js');
   const { POST: ssoHandoffPost } = await import('../app/api/auth/sso-handoff/route.js');
   const { GET: ssoConsumeGet } = await import('../app/api/auth/sso-consume/route.js');
