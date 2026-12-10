@@ -25,7 +25,9 @@ export async function POST(req) {
     }
 
     const token = createSsoHandoffToken(user, targetApp, 60 * 1000);
-    const redirectUrl = `${baseUrl}/api/auth/sso-consume?token=${encodeURIComponent(token)}`;
+    const rawTargetPath = String(body.targetPath || '').trim();
+    const safeNext = rawTargetPath.startsWith('/') ? `&next=${encodeURIComponent(rawTargetPath)}` : '';
+    const redirectUrl = `${baseUrl}/api/auth/sso-consume?token=${encodeURIComponent(token)}${safeNext}`;
 
     return jsonOk({
       ok: true,

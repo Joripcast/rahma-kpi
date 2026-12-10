@@ -257,7 +257,13 @@ const { buildKpiExcelTemplateBuffer, validateExcelImportRows } = require('../src
       kpiCode: hcgaKpi.code,
       year: testYear,
       month: testMonth,
-      actual: lowActual
+      actual: lowActual,
+      anomalySummary: '3 paket serah terima divisi ITDT melewati batas H-7 tanpa verifikasi Mentor',
+      targetPath: '/handover/ITDT-03',
+      evidence: [
+        { label: '14 dari 15 kontrak selesai di bawah SLA 3 hari', detail: '93.3% SLA' },
+        { label: '2 sistem aktif berstatus Bus-Factor Tinggi', detail: 'Perlu Mentor Review' }
+      ]
     });
     const ts = String(Math.floor(Date.now() / 1000));
     const sig = computeBridgeSignature({
@@ -331,6 +337,14 @@ const { buildKpiExcelTemplateBuffer, validateExcelImportRows } = require('../src
     const syncedRed = decSummary.redEscalations.find((r) => r.code === hcgaKpi.code);
     assert.ok(syncedRed, 'Synced < 85% KPI must surface in dashboard redEscalations');
     assert.equal(syncedRed.current.action_status, 'OPEN');
+    assert.equal(
+      syncedRed.current.problem_identification,
+      '3 paket serah terima divisi ITDT melewati batas H-7 tanpa verifikasi Mentor'
+    );
+    assert.equal(syncedRed.current.bridge_source, 'PRESTON');
+    assert.equal(syncedRed.current.bridge_evidence.items.length, 2);
+    assert.ok(Array.isArray(decSummary.continuityAlerts));
+    assert.ok(decSummary.fleetExecutiveSummary && decSummary.fleetExecutiveSummary.preston);
 
     // Duplicate event_id must be idempotent
     const dupSyncRes = await bridgeSyncPost(
@@ -374,13 +388,14 @@ const { buildKpiExcelTemplateBuffer, validateExcelImportRows } = require('../src
           'Content-Type': 'application/json',
           Cookie: `rahma_session=${encodeURIComponent(sessionCookieToken)}`
         },
-        body: JSON.stringify({ targetApp: 'PRESTON' })
+        body: JSON.stringify({ targetApp: 'PRESTON', targetPath: '/interns/42' })
       })
     );
     assert.equal(handoffRes.status, 200);
     const handoffJson = await handoffRes.json();
     assert.equal(handoffJson.expiresInSec, 60);
     assert.ok(handoffJson.redirectUrl.startsWith(`${process.env.PRESTON_BASE_URL}/api/auth/sso-consume?token=`));
+    assert.ok(handoffJson.redirectUrl.includes('&next=%2Finterns%2F42'));
 
     const consumeRes = await ssoConsumeGet(
       new Request(`http://localhost:3456/api/auth/sso-consume?token=${encodeURIComponent(handoffJson.token)}`)
@@ -410,8 +425,9 @@ const { buildKpiExcelTemplateBuffer, validateExcelImportRows } = require('../src
       await pool.query(
         `UPDATE kpi_monthly_records
          SET actual_value = $1, achievement_pct = $2, weighted_score = $3, status_color = $4,
-             problem_identification = $5, pica_code = $6, action_status = $7, updated_by = $8
-         WHERE id = $9`,
+             problem_identification = $5, pica_code = $6, action_status = $7,
+             bridge_source = $8, bridge_evidence_json = $9, updated_by = $10
+         WHERE id = $11`,
         [
           prevRecord.actual_value,
           prevRecord.achievement_pct,
@@ -420,6 +436,8 @@ const { buildKpiExcelTemplateBuffer, validateExcelImportRows } = require('../src
           prevRecord.problem_identification,
           prevRecord.pica_code,
           prevRecord.action_status,
+          prevRecord.bridge_source || '',
+          prevRecord.bridge_evidence_json || '{}',
           prevRecord.updated_by,
           prevRecord.id
         ]

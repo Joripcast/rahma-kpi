@@ -7,7 +7,7 @@ export async function GET() {
 
   const parsedPhase = Number.parseInt(process.env.RAHMA_ROLLOUT_PHASE || '1', 10);
   const rolloutPhase = Number.isInteger(parsedPhase)
-    ? Math.min(3, Math.max(1, parsedPhase))
+    ? Math.min(4, Math.max(1, parsedPhase))
     : 1;
 
   const features = {
@@ -24,7 +24,9 @@ export async function GET() {
     bodSupportHub: rolloutPhase >= 3,
     periodLock: rolloutPhase >= 3,
     hexAttributeStudio: rolloutPhase >= 3,
-    jsonBackup: rolloutPhase >= 3
+    jsonBackup: rolloutPhase >= 3,
+    // Phase 4: GSI Fleet Bridge Intelligence & Continuity Hub
+    gsiFleetBridge: rolloutPhase >= 4
   };
 
   return jsonOk({

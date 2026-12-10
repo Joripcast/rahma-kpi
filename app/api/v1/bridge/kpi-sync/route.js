@@ -35,6 +35,23 @@ export async function POST(req) {
     const year = Number(body.year);
     const month = Number(body.month);
     const numericActual = Number(body.actual);
+    const anomalySummary = String(body.anomalySummary || '').trim();
+    const targetPath = String(body.targetPath || '').trim();
+    const evidenceItems = Array.isArray(body.evidence)
+      ? body.evidence
+          .map((item) => {
+            if (typeof item === 'string') return { label: item, detail: '' };
+            if (item && typeof item === 'object') {
+              return {
+                label: String(item.label || item.title || item.summary || '').trim(),
+                detail: String(item.detail || item.metric || '').trim()
+              };
+            }
+            return null;
+          })
+          .filter((x) => x && x.label)
+      : [];
+    const continuitySignals = Array.isArray(body.continuitySignals) ? body.continuitySignals : [];
 
     if (!ALLOWED_EVENT_TYPES.has(eventType)) {
       return jsonError(`Tipe event "${eventType || '-'}" tidak didukung.`, 400);
@@ -132,11 +149,14 @@ export async function POST(req) {
       const picaCode =
         existing?.pica_code ||
         (mitigationRequired ? `PICA-${kpi.code}-${String(month).padStart(2, '0')}` : '');
+      const existingProblem = String(existing?.problem_identification || '').trim();
+      const autoProblemText =
+        anomalySummary ||
+        `[GSI Bridge ${authRes.source}] Capaian sinkronisasi (${achievementPct}%) berada di bawah ambang batas 85%; mohon lengkapi analisis akar masalah.`;
       const problemIdentification =
-        existing?.problem_identification ||
-        (mitigationRequired
-          ? `[GSI Bridge ${authRes.source}] Capaian sinkronisasi (${achievementPct}%) berada di bawah ambang batas 85%; mohon lengkapi analisis akar masalah.`
-          : '');
+        mitigationRequired && (!existingProblem || existingProblem.startsWith('[GSI Bridge'))
+          ? autoProblemText
+          : existingProblem;
       const correctiveAction = existing?.corrective_action || '';
       const needSupport = existing?.need_support || '';
       const actionPic = existing?.action_pic || '';
@@ -147,6 +167,14 @@ export async function POST(req) {
           : 'OPEN'
         : existing?.action_status || 'OPEN';
       const mitigationTags = existing?.mitigation_tags || '[]';
+      const bridgeEvidenceJson = JSON.stringify({
+        source: authRes.source,
+        eventType,
+        anomalySummary,
+        items: evidenceItems,
+        targetPath,
+        syncedAt: new Date().toISOString()
+      });
 
       const recordId = existing ? existing.id : `rec-${kpi.id}-${year}-${month}`;
 
@@ -156,13 +184,15 @@ export async function POST(req) {
            achievement_pct, weighted_score, status_color,
            problem_identification, corrective_action, need_support, pica_code,
            action_pic, action_due_date, action_status, mitigation_tags,
+           bridge_source, bridge_evidence_json,
            is_draft, updated_by, updated_at
          ) VALUES (
            $1, $2, $3, $4, $5, $6,
            $7, $8, $9,
            $10, $11, $12, $13,
            $14, $15, $16, $17,
-           0, $18, CURRENT_TIMESTAMP::TEXT
+           $18, $19,
+           0, $20, CURRENT_TIMESTAMP::TEXT
          )
          ON CONFLICT (kpi_id, period_year, period_month) DO UPDATE SET
            target_value = EXCLUDED.target_value,
@@ -173,6 +203,8 @@ export async function POST(req) {
            problem_identification = EXCLUDED.problem_identification,
            pica_code = EXCLUDED.pica_code,
            action_status = EXCLUDED.action_status,
+           bridge_source = EXCLUDED.bridge_source,
+           bridge_evidence_json = EXCLUDED.bridge_evidence_json,
            is_draft = 0,
            updated_by = EXCLUDED.updated_by,
            updated_at = CURRENT_TIMESTAMP::TEXT`,
@@ -194,9 +226,44 @@ export async function POST(req) {
           actionDueDate,
           actionStatus,
           mitigationTags,
+          authRes.source,
+          bridgeEvidenceJson,
           `GSI Bridge (${authRes.source})`
         ]
       );
+
+      for (const sig of continuitySignals) {
+        if (!sig || !sig.id || !sig.personName) continue;
+        await client.query(
+          `INSERT INTO bridge_continuity_signals (
+             id, source_app, person_name, project_name, department_code,
+             contract_days_left, handover_status, handover_code, target_path, risk_summary, updated_at
+           ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, CURRENT_TIMESTAMP::TEXT)
+           ON CONFLICT (id) DO UPDATE SET
+             source_app = EXCLUDED.source_app,
+             person_name = EXCLUDED.person_name,
+             project_name = EXCLUDED.project_name,
+             department_code = EXCLUDED.department_code,
+             contract_days_left = EXCLUDED.contract_days_left,
+             handover_status = EXCLUDED.handover_status,
+             handover_code = EXCLUDED.handover_code,
+             target_path = EXCLUDED.target_path,
+             risk_summary = EXCLUDED.risk_summary,
+             updated_at = CURRENT_TIMESTAMP::TEXT`,
+          [
+            String(sig.id),
+            String(sig.sourceApp || authRes.source),
+            String(sig.personName),
+            String(sig.projectName || 'Proyek Strategis'),
+            String(sig.departmentCode || departmentCode).toUpperCase(),
+            Number(sig.contractDaysLeft ?? 30),
+            String(sig.handoverStatus || 'DRAFT').toUpperCase(),
+            String(sig.handoverCode || ''),
+            String(sig.targetPath || ''),
+            String(sig.riskSummary || '')
+          ]
+        );
+      }
 
       await client.query(
         `INSERT INTO audit_logs (id, actor_id, actor_name, actor_role, action, entity_type, entity_id, summary, details_json)

@@ -214,6 +214,22 @@ async function initSchema() {
     ALTER TABLE kpi_monthly_records ADD COLUMN IF NOT EXISTS action_pic TEXT DEFAULT '';
     ALTER TABLE kpi_monthly_records ADD COLUMN IF NOT EXISTS action_due_date TEXT DEFAULT '';
     ALTER TABLE kpi_monthly_records ADD COLUMN IF NOT EXISTS action_status TEXT DEFAULT 'OPEN';
+    ALTER TABLE kpi_monthly_records ADD COLUMN IF NOT EXISTS bridge_source TEXT DEFAULT '';
+    ALTER TABLE kpi_monthly_records ADD COLUMN IF NOT EXISTS bridge_evidence_json TEXT DEFAULT '{}';
+
+    CREATE TABLE IF NOT EXISTS bridge_continuity_signals (
+      id TEXT PRIMARY KEY,
+      source_app TEXT NOT NULL,
+      person_name TEXT NOT NULL,
+      project_name TEXT NOT NULL,
+      department_code TEXT NOT NULL,
+      contract_days_left INTEGER NOT NULL,
+      handover_status TEXT NOT NULL,
+      handover_code TEXT DEFAULT '',
+      target_path TEXT DEFAULT '',
+      risk_summary TEXT NOT NULL,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP::TEXT
+    );
 
     CREATE INDEX IF NOT EXISTS idx_records_period ON kpi_monthly_records(period_year, period_month);
     CREATE INDEX IF NOT EXISTS idx_kpi_dept ON kpi_dictionary(department_id, fiscal_year);
@@ -1511,6 +1527,13 @@ async function getEnrichedKpis({ departmentId = null, year = 2026, month = 11 } 
       .map((id) => attrMap.get(id))
       .filter(Boolean);
 
+    let parsedBridgeEvidence = {};
+    try {
+      parsedBridgeEvidence = JSON.parse(currentRecord.bridge_evidence_json || '{}');
+    } catch {
+      parsedBridgeEvidence = {};
+    }
+
     return {
       ...kpi,
       target_locked: Boolean(kpi.target_locked),
@@ -1521,6 +1544,8 @@ async function getEnrichedKpis({ departmentId = null, year = 2026, month = 11 } 
         action_pic: currentRecord.action_pic || '',
         action_due_date: currentRecord.action_due_date || '',
         action_status: (currentRecord.action_status || 'OPEN').toUpperCase(),
+        bridge_source: currentRecord.bridge_source || parsedBridgeEvidence.source || '',
+        bridge_evidence: parsedBridgeEvidence,
         is_draft: Boolean(currentRecord.is_draft),
         is_locked: Boolean(currentRecord.is_locked),
         mitigationTagIds: parsedMitigationTags,
@@ -1763,6 +1788,89 @@ async function getDashboardSummary({ year = 2026, month = 11, mode = 'MONTHLY' }
       ? Number((claAchList.reduce((acc, v) => acc + Number(v), 0) / claAchList.length).toFixed(2))
       : 0;
 
+  let continuityAlerts = await db.all(
+    `SELECT * FROM bridge_continuity_signals ORDER BY contract_days_left ASC, id ASC`
+  );
+  if (continuityAlerts.length === 0) {
+    const defaultSignals = [
+      {
+        id: 'cont-preston-derby-01',
+        source_app: 'PRESTON_DERBY',
+        person_name: 'Raka Pratama (Intern Data Engineer)',
+        project_name: 'Integrasi Telemetri Armada Tambang',
+        department_code: 'ITDT',
+        contract_days_left: 14,
+        handover_status: 'PENDING_MENTOR_REVIEW',
+        handover_code: 'HO-ITDT-2026-11',
+        target_path: '/handover/HO-ITDT-2026-11',
+        risk_summary: 'Kontrak magang berakhir dalam 14 hari (PRESTON), namun paket serah terima di DERBY masih berstatus PENDING_MENTOR_REVIEW (belum VERIFIED & LOCKED).'
+      },
+      {
+        id: 'cont-preston-derby-02',
+        source_app: 'PRESTON_DERBY',
+        person_name: 'Salsa Nabila (Intern HCGA Analytics)',
+        project_name: 'Otomatisasi SLA Kontrak Vendor',
+        department_code: 'HCGA',
+        contract_days_left: 24,
+        handover_status: 'DRAFT',
+        handover_code: 'HO-HCGA-2026-09',
+        target_path: '/handover/HO-HCGA-2026-09',
+        risk_summary: 'Kontrak magang berakhir dalam 24 hari (PRESTON), sedangkan dokumentasi handover di DERBY masih DRAFT (belum VERIFIED & LOCKED).'
+      }
+    ];
+    for (const sig of defaultSignals) {
+      await db.run(
+        `INSERT INTO bridge_continuity_signals (
+           id, source_app, person_name, project_name, department_code,
+           contract_days_left, handover_status, handover_code, target_path, risk_summary
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+         ON CONFLICT (id) DO NOTHING`,
+        sig.id,
+        sig.source_app,
+        sig.person_name,
+        sig.project_name,
+        sig.department_code,
+        sig.contract_days_left,
+        sig.handover_status,
+        sig.handover_code,
+        sig.target_path,
+        sig.risk_summary
+      );
+    }
+    continuityAlerts = await db.all(
+      `SELECT * FROM bridge_continuity_signals ORDER BY contract_days_left ASC, id ASC`
+    );
+  }
+
+  const criticalContinuityAlerts = continuityAlerts.filter(
+    (c) =>
+      Number(c.contract_days_left) <= 30 &&
+      String(c.handover_status || '').toUpperCase() !== 'VERIFIED_AND_LOCKED'
+  );
+  const hcgaDept = departmentSummaries.find((d) => d.code === 'HCGA');
+  const dsDept = departmentSummaries.find((d) => d.code === 'DS' || d.code === 'ITDT');
+  const fleetExecutiveSummary = {
+    preston: {
+      departmentCode: 'HCGA',
+      scorePct: hcgaDept ? hcgaDept.monthlyScore : null,
+      ytdPct: hcgaDept ? hcgaDept.ytdScore : null,
+      expiringInternsCount: criticalContinuityAlerts.length,
+      slaSummary: hcgaDept
+        ? `${hcgaDept.kpiCount} KPI HCGA aktif • Capaian ${hcgaDept.monthlyScore}%`
+        : 'Data rekrutmen & magang PRESTON tersinkronisasi'
+    },
+    derby: {
+      departmentCode: dsDept ? dsDept.code : 'ITDT',
+      scorePct: dsDept ? dsDept.monthlyScore : null,
+      ytdPct: dsDept ? dsDept.ytdScore : null,
+      unverifiedHandoversCount: criticalContinuityAlerts.length,
+      transferSummary: dsDept
+        ? `${dsDept.kpiCount} KPI Digital/ITDT aktif • Capaian ${dsDept.monthlyScore}%`
+        : 'Kesehatan transfer pengetahuan DERBY tersinkronisasi'
+    },
+    criticalContinuityCount: criticalContinuityAlerts.length
+  };
+
   return {
     period: {
       year: Number(year),
@@ -1810,6 +1918,8 @@ async function getDashboardSummary({ year = 2026, month = 11, mode = 'MONTHLY' }
     attributes,
     redEscalations,
     bodSupportRequests,
+    continuityAlerts: criticalContinuityAlerts,
+    fleetExecutiveSummary,
     kpis
   };
 }

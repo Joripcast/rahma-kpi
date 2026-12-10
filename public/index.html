@@ -214,6 +214,10 @@
             <svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><polyline points="64 80 64 40 192 40 192 80"/><rect x="64" y="152" width="128" height="68"/><path d="M64,176H28a8,8,0,0,1-8-8V96c0-8.84,7.76-16,17.33-16H218.67C228.24,80,236,87.16,236,96v72a8,8,0,0,1-8,8H192"/><circle cx="188" cy="116" r="10"/></svg>
             PDF Eksekutif
           </button>
+          <label class="pdf-annex-toggle" title="Sertakan 1 halaman lampiran otomatis ringkasan PRESTON &amp; DERBY saat cetak PDF Eksekutif">
+            <input type="checkbox" id="chkIncludeFleetAnnex" checked />
+            <span>+ Lampiran Fleet</span>
+          </label>
 
           <!-- Night-Comfort Dark Mode Toggle -->
           <button type="button" class="btn-theme-toggle" id="btnThemeToggle"
@@ -445,12 +449,33 @@
           <div id="picaSummaryStrip" class="pica-summary-strip"></div>
           <div class="table-responsive" id="picaMonitoringTableContainer"></div>
         </div>
+
+        <!-- PRINT-ONLY LAMPIRAN EKSEKUTIF TERPADU (PRESTON & DERBY) -->
+        <section id="printFleetAnnexSection" class="print-fleet-annex-page" aria-hidden="true"></section>
       </section>
 
       <!-- =================================================================== -->
       <!-- TAB 1B: BOD SUPPORT ESCALATION HUB (KHUSUS EXECUTIVE & CPMD)        -->
       <!-- =================================================================== -->
       <section class="tab-panel" id="tab-bod-support">
+        <div class="card continuity-hub-card" id="bodContinuityPanel" style="margin-bottom:20px;">
+          <div class="card-header">
+            <div>
+              <div class="title-with-badge">
+                <h3>
+                  <svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm-8-80V80a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,172Z"/></svg>
+                  Talent &amp; Knowledge Continuity (PRESTON &times; DERBY)
+                </h3>
+                <span class="badge-danger" id="bodContinuityCountBadge">0 Risiko Kritis</span>
+              </div>
+              <p>
+                Sinyal risiko lintas sistem: pemagang pada proyek strategis dengan sisa kontrak &le; 30 hari (<strong>PRESTON</strong>) yang paket serah terimanya belum berstatus <strong>VERIFIED &amp; LOCKED</strong> (<strong>DERBY</strong>).
+              </p>
+            </div>
+          </div>
+          <div id="bodContinuityContainer"></div>
+        </div>
+
         <div class="card escalation-card">
           <div class="card-header">
             <div>
