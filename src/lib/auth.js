@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { NextResponse } from 'next/server.js';
+import { NextResponse } from 'next/server';
 import { db, initDatabase } from '../db.js';
 
 const SESSION_COOKIE = 'rahma_session';
@@ -256,59 +256,68 @@ async function requireAuth(req, { cpmdOnly = false, forbidExecutive = false } = 
   return { user, errorResponse: null };
 }
 
-function getSsoSecret() {
-  const bridgeSecret = String(process.env.GSI_BRIDGE_SECRET || '').trim();
-  if (bridgeSecret.length >= 16) return bridgeSecret;
-  return SESSION_SECRET;
+const FLEET_TARGET_ENV_MAP = {
+  PRESTON: 'PRESTON_BASE_URL',
+  DERBY: 'DERBY_BASE_URL'
+};
+
+function getSsoSigningSecret() {
+  return String(process.env.GSI_BRIDGE_SECRET || '').trim() || SESSION_SECRET;
 }
 
-function resolveFleetAppUrl(targetApp) {
+function getFleetBaseUrl(targetApp) {
   const key = String(targetApp || '').trim().toUpperCase();
-  if (key === 'PRESTON') return String(process.env.PRESTON_BASE_URL || '').trim().replace(/\/+$/, '');
-  if (key === 'DERBY') return String(process.env.DERBY_BASE_URL || '').trim().replace(/\/+$/, '');
-  return '';
+  const envName = FLEET_TARGET_ENV_MAP[key];
+  if (!envName) return '';
+  return String(process.env[envName] || '').trim().replace(/\/+$/, '');
 }
 
-function createSsoHandoffToken(user, targetApp) {
+function createSsoHandoffToken(user, targetApp, ttlMs = 60 * 1000) {
+  const secret = getSsoSigningSecret();
   const now = Date.now();
   const payload = Buffer.from(
     JSON.stringify({
-      email: String(user.email || '').trim().toLowerCase(),
-      name: user.name || '',
-      role: user.role || '',
+      nonce: crypto.randomUUID(),
+      email: String(user?.email || '').trim().toLowerCase(),
+      name: String(user?.name || '').trim(),
+      role: String(user?.role || '').trim(),
       sourceApp: 'RAHMA',
       targetApp: String(targetApp || '').trim().toUpperCase(),
-      nonce: crypto.randomUUID(),
       iat: now,
-      exp: now + 60 * 1000
+      exp: now + ttlMs
     })
   ).toString('base64url');
-  const sig = crypto.createHmac('sha256', getSsoSecret()).update(payload).digest('base64url');
+  const sig = crypto.createHmac('sha256', secret).update(payload).digest('base64url');
   return `${payload}.${sig}`;
 }
 
-function verifySsoHandoffToken(token) {
-  if (!token || typeof token !== 'string' || !token.includes('.')) {
+function verifySsoHandoffToken(token, nowMs = Date.now()) {
+  const raw = String(token || '').trim();
+  if (!raw || !raw.includes('.')) {
+    return { ok: false, error: 'Token SSO tidak valid.' };
+  }
+  const [payloadB64, sig] = raw.split('.');
+  if (!payloadB64 || !sig) {
     return { ok: false, error: 'Format token SSO tidak valid.' };
   }
-  const [payloadB64, sig] = token.split('.');
-  const expectedSig = crypto
-    .createHmac('sha256', getSsoSecret())
-    .update(payloadB64)
-    .digest('base64url');
-  const a = Buffer.from(String(sig || ''), 'utf8');
-  const b = Buffer.from(expectedSig, 'utf8');
-  if (a.length === 0 || a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+  const secret = getSsoSigningSecret();
+  const expectedSig = crypto.createHmac('sha256', secret).update(payloadB64).digest('base64url');
+  const sigBuf = Buffer.from(sig, 'utf8');
+  const expBuf = Buffer.from(expectedSig, 'utf8');
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
     return { ok: false, error: 'Tanda tangan token SSO tidak valid.' };
   }
   try {
     const parsed = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
-    if (!parsed.email || !parsed.exp || Date.now() > Number(parsed.exp)) {
-      return { ok: false, error: 'Token SSO telah kedaluwarsa (melebihi 60 detik).' };
+    if (!parsed || !parsed.email || !parsed.exp) {
+      return { ok: false, error: 'Payload token SSO tidak lengkap.' };
+    }
+    if (nowMs > Number(parsed.exp)) {
+      return { ok: false, error: 'Token SSO sudah kedaluwarsa (batas 60 detik).' };
     }
     return { ok: true, payload: parsed };
   } catch {
-    return { ok: false, error: 'Payload token SSO tidak dapat dibaca.' };
+    return { ok: false, error: 'Token SSO rusak atau tidak dapat dibaca.' };
   }
 }
 
@@ -326,7 +335,7 @@ export {
   isHttpsRequest,
   buildSessionCookieHeader,
   requireAuth,
-  resolveFleetAppUrl,
+  getFleetBaseUrl,
   createSsoHandoffToken,
   verifySsoHandoffToken
 };

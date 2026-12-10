@@ -2,7 +2,7 @@
  * RAHMA Next.js Route Handler Response & Payload Utilities
  */
 
-import { NextResponse } from 'next/server.js';
+import { NextResponse } from 'next/server';
 
 export const ALLOWED_POLARITIES = new Set(['MAXIMIZE', 'MINIMIZE']);
 export const ALLOWED_YTD_METHODS = new Set(['SUM', 'AVG', 'LAST_VALUE']);

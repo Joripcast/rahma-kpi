@@ -194,181 +194,6 @@ const { buildKpiExcelTemplateBuffer, validateExcelImportRows } = require('../src
   assert.equal(dryRunFail.summary.canCommit, false);
   console.log('✅ [PASS] Smart Excel (.xlsx) Round-Trip & Dry-Run Validation (Type, Polarity & < 85% Gate)');
 
-  // 6. GSI Fleet Bridge Integration Tests (kpi-sync, idempotency, < 85% PICA, & SSO handoff)
-  process.env.GSI_BRIDGE_SECRET =
-    process.env.GSI_BRIDGE_SECRET || 'test-gsi-bridge-secret-32-chars-minimum';
-  process.env.PRESTON_BASE_URL = process.env.PRESTON_BASE_URL || 'http://localhost:3460';
-  process.env.DERBY_BASE_URL = process.env.DERBY_BASE_URL || 'http://localhost:3470';
-
-  const cryptoNode = require('node:crypto');
-  const { POST: bridgeKpiSync } = await import('../app/api/v1/bridge/kpi-sync/route.js');
-  const { computeBridgeSignature } = await import('../src/lib/bridge.js');
-  const { POST: ssoHandoff } = await import('../app/api/auth/sso-handoff/route.js');
-  const { GET: ssoConsume } = await import('../app/api/auth/sso-consume/route.js');
-  const { createSessionToken, buildSessionCookieHeader } = await import('../src/lib/auth.js');
-
-  const hcgaKpiRes = await pool.query(
-    `SELECT k.*, d.code AS dept_code
-     FROM kpi_dictionary k
-     JOIN departments d ON d.id = k.department_id
-     WHERE UPPER(d.code) = 'HCGA'
-     ORDER BY k.code ASC
-     LIMIT 1`
-  );
-  assert.ok(hcgaKpiRes.rowCount > 0, 'HCGA KPI must exist for Bridge integration test');
-  const hcgaKpi = hcgaKpiRes.rows[0];
-  const testYear = 2026;
-  const testMonth = 12;
-  const prevRecRes = await pool.query(
-    `SELECT * FROM kpi_monthly_records WHERE kpi_id = $1 AND period_year = $2 AND period_month = $3`,
-    [hcgaKpi.id, testYear, testMonth]
-  );
-  const prevRec = prevRecRes.rows[0] || null;
-  const testEventId = `evt-test-${cryptoNode.randomUUID()}`;
-
-  try {
-    const baseTarget = prevRec ? Number(prevRec.target_value) : Number(hcgaKpi.baseline_target);
-    const lowActual =
-      hcgaKpi.polarity === 'MINIMIZE' ? Number((baseTarget * 1.5).toFixed(2)) : Number((baseTarget * 0.7).toFixed(2));
-    const bodyStr = JSON.stringify({
-      eventType: 'preston.kpi.monthly_snapshot',
-      departmentCode: 'HCGA',
-      kpiCode: hcgaKpi.code,
-      year: testYear,
-      month: testMonth,
-      actual: lowActual
-    });
-    const tsNow = String(Date.now());
-    const sig = computeBridgeSignature(process.env.GSI_BRIDGE_SECRET, tsNow, testEventId, bodyStr);
-
-    const syncRes = await bridgeKpiSync(
-      new Request('http://localhost:3456/api/v1/bridge/kpi-sync', {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          'x-gsi-source': 'PRESTON',
-          'x-gsi-timestamp': tsNow,
-          'x-gsi-event-id': testEventId,
-          'x-gsi-signature': sig
-        },
-        body: bodyStr
-      })
-    );
-    assert.equal(syncRes.status, 200);
-    const syncData = await syncRes.json();
-    assert.equal(syncData.ok, true);
-    assert.equal(syncData.duplicate, false);
-    assert.equal(syncData.statusColor, 'RED');
-    assert.equal(syncData.mitigationRequired, true);
-
-    // Duplicate eventId must be idempotent
-    const dupRes = await bridgeKpiSync(
-      new Request('http://localhost:3456/api/v1/bridge/kpi-sync', {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          'x-gsi-source': 'PRESTON',
-          'x-gsi-timestamp': tsNow,
-          'x-gsi-event-id': testEventId,
-          'x-gsi-signature': sig
-        },
-        body: bodyStr
-      })
-    );
-    assert.equal(dupRes.status, 200);
-    const dupData = await dupRes.json();
-    assert.equal(dupData.duplicate, true);
-
-    // Stale timestamp (> 5 min) must be rejected
-    const staleTs = String(Date.now() - 10 * 60 * 1000);
-    const staleSig = computeBridgeSignature(process.env.GSI_BRIDGE_SECRET, staleTs, `${testEventId}-stale`, bodyStr);
-    const staleRes = await bridgeKpiSync(
-      new Request('http://localhost:3456/api/v1/bridge/kpi-sync', {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          'x-gsi-source': 'PRESTON',
-          'x-gsi-timestamp': staleTs,
-          'x-gsi-event-id': `${testEventId}-stale`,
-          'x-gsi-signature': staleSig
-        },
-        body: bodyStr
-      })
-    );
-    assert.equal(staleRes.status, 401);
-
-    // SSO Handoff & Consume
-    const userRes = await pool.query(`SELECT * FROM users LIMIT 1`);
-    assert.ok(userRes.rowCount > 0, 'At least one user must exist for SSO test');
-    const activeUser = userRes.rows[0];
-    const activeCookie = buildSessionCookieHeader(
-      createSessionToken(activeUser, activeUser.password_hash),
-      28800,
-      false
-    ).split(';')[0];
-
-    const handoffRes = await ssoHandoff(
-      new Request('http://localhost:3456/api/auth/sso-handoff', {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          cookie: activeCookie,
-          host: 'localhost:3456',
-          origin: 'http://localhost:3456'
-        },
-        body: JSON.stringify({ targetApp: 'PRESTON' })
-      })
-    );
-    assert.equal(handoffRes.status, 200);
-    const handoffData = await handoffRes.json();
-    assert.equal(handoffData.ok, true);
-    assert.equal(handoffData.expiresInSec, 60);
-    assert.ok(handoffData.redirectUrl.startsWith('http://localhost:3460/api/auth/sso-consume?token='));
-
-    const consumeRes = await ssoConsume(
-      new Request(`http://localhost:3456/api/auth/sso-consume?token=${encodeURIComponent(handoffData.token)}`)
-    );
-    assert.equal(consumeRes.status, 302);
-    const setCookie = consumeRes.headers.get('set-cookie') || '';
-    assert.ok(setCookie.includes('rahma_session='), 'SSO consume must set rahma_session cookie');
-    const rawSess = decodeURIComponent(setCookie.split('rahma_session=')[1].split(';')[0]);
-    const sessPayload = JSON.parse(Buffer.from(rawSess.split('.')[0], 'base64url').toString('utf8'));
-    assert.ok(sessPayload.jti, 'SSO session cookie must include jti');
-    assert.ok(sessPayload.pwdSig, 'SSO session cookie must include pwdSig');
-
-    const badConsumeRes = await ssoConsume(
-      new Request('http://localhost:3456/api/auth/sso-consume?token=invalid.token')
-    );
-    assert.equal(badConsumeRes.status, 401);
-  } finally {
-    await pool.query(`DELETE FROM processed_bridge_events WHERE event_id = $1`, [testEventId]);
-    if (prevRec) {
-      await pool.query(
-        `UPDATE kpi_monthly_records
-         SET actual_value = $1, achievement_pct = $2, weighted_score = $3, status_color = $4,
-             problem_identification = $5, pica_code = $6, action_status = $7, updated_by = $8
-         WHERE id = $9`,
-        [
-          prevRec.actual_value,
-          prevRec.achievement_pct,
-          prevRec.weighted_score,
-          prevRec.status_color,
-          prevRec.problem_identification,
-          prevRec.pica_code,
-          prevRec.action_status,
-          prevRec.updated_by,
-          prevRec.id
-        ]
-      );
-    } else {
-      await pool.query(
-        `DELETE FROM kpi_monthly_records WHERE kpi_id = $1 AND period_year = $2 AND period_month = $3`,
-        [hcgaKpi.id, testYear, testMonth]
-      );
-    }
-  }
-  console.log('✅ [PASS] GSI Fleet Bridge (kpi-sync, idempotency, < 85% PICA & SSO Handoff)');
-
   const startStress = performance.now();
   for (let i = 0; i < 10000; i++) {
     calculateYtdMetrics(sampleSeries, 3, {
@@ -379,7 +204,234 @@ const { buildKpiExcelTemplateBuffer, validateExcelImportRows } = require('../src
   }
   const elapsedMs = (performance.now() - startStress).toFixed(2);
   assert.ok(Number(elapsedMs) < 500, `Stress test took too long: ${elapsedMs}ms`);
-  console.log(`✅ [PASS] Standalone Stress Test: 10,000 YTD Aggregations completed in ${elapsedMs}ms\n`);
+  console.log(`✅ [PASS] Standalone Stress Test: 10,000 YTD Aggregations completed in ${elapsedMs}ms`);
+
+  // 8. GSI Fleet Bridge (/api/v1/bridge/kpi-sync), Idempotency & SSO Handoff
+  const { registerHooks } = require('node:module');
+  registerHooks({
+    resolve(specifier, context, nextResolve) {
+      if (specifier === 'next/server') {
+        return nextResolve('next/server.js', context);
+      }
+      return nextResolve(specifier, context);
+    }
+  });
+  process.env.GSI_BRIDGE_SECRET =
+    process.env.GSI_BRIDGE_SECRET || 'rahma_test_bridge_secret_minimum_32_characters_long';
+  process.env.PRESTON_BASE_URL = process.env.PRESTON_BASE_URL || 'http://localhost:3460';
+  process.env.DERBY_BASE_URL = process.env.DERBY_BASE_URL || 'http://localhost:3470';
+
+  const { computeBridgeSignature } = require('../src/lib/bridge');
+  const { POST: bridgeSyncPost } = await import('../app/api/v1/bridge/kpi-sync/route.js');
+  const { POST: ssoHandoffPost } = await import('../app/api/auth/sso-handoff/route.js');
+  const { GET: ssoConsumeGet } = await import('../app/api/auth/sso-consume/route.js');
+  const { createSessionToken, createSsoHandoffToken } = await import('../src/lib/auth.js');
+
+  const hcgaKpiRes = await pool.query(
+    `SELECT k.id, k.code, k.polarity, k.baseline_target
+     FROM kpi_dictionary k
+     JOIN departments d ON d.id = k.department_id
+     WHERE d.code = 'HCGA'
+     ORDER BY k.code ASC
+     LIMIT 1`
+  );
+  assert.ok(hcgaKpiRes.rowCount >= 1, 'Expected at least 1 HCGA KPI in database');
+  const hcgaKpi = hcgaKpiRes.rows[0];
+  const testYear = 2026;
+  const testMonth = 12;
+  const testEventId = `evt-test-${Date.now()}`;
+
+  const prevRecordRes = await pool.query(
+    `SELECT * FROM kpi_monthly_records WHERE kpi_id = $1 AND period_year = $2 AND period_month = $3`,
+    [hcgaKpi.id, testYear, testMonth]
+  );
+  const prevRecord = prevRecordRes.rows[0] || null;
+
+  try {
+    const baseTarget = prevRecord ? Number(prevRecord.target_value) : Number(hcgaKpi.baseline_target);
+    const lowActual =
+      hcgaKpi.polarity === 'MINIMIZE' ? baseTarget * 1.5 : baseTarget * 0.6;
+    const syncBody = JSON.stringify({
+      eventType: 'preston.kpi.monthly_snapshot',
+      departmentCode: 'HCGA',
+      kpiCode: hcgaKpi.code,
+      year: testYear,
+      month: testMonth,
+      actual: lowActual
+    });
+    const ts = String(Math.floor(Date.now() / 1000));
+    const sig = computeBridgeSignature({
+      timestamp: ts,
+      eventId: testEventId,
+      rawBody: syncBody,
+      secret: process.env.GSI_BRIDGE_SECRET
+    });
+
+    // Reject invalid signature
+    const badSigRes = await bridgeSyncPost(
+      new Request('http://localhost:3456/api/v1/bridge/kpi-sync', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-GSI-Source': 'PRESTON',
+          'X-GSI-Timestamp': ts,
+          'X-GSI-Event-Id': testEventId,
+          'X-GSI-Signature': '0'.repeat(64)
+        },
+        body: syncBody
+      })
+    );
+    assert.equal(badSigRes.status, 401);
+
+    // Reject stale timestamp (> 5 min)
+    const staleTs = String(Math.floor(Date.now() / 1000) - 600);
+    const staleSig = computeBridgeSignature({
+      timestamp: staleTs,
+      eventId: `${testEventId}-stale`,
+      rawBody: syncBody,
+      secret: process.env.GSI_BRIDGE_SECRET
+    });
+    const staleRes = await bridgeSyncPost(
+      new Request('http://localhost:3456/api/v1/bridge/kpi-sync', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-GSI-Source': 'PRESTON',
+          'X-GSI-Timestamp': staleTs,
+          'X-GSI-Event-Id': `${testEventId}-stale`,
+          'X-GSI-Signature': staleSig
+        },
+        body: syncBody
+      })
+    );
+    assert.equal(staleRes.status, 401);
+
+    // Accept valid signed snapshot and trigger < 85% mitigation
+    const okSyncRes = await bridgeSyncPost(
+      new Request('http://localhost:3456/api/v1/bridge/kpi-sync', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-GSI-Source': 'PRESTON',
+          'X-GSI-Timestamp': ts,
+          'X-GSI-Event-Id': testEventId,
+          'X-GSI-Signature': sig
+        },
+        body: syncBody
+      })
+    );
+    assert.equal(okSyncRes.status, 200);
+    const okSyncJson = await okSyncRes.json();
+    assert.equal(okSyncJson.ok, true);
+    assert.equal(okSyncJson.duplicate, false);
+    assert.equal(okSyncJson.statusColor, 'RED');
+    assert.equal(okSyncJson.mitigationRequired, true);
+
+    const decSummary = await getDashboardSummary({ year: testYear, month: testMonth, mode: 'MONTHLY' });
+    const syncedRed = decSummary.redEscalations.find((r) => r.code === hcgaKpi.code);
+    assert.ok(syncedRed, 'Synced < 85% KPI must surface in dashboard redEscalations');
+    assert.equal(syncedRed.current.action_status, 'OPEN');
+
+    // Duplicate event_id must be idempotent
+    const dupSyncRes = await bridgeSyncPost(
+      new Request('http://localhost:3456/api/v1/bridge/kpi-sync', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-GSI-Source': 'PRESTON',
+          'X-GSI-Timestamp': ts,
+          'X-GSI-Event-Id': testEventId,
+          'X-GSI-Signature': sig
+        },
+        body: syncBody
+      })
+    );
+    assert.equal(dupSyncRes.status, 200);
+    const dupSyncJson = await dupSyncRes.json();
+    assert.equal(dupSyncJson.duplicate, true);
+
+    // SSO Handoff & Consume
+    const activeUserRes = await pool.query(
+      `SELECT id, department_id, name, email, role, password_hash FROM users LIMIT 1`
+    );
+    assert.ok(activeUserRes.rowCount >= 1);
+    const activeUser = activeUserRes.rows[0];
+    const sessionCookieToken = createSessionToken(activeUser, activeUser.password_hash || '');
+
+    const unauthHandoff = await ssoHandoffPost(
+      new Request('http://localhost:3456/api/auth/sso-handoff', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetApp: 'PRESTON' })
+      })
+    );
+    assert.equal(unauthHandoff.status, 401);
+
+    const handoffRes = await ssoHandoffPost(
+      new Request('http://localhost:3456/api/auth/sso-handoff', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Cookie: `rahma_session=${encodeURIComponent(sessionCookieToken)}`
+        },
+        body: JSON.stringify({ targetApp: 'PRESTON' })
+      })
+    );
+    assert.equal(handoffRes.status, 200);
+    const handoffJson = await handoffRes.json();
+    assert.equal(handoffJson.expiresInSec, 60);
+    assert.ok(handoffJson.redirectUrl.startsWith(`${process.env.PRESTON_BASE_URL}/api/auth/sso-consume?token=`));
+
+    const consumeRes = await ssoConsumeGet(
+      new Request(`http://localhost:3456/api/auth/sso-consume?token=${encodeURIComponent(handoffJson.token)}`)
+    );
+    assert.equal(consumeRes.status, 302);
+    const setCookieHeader = consumeRes.headers.get('set-cookie') || '';
+    assert.ok(setCookieHeader.includes('rahma_session='), 'Expected rahma_session cookie on SSO consume');
+    const cookieVal = decodeURIComponent(setCookieHeader.split(';')[0].split('=')[1] || '');
+    const decodedPayload = JSON.parse(
+      Buffer.from(cookieVal.split('.')[0], 'base64url').toString('utf8')
+    );
+    assert.ok(decodedPayload.jti, 'Issued session token must include jti');
+    assert.ok(decodedPayload.pwdSig, 'Issued session token must include pwdSig');
+
+    // Expired SSO token must be rejected
+    const expiredToken = createSsoHandoffToken(activeUser, 'RAHMA', -5000);
+    const expiredConsume = await ssoConsumeGet(
+      new Request(`http://localhost:3456/api/auth/sso-consume?token=${encodeURIComponent(expiredToken)}`)
+    );
+    assert.equal(expiredConsume.status, 401);
+
+    console.log('✅ [PASS] GSI Fleet Bridge (/api/v1/bridge/kpi-sync), Idempotency & SSO Handoff\n');
+  } finally {
+    await pool.query(`DELETE FROM processed_bridge_events WHERE event_id = $1`, [testEventId]);
+    await pool.query(`DELETE FROM audit_logs WHERE details_json LIKE $1`, [`%${testEventId}%`]);
+    if (prevRecord) {
+      await pool.query(
+        `UPDATE kpi_monthly_records
+         SET actual_value = $1, achievement_pct = $2, weighted_score = $3, status_color = $4,
+             problem_identification = $5, pica_code = $6, action_status = $7, updated_by = $8
+         WHERE id = $9`,
+        [
+          prevRecord.actual_value,
+          prevRecord.achievement_pct,
+          prevRecord.weighted_score,
+          prevRecord.status_color,
+          prevRecord.problem_identification,
+          prevRecord.pica_code,
+          prevRecord.action_status,
+          prevRecord.updated_by,
+          prevRecord.id
+        ]
+      );
+    } else {
+      await pool.query(
+        `DELETE FROM kpi_monthly_records WHERE kpi_id = $1 AND period_year = $2 AND period_month = $3`,
+        [hcgaKpi.id, testYear, testMonth]
+      );
+    }
+  }
+
   console.log('🎉 ALL TESTS PASSED!');
   await pool.end();
 })().catch(async (err) => {

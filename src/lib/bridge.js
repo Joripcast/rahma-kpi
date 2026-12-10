@@ -1,74 +1,116 @@
 /**
- * GSI Fleet Bridge Security & HMAC-SHA256 Request Verification
+ * GSI Fleet Bridge Security & HMAC-SHA256 Verification Helpers
  * Validates X-GSI-Source, X-GSI-Timestamp (±5 min), X-GSI-Event-Id, and X-GSI-Signature.
  */
 
-import crypto from 'node:crypto';
+const crypto = require('node:crypto');
 
-const MAX_TIMESTAMP_SKEW_MS = 5 * 60 * 1000;
 const ALLOWED_BRIDGE_SOURCES = new Set(['PRESTON', 'DERBY']);
+const MAX_BRIDGE_SKEW_MS = 5 * 60 * 1000;
 
-export function getBridgeSecret() {
-  const secret = String(process.env.GSI_BRIDGE_SECRET || '').trim();
-  return secret.length >= 16 ? secret : null;
+function readHeader(headers, name) {
+  if (!headers) return '';
+  if (typeof headers.get === 'function') {
+    return String(headers.get(name) || '').trim();
+  }
+  const lower = name.toLowerCase();
+  for (const [k, v] of Object.entries(headers)) {
+    if (String(k).toLowerCase() === lower) {
+      return String(v || '').trim();
+    }
+  }
+  return '';
 }
 
-export function parseBridgeTimestampMs(rawTimestamp) {
-  const str = String(rawTimestamp ?? '').trim();
-  if (!str) return NaN;
-  if (/^\d+$/.test(str)) {
-    const num = Number(str);
-    // Support both Unix epoch seconds (10 digits) and milliseconds (13 digits)
-    return str.length <= 10 ? num * 1000 : num;
+function getBridgeSecret() {
+  return String(process.env.GSI_BRIDGE_SECRET || '').trim();
+}
+
+function parseBridgeTimestampMs(rawTimestamp) {
+  const val = String(rawTimestamp || '').trim();
+  if (!val) return NaN;
+  if (/^\d+$/.test(val)) {
+    const num = Number(val);
+    // Support both Unix seconds (10 digits) and Unix milliseconds (13 digits)
+    return val.length <= 10 ? num * 1000 : num;
   }
-  const parsed = Date.parse(str);
+  const parsed = Date.parse(val);
   return Number.isFinite(parsed) ? parsed : NaN;
 }
 
-export function computeBridgeSignature(secret, timestamp, eventId, rawBody) {
-  const canonical = `${timestamp}.${eventId}.${rawBody}`;
-  return crypto.createHmac('sha256', secret).update(canonical).digest('hex');
+function computeBridgeSignature({ timestamp, eventId, rawBody = '', secret = getBridgeSecret() }) {
+  return crypto
+    .createHmac('sha256', secret)
+    .update(`${timestamp}.${eventId}.${rawBody}`)
+    .digest('hex');
 }
 
-export function verifyBridgeSignatureTimingSafe(providedSig, expectedSig) {
-  const cleanProvided = String(providedSig || '').trim().toLowerCase().replace(/^sha256=/, '');
-  const cleanExpected = String(expectedSig || '').trim().toLowerCase();
-  const a = Buffer.from(cleanProvided, 'utf8');
-  const b = Buffer.from(cleanExpected, 'utf8');
-  if (a.length === 0 || a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
-}
-
-export function verifyBridgeRequest(headers, rawBody) {
+function verifyBridgeRequest({ headers, rawBody = '', maxSkewMs = MAX_BRIDGE_SKEW_MS, nowMs = Date.now() }) {
   const secret = getBridgeSecret();
   if (!secret) {
-    return { ok: false, status: 500, error: 'GSI_BRIDGE_SECRET belum dikonfigurasi pada server.' };
+    return {
+      ok: false,
+      status: 500,
+      error: 'Konfigurasi GSI_BRIDGE_SECRET belum diatur pada server.'
+    };
   }
 
-  const getHeader = (name) =>
-    typeof headers?.get === 'function' ? headers.get(name) : headers?.[name.toLowerCase()] || headers?.[name];
+  const sourceRaw = readHeader(headers, 'X-GSI-Source').toUpperCase();
+  const timestamp = readHeader(headers, 'X-GSI-Timestamp');
+  const eventId = readHeader(headers, 'X-GSI-Event-Id');
+  const signatureRaw = readHeader(headers, 'X-GSI-Signature');
 
-  const source = String(getHeader('x-gsi-source') || '').trim().toUpperCase();
-  const timestamp = String(getHeader('x-gsi-timestamp') || '').trim();
-  const eventId = String(getHeader('x-gsi-event-id') || '').trim();
-  const signature = String(getHeader('x-gsi-signature') || '').trim();
-
-  if (!source || !ALLOWED_BRIDGE_SOURCES.has(source)) {
-    return { ok: false, status: 401, error: 'Header X-GSI-Source tidak valid atau tidak dikenal.' };
+  if (!sourceRaw || !timestamp || !eventId || !signatureRaw) {
+    return {
+      ok: false,
+      status: 401,
+      error: 'Header keamanan GSI Bridge tidak lengkap (X-GSI-Source, X-GSI-Timestamp, X-GSI-Event-Id, X-GSI-Signature wajib diisi).'
+    };
   }
-  if (!timestamp || !eventId || !signature) {
-    return { ok: false, status: 401, error: 'Header autentikasi GSI Bridge tidak lengkap.' };
+
+  if (!ALLOWED_BRIDGE_SOURCES.has(sourceRaw)) {
+    return {
+      ok: false,
+      status: 401,
+      error: `Sumber aplikasi bridge "${sourceRaw}" tidak diizinkan.`
+    };
   }
 
   const tsMs = parseBridgeTimestampMs(timestamp);
-  if (!Number.isFinite(tsMs) || Math.abs(Date.now() - tsMs) > MAX_TIMESTAMP_SKEW_MS) {
-    return { ok: false, status: 401, error: 'X-GSI-Timestamp kedaluwarsa (melebihi batas 5 menit).' };
+  if (!Number.isFinite(tsMs) || Math.abs(nowMs - tsMs) > maxSkewMs) {
+    return {
+      ok: false,
+      status: 401,
+      error: 'Timestamp GSI Bridge kedaluwarsa atau selisih melebihi 5 menit.'
+    };
   }
 
-  const expectedSig = computeBridgeSignature(secret, timestamp, eventId, rawBody);
-  if (!verifyBridgeSignatureTimingSafe(signature, expectedSig)) {
-    return { ok: false, status: 401, error: 'X-GSI-Signature tidak valid.' };
+  const normalizedSig = signatureRaw.replace(/^sha256=/i, '').trim().toLowerCase();
+  const expectedSig = computeBridgeSignature({ timestamp, eventId, rawBody, secret }).toLowerCase();
+
+  const sigBuf = Buffer.from(normalizedSig, 'utf8');
+  const expBuf = Buffer.from(expectedSig, 'utf8');
+  if (sigBuf.length !== expBuf.length || sigBuf.length === 0 || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return {
+      ok: false,
+      status: 401,
+      error: 'Tanda tangan HMAC-SHA256 GSI Bridge tidak valid.'
+    };
   }
 
-  return { ok: true, source, timestamp, eventId };
+  return {
+    ok: true,
+    source: sourceRaw,
+    timestamp,
+    eventId
+  };
 }
+
+module.exports = {
+  ALLOWED_BRIDGE_SOURCES,
+  MAX_BRIDGE_SKEW_MS,
+  getBridgeSecret,
+  parseBridgeTimestampMs,
+  computeBridgeSignature,
+  verifyBridgeRequest
+};

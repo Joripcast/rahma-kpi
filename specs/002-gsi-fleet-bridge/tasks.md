@@ -24,7 +24,7 @@ description: "Actionable, dependency-ordered tasks for GSI Fleet Bridge Integrat
 
 **Purpose**: Ensure environment variables and bridge configuration placeholders are ready for local and production runs.
 
-- [ ] T001 Verify and document `GSI_BRIDGE_SECRET`, `PRESTON_BASE_URL`, and `DERBY_BASE_URL` environment configuration in `.env` and `.env.example` (if present) without committing live secrets
+- [X] T001 Verify and document `GSI_BRIDGE_SECRET`, `PRESTON_BASE_URL`, and `DERBY_BASE_URL` environment configuration in `.env` and `.env.example` (if present) without committing live secrets
 
 ---
 
@@ -34,9 +34,9 @@ description: "Actionable, dependency-ordered tasks for GSI Fleet Bridge Integrat
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T002 Add `CREATE TABLE IF NOT EXISTS processed_bridge_events` migration in `src/db.js` (`initSchema`) defining `ProcessedBridgeEvent.event_id`, `ProcessedBridgeEvent.source_app`, `ProcessedBridgeEvent.event_type`, and `ProcessedBridgeEvent.processed_at` per `data-model.md`
-- [ ] T003 [P] Create `HMAC-SHA256` bridge header validation and `crypto.timingSafeEqual` signature verification helper (`X-GSI-Source`, `X-GSI-Timestamp` within ±5 minutes, `X-GSI-Event-Id`, `X-GSI-Signature`) in `src/lib/bridge.js`
-- [ ] T004 [P] Add 60-second signed SSO handoff token creation and verification helpers (`createSsoHandoffToken`, `verifySsoHandoffToken`, `resolveFleetAppUrl`) using `GSI_BRIDGE_SECRET` and `crypto.timingSafeEqual` in `src/lib/auth.js`
+- [X] T002 Add `CREATE TABLE IF NOT EXISTS processed_bridge_events` migration in `src/db.js` (`initSchema`) defining `ProcessedBridgeEvent.event_id`, `ProcessedBridgeEvent.source_app`, `ProcessedBridgeEvent.event_type`, and `ProcessedBridgeEvent.processed_at` per `data-model.md`
+- [X] T003 [P] Create `HMAC-SHA256` bridge header validation and `crypto.timingSafeEqual` signature verification helper (`X-GSI-Source`, `X-GSI-Timestamp` within ±5 minutes, `X-GSI-Event-Id`, `X-GSI-Signature`) in `src/lib/bridge.js`
+- [X] T004 [P] Add 60-second signed SSO handoff token creation and verification helpers (`createSsoHandoffToken`, `verifySsoHandoffToken`, `resolveFleetAppUrl`) using `GSI_BRIDGE_SECRET` and `crypto.timingSafeEqual` in `src/lib/auth.js`
 
 **Checkpoint**: Foundation ready — user story implementation can now begin in parallel.
 
@@ -50,8 +50,8 @@ description: "Actionable, dependency-ordered tasks for GSI Fleet Bridge Integrat
 
 ### Implementation & Tests for User Story 1
 
-- [ ] T005 [US1] Implement `POST /api/v1/bridge/kpi-sync` in `app/api/v1/bridge/kpi-sync/route.js` to verify headers via `src/lib/bridge.js`, accept `preston.kpi.monthly_snapshot` and `derby.kpi.monthly_snapshot` (`HCGA` / `ITDT`), enforce `processed_bridge_events` idempotency (`data-model.md`: `ProcessedBridgeEvent.event_id`, `ProcessedBridgeEvent.source_app`, `ProcessedBridgeEvent.event_type`), execute `kpi_monthly_records` upsert inside a `pg.Pool` `BEGIN` -> `COMMIT` -> `ROLLBACK` transaction using `$1`/`$2` parameterized queries, recalculate scores via `src/engine.js`, and set `action_status = 'OPEN'` when achievement `< 85%`
-- [ ] T006 [US1] Add integration tests for `/api/v1/bridge/kpi-sync` (valid `HCGA`/`ITDT` sync, `< 85%` PICA alert trigger, duplicate `event_id` idempotency, and expired/invalid HMAC rejection) in `tests/engine.test.js`
+- [X] T005 [US1] Implement `POST /api/v1/bridge/kpi-sync` in `app/api/v1/bridge/kpi-sync/route.js` to verify headers via `src/lib/bridge.js`, accept `preston.kpi.monthly_snapshot` and `derby.kpi.monthly_snapshot` (`HCGA` / `ITDT`), enforce `processed_bridge_events` idempotency (`data-model.md`: `ProcessedBridgeEvent.event_id`, `ProcessedBridgeEvent.source_app`, `ProcessedBridgeEvent.event_type`), execute `kpi_monthly_records` upsert inside a `pg.Pool` `BEGIN` -> `COMMIT` -> `ROLLBACK` transaction using `$1`/`$2` parameterized queries, recalculate scores via `src/engine.js`, and set `action_status = 'OPEN'` when achievement `< 85%`
+- [X] T006 [US1] Add integration tests for `/api/v1/bridge/kpi-sync` (valid `HCGA`/`ITDT` sync, `< 85%` PICA alert trigger, duplicate `event_id` idempotency, and expired/invalid HMAC rejection) in `tests/engine.test.js`
 
 **Checkpoint**: User Story 1 (MVP) is fully functional and independently testable.
 
@@ -65,9 +65,9 @@ description: "Actionable, dependency-ordered tasks for GSI Fleet Bridge Integrat
 
 ### Implementation & Tests for User Story 2
 
-- [ ] T007 [P] [US2] Implement `POST /api/auth/sso-handoff` in `app/api/auth/sso-handoff/route.js` using `requireAuth(req)` and `createSsoHandoffToken` to return `{ ok, targetApp, token, redirectUrl, expiresInSec: 60 }` for `PRESTON` or `DERBY`
-- [ ] T008 [P] [US2] Implement `GET /api/auth/sso-consume` in `app/api/auth/sso-consume/route.js` to validate the 60-second token via `verifySsoHandoffToken`, look up the active user in `users` by email, issue `rahma_session` via `createSessionToken(dbUser, dbUser.password_hash)` (with `jti` and `pwdSig`) and `buildSessionCookieHeader`, and redirect (`302`) to `/app`
-- [ ] T009 [US2] Add integration tests for `POST /api/auth/sso-handoff` and `GET /api/auth/sso-consume` (valid 60s handoff, `rahma_session` cookie claims, expired token rejection, and unknown email rejection) in `tests/engine.test.js`
+- [X] T007 [P] [US2] Implement `POST /api/auth/sso-handoff` in `app/api/auth/sso-handoff/route.js` using `requireAuth(req)` and `createSsoHandoffToken` to return `{ ok, targetApp, token, redirectUrl, expiresInSec: 60 }` for `PRESTON` or `DERBY`
+- [X] T008 [P] [US2] Implement `GET /api/auth/sso-consume` in `app/api/auth/sso-consume/route.js` to validate the 60-second token via `verifySsoHandoffToken`, look up the active user in `users` by email, issue `rahma_session` via `createSessionToken(dbUser, dbUser.password_hash)` (with `jti` and `pwdSig`) and `buildSessionCookieHeader`, and redirect (`302`) to `/app`
+- [X] T009 [US2] Add integration tests for `POST /api/auth/sso-handoff` and `GET /api/auth/sso-consume` (valid 60s handoff, `rahma_session` cookie claims, expired token rejection, and unknown email rejection) in `tests/engine.test.js`
 
 **Checkpoint**: User Stories 1 and 2 both work and pass integration tests independently.
 
@@ -81,9 +81,9 @@ description: "Actionable, dependency-ordered tasks for GSI Fleet Bridge Integrat
 
 ### Implementation for User Story 3
 
-- [ ] T010 [P] [US3] Add compact **GSI Fleet App Switcher** trigger button and dropdown menu markup (`RAHMA` `#0084D1` active, `PRESTON` `#0A7B83`, `DERBY` `#D97706`) to the `.topbar-controls` / `.topbar` area in `public/index.html`
-- [ ] T011 [P] [US3] Style `.fleet-switcher` and its frosted-glass dropdown menu for both Light Mode and Night-Comfort Dark Mode (`html[data-theme="dark"]`) in `public/styles.css`
-- [ ] T012 [US3] Wire switcher toggle, outside-click/Escape close, and `POST /api/auth/sso-handoff` navigation for `PRESTON` and `DERBY` in `public/app.js`
+- [X] T010 [P] [US3] Add compact **GSI Fleet App Switcher** trigger button and dropdown menu markup (`RAHMA` `#0084D1` active, `PRESTON` `#0A7B83`, `DERBY` `#D97706`) to the `.topbar-controls` / `.topbar` area in `public/index.html`
+- [X] T011 [P] [US3] Style `.fleet-switcher` and its frosted-glass dropdown menu for both Light Mode and Night-Comfort Dark Mode (`html[data-theme="dark"]`) in `public/styles.css`
+- [X] T012 [US3] Wire switcher toggle, outside-click/Escape close, and `POST /api/auth/sso-handoff` navigation for `PRESTON` and `DERBY` in `public/app.js`
 
 **Checkpoint**: All three user stories are complete and independently functional.
 
@@ -93,8 +93,8 @@ description: "Actionable, dependency-ordered tasks for GSI Fleet Bridge Integrat
 
 **Purpose**: End-to-end validation across tests, production build, and visual inspection.
 
-- [ ] T013 Run full test suite (`npm test`) and production build (`npm run build`) to confirm 100% pass rate with zero regressions
-- [ ] T014 Run `quickstart.md` visual verification of `/app` topbar **GSI Fleet App Switcher** in both Light Mode and Night-Comfort Dark Mode via Playwright
+- [X] T013 Run full test suite (`npm test`) and production build (`npm run build`) to confirm 100% pass rate with zero regressions
+- [X] T014 Run `quickstart.md` visual verification of `/app` topbar **GSI Fleet App Switcher** in both Light Mode and Night-Comfort Dark Mode via Playwright
 
 ---
 

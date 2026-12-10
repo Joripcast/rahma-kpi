@@ -1,12 +1,9 @@
-import { NextResponse } from 'next/server.js';
 import {
   requireAuth,
-  resolveFleetAppUrl,
-  createSsoHandoffToken
+  createSsoHandoffToken,
+  getFleetBaseUrl
 } from '../../../../src/lib/auth.js';
-import { parseJsonBody, handleRouteError } from '../../../../src/lib/api-utils.js';
-
-const ALLOWED_TARGET_APPS = new Set(['PRESTON', 'DERBY']);
+import { jsonOk, jsonError, parseJsonBody, handleRouteError } from '../../../../src/lib/api-utils.js';
 
 export async function POST(req) {
   try {
@@ -14,26 +11,23 @@ export async function POST(req) {
     if (errorResponse) return errorResponse;
 
     const body = await parseJsonBody(req);
-    const targetApp = String(body?.targetApp || '').trim().toUpperCase();
-    if (!ALLOWED_TARGET_APPS.has(targetApp)) {
-      return NextResponse.json(
-        { error: 'Aplikasi tujuan tidak valid. Pilih PRESTON atau DERBY.' },
-        { status: 400 }
-      );
+    const targetApp = String(body.targetApp || '').trim().toUpperCase();
+    if (targetApp !== 'PRESTON' && targetApp !== 'DERBY') {
+      return jsonError('Aplikasi tujuan SSO tidak valid (gunakan PRESTON atau DERBY).', 400);
     }
 
-    const baseUrl = resolveFleetAppUrl(targetApp);
+    const baseUrl = getFleetBaseUrl(targetApp);
     if (!baseUrl) {
-      return NextResponse.json(
-        { error: `URL dasar untuk ${targetApp} belum dikonfigurasi (${targetApp}_BASE_URL).` },
-        { status: 400 }
+      return jsonError(
+        `URL dasar untuk ${targetApp} (${targetApp}_BASE_URL) belum dikonfigurasi pada server.`,
+        400
       );
     }
 
-    const token = createSsoHandoffToken(user, targetApp);
+    const token = createSsoHandoffToken(user, targetApp, 60 * 1000);
     const redirectUrl = `${baseUrl}/api/auth/sso-consume?token=${encodeURIComponent(token)}`;
 
-    return NextResponse.json({
+    return jsonOk({
       ok: true,
       targetApp,
       token,
