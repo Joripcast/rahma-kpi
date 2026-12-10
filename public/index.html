@@ -222,6 +222,43 @@
             <span id="themeToggleLabel">Mode Malam</span>
           </button>
 
+          <!-- GSI Fleet App Switcher -->
+          <div class="fleet-switcher" id="gsiFleetSwitcher">
+            <button type="button" class="fleet-switcher-btn" id="btnFleetSwitcher" aria-haspopup="true" aria-expanded="false"
+              title="Beralih antar aplikasi GSI Fleet (RAHMA, PRESTON, DERBY)">
+              <span class="fleet-dot" style="background:#0084D1;"></span>
+              <span>GSI Fleet</span>
+              <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><polyline points="208 96 128 176 48 96"/></svg>
+            </button>
+            <div class="fleet-switcher-menu" id="fleetSwitcherMenu" role="menu" aria-hidden="true">
+              <div class="fleet-switcher-head">GSI Fleet Workspace</div>
+              <button type="button" class="fleet-app-item is-active" data-fleet-app="RAHMA" role="menuitem">
+                <span class="fleet-app-dot" style="background:#0084D1;"></span>
+                <span class="fleet-app-meta">
+                  <strong>RAHMA</strong>
+                  <small>KPI &amp; PICA Governance</small>
+                </span>
+                <span class="fleet-app-badge">Aktif</span>
+              </button>
+              <button type="button" class="fleet-app-item" data-fleet-app="PRESTON" role="menuitem">
+                <span class="fleet-app-dot" style="background:#0A7B83;"></span>
+                <span class="fleet-app-meta">
+                  <strong>PRESTON</strong>
+                  <small>HCGA &amp; People Hub</small>
+                </span>
+                <span class="fleet-app-arrow" aria-hidden="true">&rarr;</span>
+              </button>
+              <button type="button" class="fleet-app-item" data-fleet-app="DERBY" role="menuitem">
+                <span class="fleet-app-dot" style="background:#D97706;"></span>
+                <span class="fleet-app-meta">
+                  <strong>DERBY</strong>
+                  <small>ITDT &amp; Operations</small>
+                </span>
+                <span class="fleet-app-arrow" aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
+          </div>
+
           <!-- Interactive Quick Tutorial Trigger -->
           <button type="button" class="btn-theme-toggle" id="btnQuickTutorial"
             title="Buka Panduan Cepat Interaktif sesuai peran Anda">

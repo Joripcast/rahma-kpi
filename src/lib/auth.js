@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server.js';
 import { db, initDatabase } from '../db.js';
 
 const SESSION_COOKIE = 'rahma_session';
@@ -256,6 +256,62 @@ async function requireAuth(req, { cpmdOnly = false, forbidExecutive = false } = 
   return { user, errorResponse: null };
 }
 
+function getSsoSecret() {
+  const bridgeSecret = String(process.env.GSI_BRIDGE_SECRET || '').trim();
+  if (bridgeSecret.length >= 16) return bridgeSecret;
+  return SESSION_SECRET;
+}
+
+function resolveFleetAppUrl(targetApp) {
+  const key = String(targetApp || '').trim().toUpperCase();
+  if (key === 'PRESTON') return String(process.env.PRESTON_BASE_URL || '').trim().replace(/\/+$/, '');
+  if (key === 'DERBY') return String(process.env.DERBY_BASE_URL || '').trim().replace(/\/+$/, '');
+  return '';
+}
+
+function createSsoHandoffToken(user, targetApp) {
+  const now = Date.now();
+  const payload = Buffer.from(
+    JSON.stringify({
+      email: String(user.email || '').trim().toLowerCase(),
+      name: user.name || '',
+      role: user.role || '',
+      sourceApp: 'RAHMA',
+      targetApp: String(targetApp || '').trim().toUpperCase(),
+      nonce: crypto.randomUUID(),
+      iat: now,
+      exp: now + 60 * 1000
+    })
+  ).toString('base64url');
+  const sig = crypto.createHmac('sha256', getSsoSecret()).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifySsoHandoffToken(token) {
+  if (!token || typeof token !== 'string' || !token.includes('.')) {
+    return { ok: false, error: 'Format token SSO tidak valid.' };
+  }
+  const [payloadB64, sig] = token.split('.');
+  const expectedSig = crypto
+    .createHmac('sha256', getSsoSecret())
+    .update(payloadB64)
+    .digest('base64url');
+  const a = Buffer.from(String(sig || ''), 'utf8');
+  const b = Buffer.from(expectedSig, 'utf8');
+  if (a.length === 0 || a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return { ok: false, error: 'Tanda tangan token SSO tidak valid.' };
+  }
+  try {
+    const parsed = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+    if (!parsed.email || !parsed.exp || Date.now() > Number(parsed.exp)) {
+      return { ok: false, error: 'Token SSO telah kedaluwarsa (melebihi 60 detik).' };
+    }
+    return { ok: true, payload: parsed };
+  } catch {
+    return { ok: false, error: 'Payload token SSO tidak dapat dibaca.' };
+  }
+}
+
 export {
   SESSION_COOKIE,
   otpStore,
@@ -269,5 +325,8 @@ export {
   checkCsrfOrigin,
   isHttpsRequest,
   buildSessionCookieHeader,
-  requireAuth
+  requireAuth,
+  resolveFleetAppUrl,
+  createSsoHandoffToken,
+  verifySsoHandoffToken
 };

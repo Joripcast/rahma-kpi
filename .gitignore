@@ -8,3 +8,9 @@ data/.session_secret
 .env
 .DS_Store
 Thumbs.db
+out/
+build/
+dist/
+*.mp4
+*.mov
+*.zip

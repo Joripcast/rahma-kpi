@@ -3243,9 +3243,64 @@ function applyThemeMode(theme) {
   refreshGlassDensityForTheme();
 }
 
+  initFleetSwitcher();
+}
+
+function initFleetSwitcher() {
+  const wrap = document.getElementById('gsiFleetSwitcher');
+  const btn = document.getElementById('btnFleetSwitcher');
+  const menu = document.getElementById('fleetSwitcherMenu');
+  if (!wrap || !btn || !menu || btn.dataset.bound) return;
+  btn.dataset.bound = '1';
+
+  const setOpen = (open) => {
+    menu.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-hidden', String(!open));
+  };
+
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setOpen(!menu.classList.contains('open'));
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!wrap.contains(e.target)) setOpen(false);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setOpen(false);
+  });
+
+  menu.querySelectorAll('.fleet-app-item').forEach((item) => {
+    item.addEventListener('click', async () => {
+      const targetApp = item.dataset.fleetApp;
+      setOpen(false);
+      if (!targetApp || targetApp === 'RAHMA') return;
+
+      try {
+        showToast(`Menyiapkan sesi SSO menuju ${targetApp}...`);
+        const res = await fetch('/api/auth/sso-handoff', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ targetApp })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.redirectUrl) {
+          throw new Error(data.error || `Gagal membuat token SSO untuk ${targetApp}.`);
+        }
+        window.location.href = data.redirectUrl;
+      } catch (err) {
+        showToast(err.message || `Gagal berpindah ke ${targetApp}.`, 'error');
+      }
+    });
+  });
+}
+
 function initThemeController() {
   const savedTheme = localStorage.getItem('rahma_theme') === 'dark' ? 'dark' : 'light';
   applyThemeMode(savedTheme);
+  initFleetSwitcher();
 
   const toggleBtn = document.getElementById('btnThemeToggle');
   if (toggleBtn) {

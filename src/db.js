@@ -231,6 +231,13 @@ async function initSchema() {
       created_at TEXT DEFAULT CURRENT_TIMESTAMP::TEXT
     );
     CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs(created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS processed_bridge_events (
+      event_id TEXT PRIMARY KEY,
+      source_app TEXT NOT NULL,
+      event_type TEXT NOT NULL,
+      processed_at TEXT DEFAULT CURRENT_TIMESTAMP::TEXT
+    );
   `);
 }
 
