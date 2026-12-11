@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { isPhase4Enabled } from '../../../../src/lib/canonical-rbac.js';
+import { isPhase4Enabled } from '../../../../../src/lib/canonical-rbac.js';
 
 export async function GET() {
   if (!isPhase4Enabled()) {
