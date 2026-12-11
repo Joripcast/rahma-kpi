@@ -369,6 +369,8 @@ async function loadBootstrapAndDashboard() {
         const cfg = await cfgRes.json();
         state.rolloutPhase = Number(cfg.rolloutPhase || 1);
         state.rolloutFeatures = cfg.features || {};
+        state.fleetUrls = cfg.fleetUrls || null;
+        if (typeof updateFleetSwitcherUi === 'function') updateFleetSwitcherUi();
       } catch (_e) {}
     }
     if (bootData.currentUser) {
@@ -2757,16 +2759,26 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   window.addEventListener('afterprint', () => {
-    document.body.classList.remove('printing-dept-modal', 'printing-executive', 'printing-pica-only');
+    document.body.classList.remove(
+      'printing-dept-modal',
+      'printing-executive',
+      'printing-pica-only',
+      'with-fleet-annex'
+    );
   });
 
-  // One-Click Executive PDF Report (A4 Landscape)
+  // One-Click Executive PDF Report (A4 Landscape + Optional Fleet Annex)
   document.getElementById('btnExportPdf').addEventListener('click', () => {
     renderTabIfDirty('dashboard');
+    const includeAnnex = document.getElementById('chkIncludeFleetAnnex')?.checked !== false;
+    if (includeAnnex) {
+      renderPrintFleetAnnex();
+    }
     document.body.classList.add('printing-executive');
+    document.body.classList.toggle('with-fleet-annex', includeAnnex);
     window.print();
     setTimeout(() => {
-      document.body.classList.remove('printing-executive');
+      document.body.classList.remove('printing-executive', 'with-fleet-annex');
     }, 300);
   });
 
@@ -3287,15 +3299,132 @@ function initThemeController() {
   });
 }
 
+async function launchFleetSsoHandoff(targetApp, targetPath = '') {
+  const res = await fetch('/api/auth/sso-handoff', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ targetApp, targetPath })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.redirectUrl) {
+    throw new Error(data.error || `Gagal menyiapkan perpindahan SSO ke ${targetApp}.`);
+  }
+  window.location.href = data.redirectUrl;
+}
+
+function isRahmaAdminRole(role) {
+  return role === 'CPMD_ADMIN' || role === 'SUPER_ADMIN';
+}
+
+function getFleetRoleBadgesForUser(user) {
+  const canonical =
+    user?.canonical_role ||
+    (user?.role === 'SUPER_ADMIN'
+      ? 'SYSTEM_ADMIN'
+      : user?.role === 'CPMD_ADMIN' || user?.role === 'DIV_LEADER'
+        ? 'HC_OFFICER'
+        : user?.role === 'EXECUTIVE'
+          ? 'EXECUTIVE_BOD'
+          : user?.role === 'MENTOR'
+            ? 'DIVISION_MENTOR'
+            : user?.role === 'INTERN_READONLY'
+              ? 'INTERN'
+              : 'DIV_STAFF');
+  const map = {
+    SYSTEM_ADMIN: { RAHMA: 'SUPER_ADMIN', PRESTON: 'ADMIN', DERBY: 'SUPER_ADMIN' },
+    EXECUTIVE_BOD: { RAHMA: 'EXECUTIVE', PRESTON: 'BOD', DERBY: 'BOD' },
+    HC_OFFICER: {
+      RAHMA: user?.department_code ? `DIV_LEADER (${user.department_code})` : 'DIV_LEADER',
+      PRESTON: 'HR_MANAGER',
+      DERBY: 'HC_ADMIN'
+    },
+    DIVISION_MENTOR: { RAHMA: 'MENTOR', PRESTON: 'MENTOR', DERBY: 'MENTOR' },
+    DIV_STAFF: { RAHMA: 'DIV_STAFF', PRESTON: 'EMPLOYEE', DERBY: 'DIV_STAFF' },
+    INTERN: { RAHMA: 'INTERN_READONLY', PRESTON: 'INTERN', DERBY: 'INTERN' }
+  };
+  return map[canonical] || map.DIV_STAFF;
+}
+
+function updateFleetSwitcherUi() {
+  const wrap = document.getElementById('gsiFleetSwitcher');
+  if (!wrap) return;
+  const enabled = Number(state.rolloutPhase || 1) >= 4;
+  wrap.hidden = !enabled;
+  if (!enabled) return;
+
+  const badges = getFleetRoleBadgesForUser(state.currentUser);
+  wrap.querySelectorAll('[data-fleet-role]').forEach((el) => {
+    const app = el.dataset.fleetRole;
+    if (app && badges[app]) el.textContent = badges[app];
+  });
+}
+
+async function probeFleetHealth() {
+  try {
+    const manifestRes = await fetch('/api/v1/fleet/manifest', {
+      signal: AbortSignal.timeout(2200)
+    });
+    if (manifestRes.ok) {
+      const mJson = await manifestRes.json();
+      const apps = mJson?.data?.apps || [];
+      if (Array.isArray(apps) && apps.length > 0) {
+        apps.forEach((app) => {
+          const dot = document.querySelector(`[data-fleet-health="${app.id}"]`);
+          if (!dot) return;
+          const ok = Boolean(app?.health?.ok);
+          dot.classList.toggle('is-online', ok);
+          dot.classList.toggle('is-offline', !ok);
+          if (typeof app?.health?.latencyMs === 'number') {
+            dot.title = `${app.health.status || (ok ? 'HEALTHY' : 'OFFLINE')} (${app.health.latencyMs}ms)`;
+          }
+        });
+        return;
+      }
+    }
+  } catch {
+    // Fallback to direct /api/health probes
+  }
+
+  const urls = state.fleetUrls || {
+    RAHMA: window.location.origin,
+    PRESTON: 'http://localhost:3000',
+    DERBY: 'http://localhost:3001'
+  };
+  for (const app of ['RAHMA', 'PRESTON', 'DERBY']) {
+    const dot = document.querySelector(`[data-fleet-health="${app}"]`);
+    if (!dot) continue;
+    const base = String(urls[app] || '').replace(/\/+$/, '');
+    if (!base) continue;
+    try {
+      const res = await fetch(`${base}/api/health`, {
+        signal: AbortSignal.timeout(1800)
+      });
+      dot.classList.toggle('is-online', res.ok);
+      dot.classList.toggle('is-offline', !res.ok);
+    } catch {
+      dot.classList.remove('is-online');
+      dot.classList.add('is-offline');
+    }
+  }
+}
+
 function initFleetSwitcher() {
   const wrap = document.getElementById('gsiFleetSwitcher');
   const trigger = document.getElementById('btnFleetSwitcher');
   const menu = document.getElementById('fleetSwitcherMenu');
+  const globalLogoutBtn = document.getElementById('btnFleetGlobalLogout');
   if (!wrap || !trigger || !menu) return;
 
+  updateFleetSwitcherUi();
+
   function setOpen(open) {
+    if (Number(state.rolloutPhase || 1) < 4) return;
     menu.hidden = !open;
     trigger.setAttribute('aria-expanded', String(open));
+    if (open) {
+      updateFleetSwitcherUi();
+      void probeFleetHealth();
+    }
   }
 
   trigger.addEventListener('click', (e) => {
@@ -3308,8 +3437,26 @@ function initFleetSwitcher() {
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !menu.hidden) setOpen(false);
+    if (e.altKey && e.shiftKey && e.key.toLowerCase() === 'g' && Number(state.rolloutPhase || 1) >= 4) {
+      e.preventDefault();
+      setOpen(menu.hidden);
+      return;
+    }
+    if (e.key === 'Escape' && !menu.hidden) {
+      setOpen(false);
+      trigger.focus();
+    }
   });
+
+  if (globalLogoutBtn) {
+    globalLogoutBtn.addEventListener('click', async () => {
+      try {
+        await fetch('/api/auth/logout?global=1', { method: 'POST' });
+      } finally {
+        showLoginOverlay('logged_out');
+      }
+    });
+  }
 
   menu.querySelectorAll('.fleet-menu-item').forEach((item) => {
     item.addEventListener('click', async () => {
@@ -3320,16 +3467,7 @@ function initFleetSwitcher() {
       }
       try {
         item.disabled = true;
-        const res = await fetch('/api/auth/sso-handoff', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ targetApp })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.redirectUrl) {
-          throw new Error(data.error || `Gagal menyiapkan perpindahan SSO ke ${targetApp}.`);
-        }
-        window.location.href = data.redirectUrl;
+        await launchFleetSsoHandoff(targetApp);
       } catch (err) {
         showToast(err.message || `Gagal berpindah ke ${targetApp}.`, 'error');
       } finally {
@@ -3369,7 +3507,7 @@ function renderUserAvatar() {
   const miniEl = document.getElementById('userAvatarMini');
   const modalEl = document.getElementById('accountModalAvatarPreview');
   const resetBtn = document.getElementById('btnResetAvatar');
-  const savedAvatar = localStorage.getItem(getAvatarStorageKey());
+  const savedAvatar = state.currentUser?.avatar_url || localStorage.getItem(getAvatarStorageKey());
   const initials = getUserInitials(state.currentUser?.name);
 
   [miniEl, modalEl].forEach((el) => {
@@ -3682,6 +3820,21 @@ function setAuthenticatedUser(user) {
   if (editName) editName.value = user.name || '';
   if (editTitle) editTitle.value = user.title || '';
 
+  const isPhase4Identity = Number(state.rolloutPhase || 1) >= 4;
+  const staffordBase = (state.fleetUrls && state.fleetUrls.STAFFORD) || 'http://localhost:3002';
+  const localProfileWrap = document.getElementById('localProfileEditWrap');
+  const localSecWrap = document.getElementById('localSecurityEditWrap');
+  const p4ProfileBanner = document.getElementById('phase4ProfileBanner');
+  const p4SecBanner = document.getElementById('phase4SecurityBanner');
+  const p4ProfileLink = document.getElementById('phase4ProfileStaffordLink');
+  const p4SecLink = document.getElementById('phase4SecurityStaffordLink');
+  if (localProfileWrap) localProfileWrap.style.display = isPhase4Identity ? 'none' : '';
+  if (localSecWrap) localSecWrap.style.display = isPhase4Identity ? 'none' : '';
+  if (p4ProfileBanner) p4ProfileBanner.style.display = isPhase4Identity ? 'block' : 'none';
+  if (p4SecBanner) p4SecBanner.style.display = isPhase4Identity ? 'block' : 'none';
+  if (p4ProfileLink) p4ProfileLink.href = `${staffordBase}/profile`;
+  if (p4SecLink) p4SecLink.href = `${staffordBase}/security`;
+
   const prefs = getAccountPrefs();
   if (prefs.defaultMode === 'YTD' || prefs.defaultMode === 'MONTHLY') {
     state.mode = prefs.defaultMode;
@@ -3694,21 +3847,37 @@ function setAuthenticatedUser(user) {
   const modalRolePill = document.getElementById('accountModalRolePill');
   const hint = document.getElementById('roleHintText');
 
-  let pillText = 'EXECUTIVE';
+  let pillText = 'BOD (EXECUTIVE)';
   let pillClass = 'pill-badge neutral user-role-pill';
   let hintText = 'Mode Direksi (BOD): Read-Only Executive Dashboard & PDF Report.';
 
-  if (user.role === 'CPMD_ADMIN') {
+  if (user.role === 'SUPER_ADMIN') {
+    pillText = 'SUPER ADMIN';
+    pillClass = 'pill-badge green user-role-pill';
+    hintText = 'Super Admin Sistem: Manajemen user, departemen, audit, dan tata kelola penuh.';
+  } else if (user.role === 'CPMD_ADMIN') {
     pillText = 'CPMD ADMIN';
     pillClass = 'pill-badge green user-role-pill';
-    hintText = 'Akses penuh: Kamus KPI, Departemen, Atribut HEX, Lock Periode & Backup.';
+    hintText = 'Admin CPMD: Kamus KPI, Departemen, Atribut HEX, Lock Periode & Backup.';
   } else if (user.role === 'DIV_LEADER') {
-    pillText = 'DIV LEADER';
+    pillText = user.department_code ? `HEAD DEPT (${user.department_code})` : 'HEAD DEPT';
     pillClass = 'pill-badge yellow user-role-pill';
-    hintText = 'Akses departemen sendiri: Input Actual & Mitigasi Wajib.';
+    hintText = 'Head Departemen: Input Actual & Mitigasi Wajib untuk departemen sendiri.';
     if (state.departmentId) {
       state.inputDeptFilter = state.departmentId;
     }
+  } else if (user.role === 'DIV_STAFF') {
+    pillText = 'KARYAWAN REGULER';
+    pillClass = 'pill-badge neutral user-role-pill';
+    hintText = 'Karyawan Reguler: Akses baca dashboard KPI & progres departemen.';
+  } else if (user.role === 'MENTOR') {
+    pillText = 'MENTOR';
+    pillClass = 'pill-badge neutral user-role-pill';
+    hintText = 'Mentor: Akses baca dashboard KPI & pembinaan divisi.';
+  } else if (user.role === 'INTERN_READONLY') {
+    pillText = 'INTERN';
+    pillClass = 'pill-badge neutral user-role-pill';
+    hintText = 'Intern: Akses baca terbatas dashboard KPI publik internal.';
   }
 
   if (rolePill) {
@@ -3730,8 +3899,8 @@ function setAuthenticatedUser(user) {
 
 function applyRbacUiVisibility() {
   const role = state.role;
-  const isCpmd = role === 'CPMD_ADMIN';
-  const isExec = role === 'EXECUTIVE';
+  const isCpmd = isRahmaAdminRole(role);
+  const isReadOnlyRole = ['EXECUTIVE', 'DIV_STAFF', 'MENTOR', 'INTERN_READONLY'].includes(role);
 
   const navBodSupport = document.getElementById('navBodSupportBtn');
   const navInput = document.querySelector('.nav-btn[data-tab="input"]');
@@ -3740,8 +3909,8 @@ function applyRbacUiVisibility() {
   const btnBackup = document.getElementById('btnExportBackup');
   const inputDeptSel = document.getElementById('inputDeptSelect');
 
-  if (navBodSupport) navBodSupport.style.display = isExec || isCpmd ? '' : 'none';
-  if (navInput) navInput.style.display = isExec ? 'none' : '';
+  if (navBodSupport) navBodSupport.style.display = role === 'EXECUTIVE' || isCpmd ? '' : 'none';
+  if (navInput) navInput.style.display = isReadOnlyRole ? 'none' : '';
   if (navCpmd) navCpmd.style.display = isCpmd ? '' : 'none';
   if (navAttrs) navAttrs.style.display = isCpmd ? '' : 'none';
   if (btnBackup) btnBackup.style.display = isCpmd ? '' : 'none';
@@ -4332,7 +4501,7 @@ function openDeptDetailModal(deptId, initialMonth = state.month) {
     <!-- PRINT-ONLY DIVISION REPORT HEADER -->
     <div class="dept-print-only-banner">
       <div style="display:flex;align-items:center;gap:12px">
-        <img src="/images/rahma-logo.png" alt="Rahma" style="height:26px;width:auto;">
+        <img src="/images/rahma-logo.svg" alt="Rahma" style="height:26px;width:auto;">
         <span style="width:1px;height:22px;background:#cbd5e1;display:inline-block;"></span>
         <img src="/images/gsi-logo.png" alt="PT Global Service Indonesia" style="height:26px;width:auto;">
         <div>
@@ -4863,6 +5032,54 @@ function openKpiDetailModal(kpiId) {
       </div>
     </div>
 
+    <!-- 2B. EVIDENCE DRILL-DOWN (KPI TERINTEGRASI PRESTON / DERBY) -->
+    ${(() => {
+      const ev = kpi.current.bridge_evidence || {};
+      const src = String(kpi.current.bridge_source || ev.source || '').toUpperCase();
+      const items = Array.isArray(ev.items) ? ev.items : [];
+      const isIntegratedDept = ['HCGA', 'DS', 'ITDT'].includes(String(kpi.department_code || '').toUpperCase());
+      if (!src && items.length === 0 && !isIntegratedDept) return '';
+      const displaySrc = src || (kpi.department_code === 'HCGA' ? 'PRESTON' : 'DERBY');
+      const accentHex = displaySrc === 'PRESTON' ? '#0A7B83' : '#D9810D';
+      const targetPath = ev.targetPath || '';
+      return `
+        <div class="detail-section-card evidence-drilldown-card" style="border-left-color:${accentHex};margin-bottom:14px;">
+          <h4 style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <span style="display:inline-flex;align-items:center;gap:6px">
+              ${phIcon('database')} Evidence Drill-Down &mdash; Sumber Metrik ${escapeHtml(displaySrc)}
+            </span>
+            <button type="button" class="btn-secondary btn-bridge-sso-jump"
+              data-target-app="${escapeHtml(displaySrc)}"
+              data-target-path="${escapeHtml(targetPath)}"
+              style="min-height:32px;padding:4px 12px;font-size:12px;border-color:${accentHex};color:${accentHex};">
+              Buka Catatan Pemicu di ${escapeHtml(displaySrc)} &#8599;
+            </button>
+          </h4>
+          ${
+            ev.anomalySummary
+              ? `<div style="margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(220,38,38,0.08);color:var(--danger-text);font-size:12.5px;font-weight:600;">
+                  Anomali Lintas Aplikasi: ${escapeHtml(ev.anomalySummary)}
+                </div>`
+              : ''
+          }
+          ${
+            items.length > 0
+              ? `<ul class="evidence-items-list">
+                  ${items
+                    .map(
+                      (it) =>
+                        `<li><strong>${escapeHtml(it.label || '')}</strong>${it.detail ? ` &mdash; ${escapeHtml(it.detail)}` : ''}</li>`
+                    )
+                    .join('')}
+                </ul>`
+              : `<p style="margin:8px 0 0;font-size:12.5px;color:var(--text-caption);">
+                  Indikator ini terhubung dengan suplai snapshot otomatis dari <strong>${escapeHtml(displaySrc)}</strong>. Klik tombol di kanan atas untuk meninjau catatan sumber via SSO.
+                </p>`
+          }
+        </div>
+      `;
+    })()}
+
     <!-- 3. MITIGATION & ESCALATION DEEP-DIVE -->
     <div class="detail-section-card" style="border-left:5px solid ${
       kpi.current.status_color === 'RED' ? '#ef4444' : '#10b981'
@@ -4950,8 +5167,196 @@ function openKpiDetailModal(kpiId) {
     </div>
   `;
 
+  bodyEl.querySelectorAll('.btn-bridge-sso-jump').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const targetApp = btn.dataset.targetApp;
+      const targetPath = btn.dataset.targetPath || '';
+      try {
+        btn.disabled = true;
+        await launchFleetSsoHandoff(targetApp, targetPath);
+      } catch (err) {
+        showToast(err.message || `Gagal membuka catatan sumber di ${targetApp}.`, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  });
+
   overlay.classList.add('open');
   overlay.setAttribute('aria-hidden', 'false');
+}
+
+function renderBodContinuityPanel(d) {
+  const panel = document.getElementById('bodContinuityPanel');
+  const container = document.getElementById('bodContinuityContainer');
+  const badge = document.getElementById('bodContinuityCountBadge');
+  if (!panel || !container) return;
+
+  const isAllowed = state.role === 'EXECUTIVE' || state.role === 'CPMD_ADMIN';
+  panel.style.display = isAllowed ? '' : 'none';
+  if (!isAllowed) return;
+
+  const alerts = Array.isArray(d?.continuityAlerts) ? d.continuityAlerts : [];
+  if (badge) {
+    badge.textContent = `${alerts.length} Risiko Kritis`;
+    badge.className = alerts.length > 0 ? 'badge-danger' : 'status-pill status-GREEN';
+  }
+
+  if (alerts.length === 0) {
+    container.innerHTML = `<div style="padding:14px;background:var(--success-bg);color:var(--success-text);border-radius:14px;font-weight:700;">
+      ${phIcon('check-circle', 'ph-icon-sm')} Tidak ada pemagang proyek strategis dengan sisa kontrak &le; 30 hari yang serah terimanya belum VERIFIED &amp; LOCKED.
+    </div>`;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="continuity-grid">
+      ${alerts
+        .map(
+          (c) => `
+        <div class="continuity-card">
+          <div class="continuity-card-top">
+            <div>
+              <strong style="font-size:14px;color:var(--text-h1);">${escapeHtml(c.person_name)}</strong>
+              <div style="font-size:12px;color:var(--text-caption);margin-top:2px;">
+                Proyek: <strong>${escapeHtml(c.project_name)}</strong> &bull; Divisi ${escapeHtml(c.department_code)}
+              </div>
+            </div>
+            <span class="status-pill status-RED">Sisa ${Number(c.contract_days_left)} Hari</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--text-body);line-height:1.45;">
+            ${escapeHtml(c.risk_summary)}
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <code style="font-size:11px;font-weight:700;">DERBY: ${escapeHtml(c.handover_code || '-')} (${escapeHtml(c.handover_status)})</code>
+            <div class="continuity-card-actions">
+              <button type="button" class="btn-secondary btn-continuity-sso"
+                data-target-app="PRESTON"
+                data-target-path="/interns"
+                style="min-height:30px;padding:4px 10px;font-size:11.5px;border-color:#0A7B83;color:#0A7B83;">
+                Kontrak PRESTON &#8599;
+              </button>
+              <button type="button" class="btn-secondary btn-continuity-sso"
+                data-target-app="DERBY"
+                data-target-path="${escapeHtml(c.target_path || '')}"
+                style="min-height:30px;padding:4px 10px;font-size:11.5px;border-color:#D9810D;color:#D9810D;">
+                Handover DERBY &#8599;
+              </button>
+            </div>
+          </div>
+        </div>
+      `
+        )
+        .join('')}
+    </div>
+  `;
+
+  container.querySelectorAll('.btn-continuity-sso').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const targetApp = btn.dataset.targetApp;
+      const targetPath = btn.dataset.targetPath || '';
+      try {
+        btn.disabled = true;
+        await launchFleetSsoHandoff(targetApp, targetPath);
+      } catch (err) {
+        showToast(err.message || `Gagal membuka ${targetApp}.`, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  });
+}
+
+function renderPrintFleetAnnex() {
+  const sec = document.getElementById('printFleetAnnexSection');
+  const d = state.dashboard;
+  if (!sec || !d) return;
+
+  const summary = d.fleetExecutiveSummary || {};
+  const preston = summary.preston || {};
+  const derby = summary.derby || {};
+  const alerts = Array.isArray(d.continuityAlerts) ? d.continuityAlerts : [];
+  const monthName = MONTH_NAMES[state.month - 1] || '';
+
+  sec.innerHTML = `
+    <div style="border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-end;">
+      <div>
+        <div style="font-size:11px;font-weight:700;color:#0084D1;text-transform:uppercase;letter-spacing:0.06em;">
+          Lampiran Eksekutif Terpadu &bull; GSI Fleet Bridge
+        </div>
+        <h3 style="margin:2px 0 0;font-size:18px;color:#0f172a;">
+          Ringkasan Efektivitas Rekrutmen/Magang (PRESTON) &amp; Transfer Pengetahuan (DERBY)
+        </h3>
+      </div>
+      <div style="font-size:12px;color:#475569;font-weight:600;">
+        Periode: ${escapeHtml(monthName)} ${state.year}
+      </div>
+    </div>
+
+    <div class="print-fleet-annex-grid">
+      <div class="print-annex-box" style="border-left:5px solid #0A7B83 !important;">
+        <div style="font-size:11px;font-weight:700;color:#0A7B83;text-transform:uppercase;">PRESTON &bull; Rekrutmen &amp; Magang (HCGA)</div>
+        <div style="font-size:22px;font-weight:800;color:#0f172a;margin:4px 0;">
+          ${preston.scorePct !== null && preston.scorePct !== undefined ? `${preston.scorePct}%` : '-'}
+          <span style="font-size:12px;font-weight:600;color:#64748b;">(YTD: ${preston.ytdPct ?? '-'}%)</span>
+        </div>
+        <div style="font-size:12px;color:#334155;">${escapeHtml(preston.slaSummary || '-')}</div>
+        <div style="font-size:12px;color:#b91c1c;font-weight:700;margin-top:6px;">
+          Pemagang Kontrak &le; 30 Hari Perlu Perhatian: ${Number(preston.expiringInternsCount || 0)} orang
+        </div>
+      </div>
+
+      <div class="print-annex-box" style="border-left:5px solid #D9810D !important;">
+        <div style="font-size:11px;font-weight:700;color:#D9810D;text-transform:uppercase;">DERBY &bull; Kesehatan Transfer Pengetahuan (${escapeHtml(derby.departmentCode || 'ITDT')})</div>
+        <div style="font-size:22px;font-weight:800;color:#0f172a;margin:4px 0;">
+          ${derby.scorePct !== null && derby.scorePct !== undefined ? `${derby.scorePct}%` : '-'}
+          <span style="font-size:12px;font-weight:600;color:#64748b;">(YTD: ${derby.ytdPct ?? '-'}%)</span>
+        </div>
+        <div style="font-size:12px;color:#334155;">${escapeHtml(derby.transferSummary || '-')}</div>
+        <div style="font-size:12px;color:#b91c1c;font-weight:700;margin-top:6px;">
+          Paket Serah Terima Belum VERIFIED &amp; LOCKED: ${Number(derby.unverifiedHandoversCount || 0)} paket
+        </div>
+      </div>
+    </div>
+
+    <div class="print-annex-box">
+      <div style="font-size:12px;font-weight:800;color:#0f172a;margin-bottom:8px;">
+        Daftar Sinyal Risiko Talent &amp; Knowledge Continuity (Kontrak &le; 30 Hari &amp; Belum VERIFIED &amp; LOCKED)
+      </div>
+      ${
+        alerts.length === 0
+          ? '<div style="font-size:12px;color:#047857;font-weight:600;">Seluruh paket serah terima proyek strategis telah berstatus VERIFIED &amp; LOCKED.</div>'
+          : `<table class="data-table" style="width:100%;font-size:11.5px;">
+              <thead>
+                <tr>
+                  <th>Personil / Pemagang</th>
+                  <th>Proyek Strategis</th>
+                  <th>Divisi</th>
+                  <th>Sisa Kontrak</th>
+                  <th>Status DERBY</th>
+                  <th>Ringkasan Risiko</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${alerts
+                  .map(
+                    (a) => `
+                  <tr>
+                    <td><strong>${escapeHtml(a.person_name)}</strong></td>
+                    <td>${escapeHtml(a.project_name)}</td>
+                    <td>${escapeHtml(a.department_code)}</td>
+                    <td style="color:#b91c1c;font-weight:700;">${Number(a.contract_days_left)} hari</td>
+                    <td><code>${escapeHtml(a.handover_status)}</code></td>
+                    <td>${escapeHtml(a.risk_summary)}</td>
+                  </tr>
+                `
+                  )
+                  .join('')}
+              </tbody>
+            </table>`
+      }
+    </div>
+  `;
 }
 
 function openModalById(overlayId) {
@@ -5823,6 +6228,8 @@ function renderBodSupportHubView() {
 
   const container = document.getElementById('bodSupportHubContainer');
   if (!container) return;
+
+  renderBodContinuityPanel(d);
 
   if (filtered.length === 0) {
     container.innerHTML = `<div style="padding:16px;background:var(--success-bg);color:var(--success-text);border-radius:15px;font-weight:700;display:flex;align-items:center;gap:8px">
