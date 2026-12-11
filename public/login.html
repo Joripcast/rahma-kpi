@@ -526,6 +526,18 @@
           Akses dashboard eksekutif, pengisian realisasi KPI, dan pengaturan CPMD dengan isolasi sesi RBAC PostgreSQL.
         </p>
 
+        <div id="staffordSsoNotice" hidden
+          style="display:none;flex-direction:column;gap:8px;padding:13px 15px;border-radius:14px;background:rgba(67,56,202,0.08);border:1px solid rgba(67,56,202,0.28);margin-bottom:4px;">
+          <strong style="font-size:13px;color:#4338CA;">Disarankan Masuk dengan Akun STAFFORD (Phase 4)</strong>
+          <span style="font-size:12px;color:var(--text-body);line-height:1.45;">
+            Gunakan satu akun korporat STAFFORD untuk mengakses RAHMA, PRESTON, dan DERBY. Pendaftaran akun baru hanya melalui STAFFORD.
+          </span>
+          <a id="btnStaffordSso" href="#" hidden
+            style="display:none;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:4px;padding:11px 16px;border-radius:12px;background:#4338CA;color:#FFFFFF;font-weight:700;font-size:13px;text-decoration:none;text-align:center;">
+            Masuk dengan STAFFORD (GSI Single Sign-On)
+          </a>
+        </div>
+
         <form id="loginForm" class="login-form" novalidate>
           <div class="form-group">
             <label for="loginEmail">Email Korporasi</label>
@@ -559,11 +571,6 @@
             </svg>
             Masuk ke Dashboard
           </button>
-
-          <a id="btnStaffordSso" href="#" hidden
-            style="display:none;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:11px 16px;border-radius:14px;background:#4338CA;color:#FFFFFF;font-weight:700;font-size:13px;text-decoration:none;text-align:center;">
-            Masuk dengan STAFFORD (GSI Single Sign-On)
-          </a>
         </form>
 
         <div class="uat-quick-creds">
@@ -874,6 +881,13 @@
             staffordBtn.href = `${base}/api/sso/authorize?client_id=RAHMA&redirect_uri=${encodeURIComponent(cb)}`;
             staffordBtn.hidden = false;
             staffordBtn.style.display = 'inline-flex';
+            const ssoNotice = document.getElementById('staffordSsoNotice');
+            if (ssoNotice) {
+              ssoNotice.hidden = false;
+              ssoNotice.style.display = 'flex';
+            }
+            const signupLink = document.querySelector('a[href="/signup.html"]');
+            if (signupLink) signupLink.style.display = 'none';
           }
         })
         .catch(() => {});

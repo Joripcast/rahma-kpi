@@ -427,6 +427,18 @@
           Buat akun baru dengan peran dan departemen yang sesuai untuk mulai memantau atau mengisi KPI.
         </p>
 
+        <div id="phase4SignupLockedBox" hidden
+          style="display:none;flex-direction:column;gap:12px;padding:18px;border-radius:16px;background:rgba(67,56,202,0.08);border:1px solid rgba(67,56,202,0.28);">
+          <strong style="font-size:15px;color:#4338CA;">Pendaftaran Akun Terpusat di STAFFORD (Phase 4)</strong>
+          <p style="font-size:13px;color:var(--text-body);line-height:1.55;margin:0;">
+            Pendaftaran akun baru secara mandiri di RAHMA tidak diperbolehkan pada Phase 4. Silakan masuk atau lakukan aktivasi akun melalui portal terpusat <strong>STAFFORD</strong>.
+          </p>
+          <a id="phase4SignupStaffordLink" href="http://localhost:3002"
+            style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:12px;background:#4338CA;color:#FFFFFF;font-weight:700;font-size:13px;text-decoration:none;text-align:center;">
+            Masuk / Aktivasi Akun di STAFFORD
+          </a>
+        </div>
+
         <form id="signupForm" class="login-form" novalidate>
           <div class="form-row-2">
             <div class="form-group">
@@ -781,6 +793,23 @@
         void panelCard.offsetWidth;
         panelCard.classList.add('is-shake');
       }
+
+      fetch('/api/auth/config')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((cfg) => {
+          if (cfg && Number(cfg.rolloutPhase || 1) >= 4) {
+            const lockedBox = document.getElementById('phase4SignupLockedBox');
+            const staffordLink = document.getElementById('phase4SignupStaffordLink');
+            const base = String(cfg?.fleetUrls?.STAFFORD || 'http://localhost:3002').replace(/\/+$/, '');
+            if (staffordLink) staffordLink.href = base;
+            if (lockedBox) {
+              lockedBox.hidden = false;
+              lockedBox.style.display = 'flex';
+            }
+            if (form) form.style.display = 'none';
+          }
+        })
+        .catch(() => {});
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();

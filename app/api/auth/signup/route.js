@@ -17,6 +17,13 @@ export async function POST(req) {
     const csrfErr = checkCsrfOrigin(req);
     if (csrfErr) return csrfErr;
 
+    if (isPhase4Enabled()) {
+      return jsonError(
+        'Pendaftaran akun baru pada Phase 4 hanya diperbolehkan melalui STAFFORD Role Directory.',
+        403
+      );
+    }
+
     if (
       process.env.NODE_ENV === 'production' &&
       process.env.RAHMA_ALLOW_PUBLIC_SIGNUP !== 'true'
