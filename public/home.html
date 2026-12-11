@@ -371,17 +371,18 @@
     .proof-stat .t-stat {
       font-family: 'Bricolage Grotesque', var(--font-display);
       font-weight: 800;
-      background: linear-gradient(135deg, #145b7f 0%, #0a82bf 55%, #0284c7 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      letter-spacing: -0.02em;
+      color: #0a82bf !important;
+      overflow: visible;
+    }
+
+    .proof-stat .t-stat .mo-cr__col {
+      padding-inline: 0.08em;
+      margin-inline: -0.06em;
     }
 
     html[data-theme="dark"] .proof-stat .t-stat {
-      background: linear-gradient(135deg, #bae7ff 0%, #38bdf8 60%, #ffca05 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      color: #38bdf8 !important;
     }
 
     .hero-chip {
