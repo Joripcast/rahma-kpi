@@ -12,5 +12,7 @@ out/
 build/
 dist/
 *.mp4
+!public/videos/*.mp4
+!marketing-video/out/*.mp4
 *.mov
 *.zip

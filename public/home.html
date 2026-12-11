@@ -145,22 +145,14 @@
       position: fixed;
       inset: 0;
       z-index: -1;
-      background-color: var(--scroll-bg, #bae7ff);
-      background-image:
-        radial-gradient(1000px 620px at 50% 45%, rgba(255, 255, 255, 0.14) 0%, transparent 70%);
+      background-color: #f8fafc;
+      background-image: none;
       overflow: hidden;
-      transition: background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     html[data-theme="dark"] .home-magnifik-backdrop {
-      background-color: var(--scroll-bg-dark, #0c2338);
-      background-image:
-        radial-gradient(1100px 680px at 10% 10%, rgba(10, 130, 191, 0.25) 0%, transparent 62%),
-        radial-gradient(960px 620px at 90% 86%, rgba(255, 202, 5, 0.12) 0%, transparent 60%);
-    }
-
-    .rk-venn-backdrop-svg use {
-      transition: fill 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      background-color: #0b1220;
+      background-image: none;
     }
 
     /* Seamless transparent sections so there is no horizontal seam during scroll transitions */
@@ -321,8 +313,88 @@
       z-index: 0;
     }
 
+    .rk-collage-bigprint {
+      position: absolute;
+      inset: -12px -24px;
+      z-index: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      overflow: hidden;
+      transform: rotate(-6deg) scale(1.06);
+      user-select: none;
+    }
+
+    .rk-collage-bigprint span {
+      display: block;
+      font-family: 'Bricolage Grotesque', var(--font-display);
+      font-size: clamp(34px, 6cqw, 62px);
+      font-weight: 800;
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+      white-space: nowrap;
+      color: rgba(186, 231, 255, 0.18);
+    }
+
+    .rk-collage-bigprint span.is-outline {
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.24);
+    }
+
+    .rk-collage-bigprint span.is-gold {
+      color: rgba(255, 202, 5, 0.22);
+    }
+
     .ly-collage .ly-collage__set {
       z-index: 1;
+    }
+
+    /* Vibrant yet eye-friendly accents across cards & stats */
+    #platform .card {
+      border-top: 4px solid #0a82bf;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    #platform .card:nth-child(2) { border-top-color: #f59e0b; }
+    #platform .card:nth-child(3) { border-top-color: #0d9488; }
+    #platform .card:nth-child(4) { border-top-color: #0284c7; }
+    #platform .card:nth-child(5) { border-top-color: #6366f1; }
+    #platform .card:nth-child(6) { border-top-color: #145b7f; }
+
+    #platform .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 22px 46px rgba(15, 23, 42, 0.12);
+    }
+
+    .proof-stat .t-stat {
+      font-family: 'Bricolage Grotesque', var(--font-display);
+      font-weight: 800;
+      background: linear-gradient(135deg, #145b7f 0%, #0a82bf 55%, #0284c7 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    html[data-theme="dark"] .proof-stat .t-stat {
+      background: linear-gradient(135deg, #bae7ff 0%, #38bdf8 60%, #ffca05 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-chip {
+      background: linear-gradient(135deg, rgba(10, 130, 191, 0.11) 0%, rgba(56, 189, 248, 0.14) 100%);
+      border: 1px solid rgba(10, 130, 191, 0.26);
+      color: #0c4a6e;
+      font-weight: 600;
+    }
+
+    html[data-theme="dark"] .hero-chip {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.3);
+      color: #bae7ff;
     }
 
     /* Brand Motion & Kinetic Variable-Font Glass Showcase */
@@ -1953,36 +2025,7 @@
 </head>
 
 <body>
-  <div class="home-magnifik-backdrop" id="homeMagnifikBackdrop" aria-hidden="true">
-    <svg class="rk-venn-backdrop-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <g id="homeShapeArch" transform="translate(-109.696, 31.0916)">
-          <path d="m 110.77921,-39.413974 c -0.41515,-0.01364 -0.83509,0.0041 -1.25781,0.05374 -3.3069,0.324426 -5.49302,2.802171 -7.87497,4.846216 v 11.749153 h 16.09928 v -9.360669 c 2e-5,-3.650842 -2.50935,-6.543519 -5.73971,-7.154085 -0.40177,-0.07594 -0.81165,-0.120718 -1.22679,-0.134359 z" />
-        </g>
-        <g id="homeShapeR" transform="translate(-87.3357, 34.2689)">
-          <path d="m 86.928075,-45.772917 -0.26007,0.0042 c -3.455275,0.03764 -6.7427,0.802132 -6.7427,0.802132 l -1.608633,0.36936 v 21.832356 l 18.038088,4e-6 -5.114417,-9.004837 c 2.733906,-1.148192 4.354322,-3.69367 4.32538,-6.362399 -0.02622,-2.393394 -0.878339,-4.553115 -2.570314,-5.892483 -1.619435,-1.281978 -3.727247,-1.709074 -6.067334,-1.717914 z" />
-        </g>
-        <clipPath id="bgLeftArchClip">
-          <path transform="translate(210, 145) scale(24) rotate(12) translate(-109.696, 31.0916)" d="m 110.77921,-39.413974 c -0.41515,-0.01364 -0.83509,0.0041 -1.25781,0.05374 -3.3069,0.324426 -5.49302,2.802171 -7.87497,4.846216 v 11.749153 h 16.09928 v -9.360669 c 2e-5,-3.650842 -2.50935,-6.543519 -5.73971,-7.154085 -0.40177,-0.07594 -0.81165,-0.120718 -1.22679,-0.134359 z" />
-        </clipPath>
-        <clipPath id="bgRightArchClip">
-          <path transform="translate(1310, 610) scale(26) rotate(-14) translate(-109.696, 31.0916)" d="m 110.77921,-39.413974 c -0.41515,-0.01364 -0.83509,0.0041 -1.25781,0.05374 -3.3069,0.324426 -5.49302,2.802171 -7.87497,4.846216 v 11.749153 h 16.09928 v -9.360669 c 2e-5,-3.650842 -2.50935,-6.543519 -5.73971,-7.154085 -0.40177,-0.07594 -0.81165,-0.120718 -1.22679,-0.134359 z" />
-        </clipPath>
-      </defs>
-      <!-- Top-Left Exact Marketing Venn -->
-      <use id="bgLeftR" href="#homeShapeR" transform="translate(95, 360) scale(24) rotate(-8)" fill="#0a82bf" />
-      <use id="bgLeftArch" href="#homeShapeArch" transform="translate(210, 145) scale(24) rotate(12)" fill="#38bdf8" />
-      <g clip-path="url(#bgLeftArchClip)">
-        <use id="bgLeftInt" href="#homeShapeR" transform="translate(95, 360) scale(24) rotate(-8)" fill="#ffca05" />
-      </g>
-      <!-- Bottom-Right Exact Marketing Venn -->
-      <use id="bgRightR" href="#homeShapeR" transform="translate(1335, 500) scale(26) rotate(165)" fill="#145b7f" />
-      <use id="bgRightArch" href="#homeShapeArch" transform="translate(1310, 610) scale(26) rotate(-14)" fill="#38bdf8" />
-      <g clip-path="url(#bgRightArchClip)">
-        <use id="bgRightInt" href="#homeShapeR" transform="translate(1335, 500) scale(26) rotate(165)" fill="#ffca05" />
-      </g>
-    </svg>
-  </div>
+  <div class="home-magnifik-backdrop" id="homeMagnifikBackdrop" aria-hidden="true"></div>
   <header class="nav">
     <div class="wrap nav__bar">
       <a class="skip-link" href="#top">Lewati ke konten</a>
@@ -2119,6 +2162,13 @@
                 <use href="#heroShapeR" transform="translate(680, 250) scale(18) rotate(165)" fill="#ffca05" />
               </g>
             </svg>
+            <div class="rk-collage-bigprint" aria-hidden="true">
+              <span>RAHMA KPI &middot; RAHMA KPI &middot; RAHMA KPI</span>
+              <span class="is-outline">KONTROL &middot; MITIGASI &middot; DIREKSI &middot;</span>
+              <span class="is-gold">120% CAP &middot; 85% GATE &middot; REAL-TIME</span>
+              <span class="is-outline">RAHMA KPI &middot; RAHMA KPI &middot; RAHMA KPI</span>
+              <span>GASPOL DATAMU &middot; SATU KLIK BERES</span>
+            </div>
             <div class="ly-collage__set is-on">
               <div class="ly-piece rk-scorecard" style="left: 3.5%; top: 5%; width: 52%">
                 <div class="rk-scorecard__top">
@@ -3172,67 +3222,6 @@
             }
           })
           .catch(() => { });
-        // 9. Scroll-Driven 4-of-5 Marketing Palette Venn Transitions + Text Contrast
-        const SCROLL_PALETTES = [
-          // Hero: Ice bg + Ocean/Sky/Gold/Petrol
-          { sel: 'section.hero', bg: '#bae7ff', darkBg: '#0c2338', tone: 'light', lR: '#0a82bf', lA: '#38bdf8', lI: '#ffca05', rR: '#145b7f', rA: '#38bdf8', rI: '#ffca05' },
-          // Platform: Petrol bg (dark!) + Ocean/Ice/Gold/Sky
-          { sel: '#platform', bg: '#145b7f', darkBg: '#145b7f', tone: 'dark', lR: '#0a82bf', lA: '#bae7ff', lI: '#ffca05', rR: '#38bdf8', rA: '#bae7ff', rI: '#ffca05' },
-          // Workflow: Gold bg (bright!) + Petrol/Ocean/Ice/Sky
-          { sel: '#workflow', bg: '#ffca05', darkBg: '#0b1e33', tone: 'light', lR: '#145b7f', lA: '#0a82bf', lI: '#bae7ff', rR: '#0a82bf', rA: '#38bdf8', rI: '#145b7f' },
-          // Brand Motion: Ocean bg (dark!) + Sky/Ice/Gold/Petrol
-          { sel: '#brand-motion', bg: '#0a82bf', darkBg: '#0a4a73', tone: 'dark', lR: '#38bdf8', lA: '#bae7ff', lI: '#ffca05', rR: '#145b7f', rA: '#bae7ff', rI: '#ffca05' },
-          // Proof: Sky bg (bright!) + Petrol/Ice/Gold/Ocean
-          { sel: '#proof', bg: '#38bdf8', darkBg: '#0f2942', tone: 'light', lR: '#145b7f', lA: '#bae7ff', lI: '#ffca05', rR: '#0a82bf', rA: '#bae7ff', rI: '#145b7f' },
-          // FAQ: Ice bg + Petrol/Ocean/Gold/Sky
-          { sel: '#faq', bg: '#bae7ff', darkBg: '#0c2338', tone: 'light', lR: '#145b7f', lA: '#0a82bf', lI: '#ffca05', rR: '#0a82bf', rA: '#38bdf8', rI: '#ffca05' },
-          // Footer: Petrol bg (dark!) + Ocean/Sky/Gold/Ice
-          { sel: '#contact', bg: '#145b7f', darkBg: '#091526', tone: 'dark', lR: '#0a82bf', lA: '#38bdf8', lI: '#ffca05', rR: '#38bdf8', rA: '#bae7ff', rI: '#ffca05' }
-        ];
-
-        const vennEls = {
-          lR: document.getElementById('bgLeftR'),
-          lA: document.getElementById('bgLeftArch'),
-          lI: document.getElementById('bgLeftInt'),
-          rR: document.getElementById('bgRightR'),
-          rA: document.getElementById('bgRightArch'),
-          rI: document.getElementById('bgRightInt')
-        };
-
-        let lastScrollIdx = -1;
-        function applyScrollPalette(idx) {
-          if (idx === lastScrollIdx || !SCROLL_PALETTES[idx]) return;
-          lastScrollIdx = idx;
-          const p = SCROLL_PALETTES[idx];
-          document.documentElement.style.setProperty('--scroll-bg', p.bg);
-          document.documentElement.style.setProperty('--scroll-bg-dark', p.darkBg);
-          document.documentElement.setAttribute('data-scroll-tone', p.tone);
-          if (vennEls.lR) vennEls.lR.setAttribute('fill', p.lR);
-          if (vennEls.lA) vennEls.lA.setAttribute('fill', p.lA);
-          if (vennEls.lI) vennEls.lI.setAttribute('fill', p.lI);
-          if (vennEls.rR) vennEls.rR.setAttribute('fill', p.rR);
-          if (vennEls.rA) vennEls.rA.setAttribute('fill', p.rA);
-          if (vennEls.rI) vennEls.rI.setAttribute('fill', p.rI);
-        }
-
-        function updateScrollPalette() {
-          // Trigger transition as soon as the section's top white boundary pulls upward past 78vh
-          const triggerY = window.innerHeight * 0.78;
-          let activeIdx = 0;
-          SCROLL_PALETTES.forEach((p, idx) => {
-            const el = document.querySelector(p.sel);
-            if (!el) return;
-            const rect = el.getBoundingClientRect();
-            if (rect.top <= triggerY) {
-              activeIdx = idx;
-            }
-          });
-          applyScrollPalette(activeIdx);
-        }
-
-        window.addEventListener('scroll', updateScrollPalette, { passive: true });
-        window.addEventListener('resize', updateScrollPalette, { passive: true });
-        updateScrollPalette();
       })();
   </script>
 </body>
