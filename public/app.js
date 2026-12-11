@@ -4501,7 +4501,7 @@ function openDeptDetailModal(deptId, initialMonth = state.month) {
     <!-- PRINT-ONLY DIVISION REPORT HEADER -->
     <div class="dept-print-only-banner">
       <div style="display:flex;align-items:center;gap:12px">
-        <img src="/images/rahma-logo.png" alt="Rahma" style="height:26px;width:auto;">
+        <img src="/images/rahma-logo.svg" alt="Rahma" style="height:26px;width:auto;">
         <span style="width:1px;height:22px;background:#cbd5e1;display:inline-block;"></span>
         <img src="/images/gsi-logo.png" alt="PT Global Service Indonesia" style="height:26px;width:auto;">
         <div>
