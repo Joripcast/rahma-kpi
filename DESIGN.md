@@ -22,7 +22,7 @@
 ## 3. Tipografi & Hierarki Bento
 - **Font Utama:** `Figtree` (heading & antarmuka) + `IBM Plex Mono` (angka KPI, persentase, kode divisi, port, dan *timestamp*).
 - **Layout Shell:**
-  - Sidebar kiri lengket (`288px`) dengan tombol navigasi aktif berbentuk pil Cerulean (`border-radius: 14px`), kartu profil pengguna dengan avatar tersinkron dari STAFFORD, dan *GSI Fleet App Switcher* (`Alt+G`).
+  - Sidebar kiri lengket (`288px`) dengan tombol navigasi aktif berbentuk pil Cerulean (`border-radius: 14px`), kartu profil pengguna dengan avatar tersinkron dari STAFFORD, dan *GSI Fleet App Switcher* (`Alt+Shift+G`).
   - Topbar satu baris ringkas dengan kontrol periode, *Red Focus*, *Theme Toggle*, dan ekspor PDF.
   - Kartu ringkasan 4-kolom, panel grafik 12-bulan/heatmap, dan kartu KPI terurut (**Plan → Actual → Ach → Bobot**).
 

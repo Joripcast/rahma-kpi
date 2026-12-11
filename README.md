@@ -94,7 +94,7 @@ Seluruh akun demo bawaan menggunakan kata sandi default **`rahma2026`** (**wajib
 3. **Signup / Pendaftaran Akun Baru (`/signup` & Identity Sync):**
    - Pada lingkungan *development* (atau saat `RAHMA_ALLOW_PUBLIC_SIGNUP=true`), pengguna dapat mendaftar melalui `/signup`. Pada mode produksi/ekosistem terpusat, pendaftaran akun baru dilakukan melalui **STAFFORD Role Directory** (`:3002/directory`) yang otomatis menyinkronkan akun ke RAHMA melalui `POST /api/v1/bridge/identity-sync`.
 4. **Perpindahan Aplikasi & Global Logout:**
-   - Gunakan ikon grid 9-titik (**GSI Fleet App Switcher**, pintasan `Alt+G`) di header untuk berpindah ke **PRESTON**, **DERBY**, atau **STAFFORD** tanpa login ulang, atau pilih **Keluar Global** (`POST /api/auth/logout?global=1`) untuk mencabut sesi di seluruh aplikasi.
+   - Gunakan ikon grid 9-titik (**GSI Fleet App Switcher**, pintasan `Alt+Shift+G`) di header untuk berpindah ke **PRESTON**, **DERBY**, atau **STAFFORD** tanpa login ulang, atau pilih **Keluar Global** (`POST /api/auth/logout?global=1`) untuk mencabut sesi di seluruh aplikasi.
 
 ---
 

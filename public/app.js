@@ -3427,7 +3427,7 @@ function initFleetSwitcher() {
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.altKey && e.key.toLowerCase() === 'g' && Number(state.rolloutPhase || 1) >= 4) {
+    if (e.altKey && e.shiftKey && e.key.toLowerCase() === 'g' && Number(state.rolloutPhase || 1) >= 4) {
       e.preventDefault();
       setOpen(menu.hidden);
       return;
