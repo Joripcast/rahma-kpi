@@ -368,7 +368,7 @@ const { buildKpiExcelTemplateBuffer, validateExcelImportRows } = require('../src
     const prevPhase = process.env.RAHMA_ROLLOUT_PHASE;
     process.env.RAHMA_ROLLOUT_PHASE = '4';
     const activeUserRes = await pool.query(
-      `SELECT id, department_id, name, email, role, password_hash FROM users LIMIT 1`
+      `SELECT id, department_id, name, email, role, password_hash FROM users WHERE is_active = true AND pwd_sig IS NULL LIMIT 1`
     );
     assert.ok(activeUserRes.rowCount >= 1);
     const activeUser = activeUserRes.rows[0];

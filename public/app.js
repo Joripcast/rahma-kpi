@@ -3822,7 +3822,7 @@ function setAuthenticatedUser(user) {
   if (localSecWrap) localSecWrap.style.display = isPhase4Identity ? 'none' : '';
   if (p4ProfileBanner) p4ProfileBanner.style.display = isPhase4Identity ? 'block' : 'none';
   if (p4SecBanner) p4SecBanner.style.display = isPhase4Identity ? 'block' : 'none';
-  if (p4ProfileLink) p4ProfileLink.href = staffordBase;
+  if (p4ProfileLink) p4ProfileLink.href = `${staffordBase}/profile`;
   if (p4SecLink) p4SecLink.href = `${staffordBase}/security`;
 
   const prefs = getAccountPrefs();
