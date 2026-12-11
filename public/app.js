@@ -3497,7 +3497,7 @@ function renderUserAvatar() {
   const miniEl = document.getElementById('userAvatarMini');
   const modalEl = document.getElementById('accountModalAvatarPreview');
   const resetBtn = document.getElementById('btnResetAvatar');
-  const savedAvatar = localStorage.getItem(getAvatarStorageKey());
+  const savedAvatar = state.currentUser?.avatar_url || localStorage.getItem(getAvatarStorageKey());
   const initials = getUserInitials(state.currentUser?.name);
 
   [miniEl, modalEl].forEach((el) => {

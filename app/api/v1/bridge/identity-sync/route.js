@@ -103,6 +103,7 @@ export async function POST(req) {
       await db.run(
         `UPDATE users
          SET name = COALESCE(NULLIF(?, ''), name),
+             nrp = COALESCE(?, nrp),
              role = ?,
              canonical_role = ?,
              division_code = ?,
@@ -114,6 +115,7 @@ export async function POST(req) {
              min_token_iat = COALESCE(?, min_token_iat)
          WHERE id = ?`,
         String(userPayload.fullName || '').trim(),
+        userPayload.nrp ?? null,
         localRole,
         canonicalRole,
         divisionCode,
@@ -128,13 +130,14 @@ export async function POST(req) {
     } else {
       await db.run(
         `INSERT INTO users (
-           id, department_id, name, email, role, title, password_hash,
+           id, department_id, name, email, nrp, role, title, password_hash,
            canonical_role, division_code, avatar_url, is_active, pwd_sig, min_token_iat
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         crypto.randomUUID(),
         departmentId,
         String(userPayload.fullName || email.split('@')[0]).trim(),
         email,
+        userPayload.nrp ?? null,
         localRole,
         canonicalRole,
         nextHash,

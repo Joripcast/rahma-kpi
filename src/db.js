@@ -154,6 +154,7 @@ async function initSchema() {
       department_id TEXT REFERENCES departments(id) ON DELETE SET NULL,
       name TEXT NOT NULL,
       email TEXT UNIQUE NOT NULL,
+      nrp TEXT,
       role TEXT NOT NULL,
       title TEXT,
       password_hash TEXT,
@@ -165,6 +166,7 @@ async function initSchema() {
       min_token_iat BIGINT
     );
 
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS nrp TEXT;
     ALTER TABLE users ADD COLUMN IF NOT EXISTS canonical_role TEXT;
     ALTER TABLE users ADD COLUMN IF NOT EXISTS division_code TEXT;
     ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT;

@@ -7,10 +7,9 @@ import {
   isHttpsRequest
 } from '../../../../src/lib/auth.js';
 import {
-  isPhase4Enabled,
-  mapCanonicalToRahmaRole,
-  normalizeDivisionCode
+  isPhase4Enabled
 } from '../../../../src/lib/canonical-rbac.js';
+import { upsertRahmaUserFromSsoClaims } from '../../../../src/lib/sso-user-upsert.js';
 import { jsonError, handleRouteError } from '../../../../src/lib/api-utils.js';
 
 export async function GET(req) {
@@ -57,44 +56,19 @@ export async function GET(req) {
       new Date(Number(verified.payload.exp || Date.now() + 60000)).toISOString()
     );
 
-    const dbUser = await db.get(
-      `SELECT id, department_id, name, email, role, title, password_hash, is_active, canonical_role, division_code
-       FROM users
-       WHERE LOWER(email) = LOWER($1)
-       LIMIT 1`,
-      verified.payload.email
-    );
+    const result = await upsertRahmaUserFromSsoClaims({
+      email: verified.payload.email,
+      fullName: verified.payload.full_name || verified.payload.name,
+      nrp: verified.payload.nrp ?? null,
+      avatarUrl: verified.payload.avatar_url ?? verified.payload.avatarUrl ?? null,
+      canonical_role: verified.payload.canonical_role,
+      division_code: verified.payload.division_code
+    });
 
-    if (!dbUser || dbUser.is_active === false) {
+    if (!result || result.inactive || !result.user) {
       return jsonError('Akun pengguna aktif tidak ditemukan di direktori RAHMA.', 401);
     }
-
-    // Sync canonical_role & division_code if present in token
-    const tokenCanonical = verified.payload.canonical_role;
-    const tokenDivision = normalizeDivisionCode(verified.payload.division_code);
-    if (tokenCanonical) {
-      const mapped = mapCanonicalToRahmaRole(tokenCanonical, tokenDivision);
-      let nextDeptId = dbUser.department_id;
-      if (mapped.departmentCode) {
-        const dept = await db.get(
-          'SELECT id FROM departments WHERE UPPER(code) = UPPER(?) LIMIT 1',
-          mapped.departmentCode
-        );
-        if (dept) nextDeptId = dept.id;
-      }
-      await db.run(
-        `UPDATE users
-         SET role = ?, canonical_role = ?, division_code = ?, department_id = COALESCE(?, department_id)
-         WHERE id = ?`,
-        mapped.role,
-        tokenCanonical,
-        tokenDivision,
-        nextDeptId,
-        dbUser.id
-      );
-      dbUser.role = mapped.role;
-      dbUser.department_id = nextDeptId;
-    }
+    const dbUser = result.user;
 
     const sessionToken = createSessionToken(dbUser, dbUser.password_hash || '');
     const nextPath = url.searchParams.get('next');

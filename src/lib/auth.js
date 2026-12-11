@@ -160,7 +160,7 @@ async function getAuthenticatedUser(req) {
     if (parsed.jti && revokedSessionJtis.has(parsed.jti)) return null;
 
     const dbUser = await db.get(
-      `SELECT u.id, u.department_id, u.name, u.email, u.role, u.title, u.password_hash,
+      `SELECT u.id, u.department_id, u.name, u.email, u.nrp, u.role, u.title, u.password_hash,
               u.canonical_role, u.division_code, u.avatar_url, u.is_active, u.pwd_sig, u.min_token_iat,
               d.code as department_code, d.name as department_name
        FROM users u
