@@ -4999,7 +4999,7 @@ function openKpiDetailModal(kpiId) {
       const isIntegratedDept = ['HCGA', 'DS', 'ITDT'].includes(String(kpi.department_code || '').toUpperCase());
       if (!src && items.length === 0 && !isIntegratedDept) return '';
       const displaySrc = src || (kpi.department_code === 'HCGA' ? 'PRESTON' : 'DERBY');
-      const accentHex = displaySrc === 'PRESTON' ? '#0A7B83' : '#D97706';
+      const accentHex = displaySrc === 'PRESTON' ? '#0A7B83' : '#D9810D';
       const targetPath = ev.targetPath || '';
       return `
         <div class="detail-section-card evidence-drilldown-card" style="border-left-color:${accentHex};margin-bottom:14px;">
@@ -5198,7 +5198,7 @@ function renderBodContinuityPanel(d) {
               <button type="button" class="btn-secondary btn-continuity-sso"
                 data-target-app="DERBY"
                 data-target-path="${escapeHtml(c.target_path || '')}"
-                style="min-height:30px;padding:4px 10px;font-size:11.5px;border-color:#D97706;color:#D97706;">
+                style="min-height:30px;padding:4px 10px;font-size:11.5px;border-color:#D9810D;color:#D9810D;">
                 Handover DERBY &#8599;
               </button>
             </div>
@@ -5265,8 +5265,8 @@ function renderPrintFleetAnnex() {
         </div>
       </div>
 
-      <div class="print-annex-box" style="border-left:5px solid #D97706 !important;">
-        <div style="font-size:11px;font-weight:700;color:#D97706;text-transform:uppercase;">DERBY &bull; Kesehatan Transfer Pengetahuan (${escapeHtml(derby.departmentCode || 'ITDT')})</div>
+      <div class="print-annex-box" style="border-left:5px solid #D9810D !important;">
+        <div style="font-size:11px;font-weight:700;color:#D9810D;text-transform:uppercase;">DERBY &bull; Kesehatan Transfer Pengetahuan (${escapeHtml(derby.departmentCode || 'ITDT')})</div>
         <div style="font-size:22px;font-weight:800;color:#0f172a;margin:4px 0;">
           ${derby.scorePct !== null && derby.scorePct !== undefined ? `${derby.scorePct}%` : '-'}
           <span style="font-size:12px;font-weight:600;color:#64748b;">(YTD: ${derby.ytdPct ?? '-'}%)</span>
