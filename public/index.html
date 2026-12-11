@@ -83,7 +83,7 @@
           </div>
         </button>
 
-        <button class="nav-btn" data-tab="bod-support" id="navBodSupportBtn">
+        <button class="nav-btn" data-tab="bod-support" id="navBodSupportBtn" style="display:none;">
           <span class="nav-icon-box" aria-hidden="true">
             <svg class="ph-icon" viewBox="0 0 256 256"><circle cx="128" cy="128" r="96"/><circle cx="128" cy="128" r="40"/><line x1="99.72" y1="99.72" x2="60.12" y2="60.12"/><line x1="156.28" y1="99.72" x2="195.88" y2="60.12"/><line x1="156.28" y1="156.28" x2="195.88" y2="195.88"/><line x1="99.72" y1="156.28" x2="60.12" y2="195.88"/></svg>
           </span>
@@ -214,6 +214,10 @@
             <svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><polyline points="64 80 64 40 192 40 192 80"/><rect x="64" y="152" width="128" height="68"/><path d="M64,176H28a8,8,0,0,1-8-8V96c0-8.84,7.76-16,17.33-16H218.67C228.24,80,236,87.16,236,96v72a8,8,0,0,1-8,8H192"/><circle cx="188" cy="116" r="10"/></svg>
             PDF Eksekutif
           </button>
+          <label class="pdf-annex-toggle" title="Sertakan 1 halaman lampiran otomatis ringkasan PRESTON &amp; DERBY saat cetak PDF Eksekutif">
+            <input type="checkbox" id="chkIncludeFleetAnnex" checked />
+            <span>+ Lampiran Fleet</span>
+          </label>
 
           <!-- Night-Comfort Dark Mode Toggle -->
           <button type="button" class="btn-theme-toggle" id="btnThemeToggle"
@@ -228,6 +232,58 @@
             <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><circle cx="128" cy="128" r="96"/><path d="M104,104a24,24,0,1,1,33.6,22c-6.4,3.1-9.6,7.4-9.6,14v4"/><circle cx="128" cy="178" r="6"/></svg>
             <span>Panduan</span>
           </button>
+
+          <!-- GSI Fleet App Switcher (Phase 4) -->
+          <div class="fleet-switcher" id="gsiFleetSwitcher" hidden>
+            <button type="button" class="btn-theme-toggle fleet-switcher-trigger" id="btnFleetSwitcher"
+              aria-haspopup="menu" aria-expanded="false" title="Pindah antar aplikasi GSI Fleet (Alt+Shift+G)">
+              <svg class="ph-icon ph-icon-sm" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+                <circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/>
+                <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
+                <circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/>
+              </svg>
+              <span>GSI Fleet</span>
+              <kbd class="fleet-kbd">Alt+Shift+G</kbd>
+            </button>
+            <div class="fleet-switcher-menu" id="fleetSwitcherMenu" role="menu" aria-label="GSI Fleet Applications" hidden>
+              <div class="fleet-menu-header">
+                <span>GSI Fleet Workspace</span>
+                <span class="fleet-sso-pill">SSO 60d</span>
+              </div>
+              <button type="button" class="fleet-menu-item is-active" data-fleet-app="RAHMA" role="menuitem">
+                <span class="fleet-app-badge" style="background:#0084D1;">R</span>
+                <span class="fleet-app-info">
+                  <strong>RAHMA <span class="fleet-health-dot" data-fleet-health="RAHMA" title="Status layanan"></span></strong>
+                  <small>KPI Governance &amp; Mitigasi PICA</small>
+                  <span class="fleet-role-badge" data-fleet-role="RAHMA">CPMD_ADMIN</span>
+                </span>
+                <span class="fleet-active-pill">Aktif</span>
+              </button>
+              <button type="button" class="fleet-menu-item" data-fleet-app="PRESTON" role="menuitem">
+                <span class="fleet-app-badge" style="background:#0A7B83;">P</span>
+                <span class="fleet-app-info">
+                  <strong>PRESTON <span class="fleet-health-dot" data-fleet-health="PRESTON" title="Status layanan"></span></strong>
+                  <small>Rekrutmen, Kontrak &amp; Kanban</small>
+                  <span class="fleet-role-badge" data-fleet-role="PRESTON">HRD</span>
+                </span>
+                <span class="fleet-arrow-icon" aria-hidden="true">&#8599;</span>
+              </button>
+              <button type="button" class="fleet-menu-item" data-fleet-app="DERBY" role="menuitem">
+                <span class="fleet-app-badge" style="background:#D9810D;">D</span>
+                <span class="fleet-app-info">
+                  <strong>DERBY <span class="fleet-health-dot" data-fleet-health="DERBY" title="Status layanan"></span></strong>
+                  <small>Knowledge &amp; Handover Vault</small>
+                  <span class="fleet-role-badge" data-fleet-role="DERBY">HC_ADMIN</span>
+                </span>
+                <span class="fleet-arrow-icon" aria-hidden="true">&#8599;</span>
+              </button>
+              <div class="fleet-menu-footer">
+                <button type="button" class="fleet-global-logout" id="btnFleetGlobalLogout">
+                  Keluar Serentak (Global Logout)
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -408,12 +464,33 @@
           <div id="picaSummaryStrip" class="pica-summary-strip"></div>
           <div class="table-responsive" id="picaMonitoringTableContainer"></div>
         </div>
+
+        <!-- PRINT-ONLY LAMPIRAN EKSEKUTIF TERPADU (PRESTON & DERBY) -->
+        <section id="printFleetAnnexSection" class="print-fleet-annex-page" aria-hidden="true"></section>
       </section>
 
       <!-- =================================================================== -->
       <!-- TAB 1B: BOD SUPPORT ESCALATION HUB (KHUSUS EXECUTIVE & CPMD)        -->
       <!-- =================================================================== -->
       <section class="tab-panel" id="tab-bod-support">
+        <div class="card continuity-hub-card" id="bodContinuityPanel" style="margin-bottom:20px;">
+          <div class="card-header">
+            <div>
+              <div class="title-with-badge">
+                <h3>
+                  <svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm-8-80V80a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,172Z"/></svg>
+                  Talent &amp; Knowledge Continuity (PRESTON &times; DERBY)
+                </h3>
+                <span class="badge-danger" id="bodContinuityCountBadge">0 Risiko Kritis</span>
+              </div>
+              <p>
+                Sinyal risiko lintas sistem: pemagang pada proyek strategis dengan sisa kontrak &le; 30 hari (<strong>PRESTON</strong>) yang paket serah terimanya belum berstatus <strong>VERIFIED &amp; LOCKED</strong> (<strong>DERBY</strong>).
+              </p>
+            </div>
+          </div>
+          <div id="bodContinuityContainer"></div>
+        </div>
+
         <div class="card escalation-card">
           <div class="card-header">
             <div>
@@ -1063,6 +1140,17 @@
               </div>
             </div>
 
+            <div id="phase4ProfileBanner" class="settings-section-block" style="display:none;background:rgba(67,56,202,0.08);border:1px solid rgba(67,56,202,0.28);border-radius:14px;padding:16px;">
+              <strong style="display:block;color:#4338CA;font-size:14px;margin-bottom:6px;">Identitas Dikelola Terpusat di STAFFORD (Phase 4)</strong>
+              <p style="font-size:13px;color:var(--text-body);margin-bottom:12px;">
+                Perubahan foto avatar, nama lengkap, NRP, dan jabatan dilakukan melalui portal STAFFORD agar otomatis tersinkron ke RAHMA, PRESTON, dan DERBY.
+              </p>
+              <a id="phase4ProfileStaffordLink" href="http://localhost:3002" target="_blank" rel="noopener" class="btn-primary" style="display:inline-flex;align-items:center;gap:8px;background:#4338CA;border-color:#4338CA;text-decoration:none;">
+                Kelola Profil &amp; Avatar di STAFFORD
+              </a>
+            </div>
+
+            <div id="localProfileEditWrap">
             <div class="settings-section-block">
               <span class="micro-label">Foto Avatar Akun (Tersimpan per Akun)</span>
               <input type="file" id="avatarFileInput" accept="image/*" style="display:none" />
@@ -1096,6 +1184,7 @@
                 </button>
               </div>
             </form>
+            </div>
 
             <div class="account-session-box">
               <span class="micro-label" style="margin-bottom:4px;">Hak Akses Sesi Aktif (RBAC)</span>
@@ -1105,6 +1194,16 @@
 
           <!-- BRANCH 2: KEAMANAN & OTP -->
           <div class="settings-branch-panel" id="branch-security">
+            <div id="phase4SecurityBanner" class="settings-section-block" style="display:none;background:rgba(67,56,202,0.08);border:1px solid rgba(67,56,202,0.28);border-radius:14px;padding:16px;">
+              <strong style="display:block;color:#4338CA;font-size:14px;margin-bottom:6px;">Keamanan Akun Dikelola Terpusat di STAFFORD (Phase 4)</strong>
+              <p style="font-size:13px;color:var(--text-body);margin-bottom:12px;">
+                Perubahan email korporat dan kata sandi dilakukan melalui STAFFORD (Single Token Access) agar berlaku serentak di seluruh aplikasi GSI.
+              </p>
+              <a id="phase4SecurityStaffordLink" href="http://localhost:3002" target="_blank" rel="noopener" class="btn-primary" style="display:inline-flex;align-items:center;gap:8px;background:#4338CA;border-color:#4338CA;text-decoration:none;">
+                Buka Pengaturan Keamanan STAFFORD
+              </a>
+            </div>
+            <div id="localSecurityEditWrap">
             <div class="settings-section-block">
               <h3 class="settings-subheading">Ubah Email Korporasi (Verifikasi OTP Email)</h3>
               <form id="changeEmailForm" class="form-stack">
@@ -1165,6 +1264,7 @@
                 </div>
                 <div class="otp-status-banner" id="passOtpBanner" style="display:none;"></div>
               </form>
+            </div>
             </div>
           </div>
 
@@ -1304,7 +1404,7 @@
                 <input type="checkbox" id="prefConfirmUnsaved" checked />
                 <span>Tampilkan konfirmasi saat berpindah menu jika ada input KPI belum disimpan</span>
               </label>
-              <label class="pref-toggle-row">
+              <label class="pref-toggle-row" id="prefFullAccessRow" style="display:none;">
                 <input type="checkbox" id="prefFullAccessOverride" />
                 <span>Preview Fitur Fase Selanjutnya &mdash; buka pratinjau fitur fase berikutnya (Fase 2 dari Fase 1)</span>
               </label>
@@ -1332,7 +1432,7 @@
           <div class="settings-branch-panel" id="branch-about">
             <div class="account-hero-row" style="flex-direction:column;align-items:flex-start;gap:14px;">
               <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-                <img src="/images/rahma-logo.png" alt="Rahma" id="aboutRahmaLogo"
+                <img src="/images/rahma-logo.svg" alt="Rahma" id="aboutRahmaLogo"
                   style="height:40px;width:auto;cursor:pointer;user-select:none;" />
                 <span style="width:1px;height:28px;background:rgba(15,23,42,0.16);display:inline-block;" aria-hidden="true"></span>
                 <img src="/images/gsi-logo.png" alt="PT Global Service Indonesia" style="height:36px;width:auto;" />

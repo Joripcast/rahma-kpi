@@ -4,14 +4,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>RAHMA: Platform Governance KPI, Mitigasi Risiko &amp; Executive Reporting Korporasi</title>
+  <title>RAHMA: Pantau Target KPI, Tindak Lanjut Kendala &amp; Laporan Direksi Tanpa Ribet</title>
   <meta name="description"
-    content="Platform pemantauan KPI korporasi berbasis PostgreSQL 18 dengan skoring polaritas &amp; YTD otomatis, gerbang mitigasi wajib di bawah 85%, RBAC 3-peran + OTP, studio atribut HEX, dan Night-Comfort Dark Mode.">
+    content="Platform pemantauan KPI perusahaan yang mudah dipahami semua tim: hitung skor otomatis, wajib isi solusi saat target di bawah 85%, akses aman per divisi, dan cetak laporan rapat direksi dalam 1 klik.">
   <meta property="og:type" content="website">
   <meta property="og:title"
-    content="RAHMA: Platform Governance KPI, Mitigasi Risiko &amp; Executive Reporting Korporasi">
+    content="RAHMA: Pantau Target KPI, Tindak Lanjut Kendala &amp; Laporan Direksi Tanpa Ribet">
   <meta property="og:description"
-    content="Skoring KPI polaritas &amp; YTD otomatis, gerbang mitigasi wajib (<85%), CPMD Submission Tracker, Studio Atribut HEX, dan Mode Malam dalam satu platform PostgreSQL mandiri.">
+    content="Gantikan file Excel terpisah dan rekap slide manual. Skor KPI terhitung otomatis, kendala langsung tercatat solusinya, dan laporan rapat direksi siap cetak 1 klik.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#eef4ff">
   <meta name="site-kind" content="software">
@@ -436,19 +436,19 @@
 
     /* Frosted Glass Navigation Bar */
     .nav {
-      background: rgba(255, 255, 255, 0.80) !important;
-      backdrop-filter: var(--glass-blur);
-      -webkit-backdrop-filter: var(--glass-blur);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.92);
-      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.92) !important;
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.98);
     }
 
     .nav__menu {
-      background: rgba(255, 255, 255, 0.88) !important;
-      backdrop-filter: var(--glass-blur);
-      -webkit-backdrop-filter: var(--glass-blur);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+      background: rgba(255, 255, 255, 0.985) !important;
+      backdrop-filter: blur(32px) saturate(185%);
+      -webkit-backdrop-filter: blur(32px) saturate(185%);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.95);
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.14);
     }
 
     .rahma-wordmark {
@@ -604,10 +604,10 @@
     }
 
     .hero--triptych .hero__grid>.hero-left-card {
-      background: rgba(255, 255, 255, 0.84);
+      background: rgba(255, 255, 255, 0.90);
       backdrop-filter: blur(28px) saturate(185%);
       -webkit-backdrop-filter: blur(28px) saturate(185%);
-      border: 1.5px solid rgba(255, 255, 255, 0.94);
+      border: 1.5px solid rgba(255, 255, 255, 0.96);
       border-radius: var(--radius-board);
       box-shadow: var(--glass-bevel-shadow);
       padding: clamp(26px, 2.8vw, 36px);
@@ -618,8 +618,8 @@
     }
 
     html[data-theme="dark"] .hero--triptych .hero__grid>.hero-left-card {
-      background: rgba(15, 23, 42, 0.82);
-      border-color: rgba(148, 163, 184, 0.26);
+      background: rgba(15, 23, 42, 0.88);
+      border-color: rgba(148, 163, 184, 0.28);
       box-shadow: 0 20px 50px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.10);
     }
 
@@ -735,41 +735,114 @@
       transition: background 0.45s ease;
     }
 
-    .rk-stage-photo-banner {
+    .rk-stage-widget {
       position: relative;
       width: 100%;
-      height: 118px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
+      border-radius: 16px;
+      padding: 15px 17px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .rk-stage-photo-banner img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    html[data-theme="dark"] .rk-stage-widget {
+      background: rgba(15, 23, 42, 0.68);
+      border-color: rgba(148, 163, 184, 0.24);
+      box-shadow: 0 8px 22px rgba(2, 6, 23, 0.4);
     }
 
-    .rk-stage-window:hover .rk-stage-photo-banner img {
-      transform: scale(1.03);
+    .rk-stage-widget-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .rk-stage-photo-pill {
-      position: absolute;
-      left: 10px;
-      bottom: 10px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.32);
-      color: #ffffff;
+    .rk-stage-widget-label {
       font-size: 11px;
       font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--p-muted);
+    }
+
+    .rk-stage-bar-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+    }
+
+    .rk-stage-bar-seg {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .rk-stage-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--p-ink);
+    }
+
+    .rk-stage-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .rk-stage-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .rk-stage-stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .rk-stage-stat-cell {
+      border-radius: 10px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .rk-stage-stat-cell strong {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .rk-stage-score-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rk-stage-score-num {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--p-ink);
     }
 
     /* Magnifik Landscape Gallery Section (#atmosphere) */
@@ -1672,9 +1745,11 @@
     }
 
     html[data-theme="dark"] .nav__menu {
-      background: rgba(15, 23, 42, 0.92) !important;
-      border-bottom-color: rgba(148, 163, 184, 0.24);
-      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.65);
+      background: rgba(15, 23, 42, 0.985) !important;
+      backdrop-filter: blur(32px) saturate(185%);
+      -webkit-backdrop-filter: blur(32px) saturate(185%);
+      border-bottom-color: rgba(148, 163, 184, 0.28);
+      box-shadow: 0 20px 44px rgba(2, 6, 23, 0.72);
     }
 
     html[data-theme="dark"] .nav__logo,
@@ -1927,22 +2002,22 @@
           <div class="nav__menu">
             <div class="wrap grid">
               <div class="menu-col span-4">
-                <p class="t-label">Pengukuran &amp; Visualisasi KPI</p>
-                <a href="#platform">Skoring Polaritas &amp; YTD Otomatis<span>Maximize, Minimize, SUM/AVG/LAST_VALUE
-                    &amp; Cap 120%</span></a>
-                <a href="#platform">Gerbang Mitigasi Wajib (&lt; 85%)<span>Quick-Tag akar masalah &amp; blokir simpan
-                    HTTP 422</span></a>
-                <a href="#platform">Speedometer &amp; Drawer 12 Bulan<span>Kalibrasi skala 0–85–100–120%, Heatmap &amp;
-                    MoM Delta</span></a>
+                <p class="t-label">Pemantauan &amp; Penilaian Kinerja</p>
+                <a href="#platform">Hitung Skor Kinerja Otomatis<span>Tanpa rumus Excel manual, menilai capaian
+                    bulanan &amp; akumulasi tahunan secara instan</span></a>
+                <a href="#platform">Penjelasan Wajib Saat Target Turun<span>Capaian di bawah 85% otomatis meminta
+                    penyebab &amp; rencana perbaikan</span></a>
+                <a href="#platform">Grafik Jarum &amp; Riwayat 12 Bulan<span>Pantau tren kenaikan, penurunan, dan
+                    catatan perbaikan dari bulan ke bulan</span></a>
               </div>
               <div class="menu-col span-4">
-                <p class="t-label">Tata Kelola CPMD &amp; Ruang Kerja</p>
-                <a href="#workflow">RBAC 3-Peran &amp; Keamanan OTP<span>CPMD Admin, Division Leader, Direksi &amp; OTP
-                    6-Digit</span></a>
-                <a href="#workflow">CPMD Tracker &amp; Validasi Bobot 100%<span>1-Click salin pengingat WA/Email &amp;
-                    kunci periode</span></a>
-                <a href="#atmosphere">Studio Atribut HEX &amp; Mode Malam<span>Multi-badge #RRGGBB, kontras 2-tier &amp;
-                    PostgreSQL 18</span></a>
+                <p class="t-label">Kerja Tim &amp; Laporan Rapat</p>
+                <a href="#workflow">Hak Akses Sesuai Jabatan<span>Admin, Kepala Divisi, dan Direksi punya ruang kerja
+                    masing-masing yang aman</span></a>
+                <a href="#workflow">Pengingat &amp; Kunci Data Periode<span>Salin pesan pengingat WA/Email 1-klik agar
+                    semua divisi lapor tepat waktu</span></a>
+                <a href="#platform">Tampilan Nyaman &amp; Cetak Laporan<span>Mode Terang/Malam yang ramah di mata serta
+                    cetak laporan rapi siap rapat</span></a>
               </div>
             </div>
           </div>
@@ -1986,20 +2061,20 @@
                     <path d="m 75.410014,80.593508 c -8.874128,0.09683 -17.353534,2.06798 -17.353534,2.06798 l -3.659588,0.83469 v 55.466042 h 9.406602 v -22.14503 c 4.610788,0.64835 8.983063,1.05283 12.660648,0.81941 l 12.10928,21.32562 H 99.393861 L 86.254063,115.82556 c 0.187055,-0.0718 0.46786,-0.0453 0.651367,-0.12083 6.931582,-2.85492 10.995776,-9.26041 10.923211,-15.952201 -0.06585,-6.058244 -2.212632,-11.444995 -6.415045,-14.771683 -4.202413,-3.32669 -9.723681,-4.455869 -16.003582,-4.387338 z m 75.234756,0 v 58.370082 h 9.4066 v -26.00321 c 5.46759,-5.63837 11.09251,-7.01721 14.93974,-6.29005 4.11876,0.7785 6.6873,3.32298 6.68724,8.66635 v 23.62691 h 9.40662 v -23.62691 c 8e-5,-9.16956 -6.28455,-16.384183 -14.35226,-17.909065 -2.01691,-0.38122 -4.11043,-0.450078 -6.24005,-0.199992 -3.46715,0.407117 -7.01881,1.653444 -10.44129,3.742917 V 80.593508 Z m -75.13615,9.406599 c 5.039321,-0.05499 8.297033,0.958257 10.069079,2.361027 1.772047,1.40277 2.799216,3.330929 2.84434,7.491391 0.03816,3.526925 -0.966669,5.450445 -5.102591,7.153905 -3.594351,1.48041 -10.431551,1.76403 -19.515954,0.38332 V 91.395889 c 2.493953,-0.487538 5.97666,-1.333266 11.705126,-1.395782 z m 49.61486,6.917803 c -4.34811,-0.101724 -8.30949,0.601359 -11.80513,2.204087 -6.99124,3.205453 -11.21644,10.461163 -11.25931,19.034023 -0.0543,10.87137 6.68863,18.71455 14.97585,20.79787 5.23941,1.31715 10.90638,0.40138 16.06191,-2.19437 v 2.20407 h 9.4066 v -38.36526 l -3.26516,-1.049959 c -5.03327,-1.618901 -9.76668,-2.528726 -14.11476,-2.630461 z m 160.5497,0.07916 c -4.34808,-0.101724 -8.30949,0.601359 -11.80513,2.204086 -6.99125,3.205464 -11.21645,10.461164 -11.25932,19.034034 -0.0543,10.87137 6.68863,18.70755 14.97585,20.79091 5.23941,1.31712 10.90638,0.40279 16.06191,-2.19297 v 2.20407 h 9.40662 v -38.36665 l -3.26518,-1.048574 c -5.03327,-1.618904 -9.76664,-2.523173 -14.11475,-2.624906 z m -69.68772,0.104162 c -2.45257,0.16077 -4.92483,0.800252 -7.35391,1.838822 v -1.151345 h -9.40662 v 41.174871 h 9.40662 v -29.3003 c 4.0941,-2.71135 8.07186,-3.51256 10.33017,-3.00267 1.29108,0.2915 2.08708,0.80326 2.8138,1.86382 0.72669,1.06056 1.37496,2.86665 1.37493,5.79424 v 24.64492 h 9.40662 v -24.64492 c 0,-1.54072 -0.12282,-3.01362 -0.3736,-4.40679 4.22338,-2.91117 8.37916,-3.77644 10.70517,-3.25127 1.29108,0.2915 2.08566,0.80326 2.81237,1.86382 0.72669,1.06056 1.37639,2.86665 1.37636,5.79424 v 24.64492 h 9.40522 v -24.64492 c 5e-5,-4.32888 -0.9757,-8.12349 -3.02351,-11.1121 -2.04779,-2.98862 -5.17722,-4.972179 -8.4983,-5.722018 -1.66054,-0.374919 -3.34812,-0.494781 -5.04843,-0.38332 -4.00149,0.262307 -8.05725,1.800387 -11.88985,4.265128 -1.93389,-1.968248 -4.40409,-3.298582 -6.98724,-3.881808 -1.66054,-0.374919 -3.34952,-0.494781 -5.0498,-0.38332 z m -91.0092,9.281608 c 2.29572,0.0548 5.23963,0.81129 8.12054,1.51106 v 17.27993 c -4.21875,4.14483 -9.57468,5.71082 -13.76756,4.65677 -4.54381,-1.14228 -7.90052,-4.24369 -7.8636,-11.62735 0.0298,-5.93989 1.95177,-8.77798 5.7734,-10.53018 1.91081,-0.87609 4.51988,-1.36704 7.73722,-1.29023 z m 160.5497,0.0778 c 2.29588,0.0548 5.23933,0.81255 8.12053,1.51244 v 17.27993 c -4.21872,4.14456 -9.57477,5.70523 -13.76754,4.65121 -4.54381,-1.14228 -7.90053,-4.23812 -7.8636,-11.6218 0.0296,-5.93988 1.95179,-8.77798 5.7734,-10.53017 1.91081,-0.8761 4.51984,-1.36843 7.73721,-1.29161 z" />
                   </g>
                 </svg>
-                <span class="hero-chip">PostgreSQL 18 &bull; v1.0</span>
+                <span class="hero-chip">Tata Kelola KPI Terpadu &bull; v1.0</span>
               </div>
-              <h1 id="hero-h">Kontrol KPI, mitigasi risiko, dan pelaporan direksi real-time</h1>
-              <p class="hero__lead">Skoring polaritas &amp; YTD otomatis di atas PostgreSQL 18, gerbang mitigasi wajib
-                di bawah 85%, CPMD Submission Tracker, Studio Atribut HEX, serta antarmuka Frosted Glass Mode Terang
-                &amp; Malam.</p>
+              <h1 id="hero-h">Pantau target, tindak lanjuti kendala, dan siapkan laporan direksi tanpa ribet</h1>
+              <p class="hero__lead">Gantikan file Excel yang terpisah-pisah dan rekap slide manual. Setiap divisi cukup
+                mengisi angka bulanan—skor kinerja terhitung otomatis, kendala di bawah target langsung tercatat
+                solusinya, dan laporan rapat direksi siap dicetak dalam satu klik.</p>
             </div>
 
             <div style="display:flex;flex-direction:column;gap:16px;">
-              <div class="hero-chip-list" aria-label="Fitur Unggulan">
-                <span class="hero-chip">Logic Gate &lt; 85%</span>
-                <span class="hero-chip">RBAC + OTP 6-Digit</span>
-                <span class="hero-chip">Multi-Badge #RRGGBB</span>
-                <span class="hero-chip">Light &amp; Dark Mode</span>
+              <div class="hero-chip-list" aria-label="Manfaat Utama">
+                <span class="hero-chip">Hitung Skor Otomatis</span>
+                <span class="hero-chip">Wajib Isi Solusi &lt; 85%</span>
+                <span class="hero-chip">Akses Aman Per Jabatan</span>
+                <span class="hero-chip">Siap Cetak Laporan</span>
               </div>
 
               <div class="hero-cta-row">
@@ -2009,10 +2084,6 @@
                     <path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
                   </svg></a>
                 <a class="btn btn--secondary" href="#platform">Jelajahi Fitur</a>
-                <button type="button" class="btn btn--secondary" id="btnHomePhase2Preview"
-                  title="Pratinjau fitur Atmosfer &amp; Studio Fase 2">
-                  Preview Fitur Fase Selanjutnya
-                </button>
               </div>
             </div>
           </div>
@@ -2052,61 +2123,60 @@
               <div class="ly-piece rk-scorecard" style="left: 3.5%; top: 5%; width: 52%">
                 <div class="rk-scorecard__top">
                   <div>
-                    <small>EXECUTIVE SCORECARD &middot; NOV 2026</small>
+                    <small>RINGKASAN KINERJA &middot; NOV 2026</small>
                     <div class="rk-scorecard__val">96.4%</div>
                   </div>
-                  <span class="rk-pill rk-pill--green">ON TRACK</span>
+                  <span class="rk-pill rk-pill--green">SESUAI TARGET</span>
                 </div>
-                <div class="rk-dept-row"><b>OPS &middot; Operasional Tambang</b><span
+                <div class="rk-dept-row"><b>DS &middot; Solusi Digital</b><span
                     class="rk-pill rk-pill--green">98.2%</span></div>
-                <div class="rk-dept-row"><b>FIN &middot; Keuangan &amp; Arus Kas</b><span
+                <div class="rk-dept-row"><b>FAT &middot; Keuangan &amp; Arus Kas</b><span
                     class="rk-pill rk-pill--green">101.4%</span></div>
-                <div class="rk-dept-row"><b>COM &middot; Kontrak Baru B2B</b><span
+                <div class="rk-dept-row"><b>MKT &middot; Pemasaran &amp; Kontrak</b><span
                     class="rk-pill rk-pill--red">78.4%</span></div>
-                <div class="rk-dept-row"><b>HC &middot; Pemenuhan Talenta</b><span
+                <div class="rk-dept-row"><b>HCGA &middot; SDM &amp; Umum</b><span
                     class="rk-pill rk-pill--yellow">91.0%</span></div>
               </div>
 
               <div class="ly-piece rk-gate-card" style="left: 58%; top: 5%; width: 38.5%">
-                <span class="rk-gate-tag">LOGIC GATE &lt; 85%</span>
-                <strong>Mitigasi Wajib Aktif</strong>
-                <span>Problem Identification, Corrective Action, dan Need Support BOD wajib terisi sebelum
-                  simpan.</span>
+                <span class="rk-gate-tag">PERLU PERHATIAN &lt; 85%</span>
+                <strong>Rencana Perbaikan Wajib Diisi</strong>
+                <span>Penyebab kendala, langkah perbaikan, dan dukungan Direksi wajib diisi sebelum data
+                  disimpan.</span>
               </div>
 
               <div class="ly-piece rk-rbac-card" style="left: 3.5%; top: 64%; width: 84%">
-                <strong>Isolasi Sesi RBAC Aktif</strong>
-                <div class="rk-role-line"><span>CPMD Admin</span><code>FULL WRITE + LOCK</code></div>
-                <div class="rk-role-line"><span>Division Leader</span><code>DEPT ISOLATED</code></div>
-                <div class="rk-role-line"><span>Executive BOD</span><code>READ-ONLY PDF</code></div>
+                <strong>Pembagian Akses Sesuai Peran</strong>
+                <div class="rk-role-line"><span>Admin CPMD</span><code>KELOLA &amp; KUNCI DATA</code></div>
+                <div class="rk-role-line"><span>Kepala Divisi</span><code>KHUSUS DIVISI SENDIRI</code></div>
+                <div class="rk-role-line"><span>Direksi (BOD)</span><code>PANTAU &amp; CETAK PDF</code></div>
               </div>
             </div>
 
             <div class="ly-collage__set" aria-hidden="true">
               <div class="ly-piece rk-hex-card" style="left: 3.5%; top: 5%; width: 52%">
-                <small style="color:var(--p-muted);font-weight:600;font-family:var(--font-mono)">ATRIBUT WARNA HEX
-                  &middot;
-                  WCAG</small>
-                <strong style="font-size:clamp(13.5px,1.85cqw,16.5px)">Tag Strategis Terstandarisasi</strong>
+                <small style="color:var(--p-muted);font-weight:600;font-family:var(--font-mono)">LABEL PRIORITAS
+                  &middot; MUDAH DIBACA</small>
+                <strong style="font-size:clamp(13.5px,1.85cqw,16.5px)">Penanda Fokus Kerja</strong>
                 <div class="rk-swatch-row">
                   <span class="rk-swatch-chip" style="background:#0D9488">ESG &amp; K3</span>
-                  <span class="rk-swatch-chip" style="background:#007BC8">SLA Utama</span>
-                  <span class="rk-swatch-chip" style="background:#F68400">Capex BOD</span>
+                  <span class="rk-swatch-chip" style="background:#007BC8">Layanan Utama</span>
+                  <span class="rk-swatch-chip" style="background:#F68400">Persetujuan Direksi</span>
                 </div>
               </div>
 
               <div class="ly-piece rk-scorecard" style="left: 58%; top: 5%; width: 38.5%">
-                <small style="color:var(--p-muted);font-weight:600;font-family:var(--font-mono)">MESIN AGREGASI
-                  YTD</small>
-                <div class="rk-dept-row"><b>Mode SUM</b><span class="rk-pill rk-pill--green">Akumulatif</span></div>
-                <div class="rk-dept-row"><b>Mode AVG</b><span class="rk-pill rk-pill--yellow">Rata-rata</span></div>
-                <div class="rk-dept-row"><b>Cap Skor</b><span class="rk-pill rk-pill--green">Maks 120%</span></div>
+                <small style="color:var(--p-muted);font-weight:600;font-family:var(--font-mono)">HITUNG
+                  OTOMATIS</small>
+                <div class="rk-dept-row"><b>Total Bulanan</b><span class="rk-pill rk-pill--green">Akumulasi</span></div>
+                <div class="rk-dept-row"><b>Rata-Rata</b><span class="rk-pill rk-pill--yellow">Otomatis</span></div>
+                <div class="rk-dept-row"><b>Batas Skor</b><span class="rk-pill rk-pill--green">Maks 120%</span></div>
               </div>
 
               <div class="ly-piece rk-rbac-card" style="left: 3.5%; top: 64%; width: 84%">
-                <strong>PostgreSQL 18 &amp; Lock Periode</strong>
-                <div class="rk-role-line"><span>Status Periode</span><code>LOCKED BY CPMD</code></div>
-                <div class="rk-role-line"><span>PostgreSQL + Offline</span><code>AUTO-BACKUP .JSON</code></div>
+                <strong>Data Aman &amp; Terkunci Rapi</strong>
+                <div class="rk-role-line"><span>Status Laporan</span><code>DIKUNCI ADMIN</code></div>
+                <div class="rk-role-line"><span>Cadangan Data</span><code>OTOMATIS TERSIMPAN</code></div>
               </div>
             </div>
           </div>
@@ -2118,11 +2188,10 @@
     <section class="section" id="platform" aria-labelledby="platform-h">
       <div class="wrap">
         <div class="section-head">
-          <h2 id="platform-h">Satu platform terpadu untuk kamus KPI, spreadsheet realisasi, mitigasi risiko, dan audit
-            direksi</h2>
-          <p>Menggantikan spreadsheet terpisah dan kompilasi PowerPoint manual dengan database relasional PostgreSQL 18,
-            validasi bobot 100%, kalibrasi speedometer presisi, studio multi-atribut HEX, serta Mode Malam
-            (Night-Comfort Dark Mode).</p>
+          <h2 id="platform-h">Semua kebutuhan pantau kinerja, cari solusi kendala, hingga laporan rapat dalam satu
+            tempat</h2>
+          <p>Tidak perlu lagi mengejar file Excel ke tiap divisi atau menyalin grafik satu per satu ke PowerPoint. Semua
+            angka terkumpul rapi, jelas statusnya, dan nyaman dibaca di Mode Terang maupun Mode Malam.</p>
         </div>
 
         <div class="grid" style="gap: 24px;">
@@ -2174,9 +2243,9 @@
                 </div>
               </div>
             </div>
-            <h3>Gauge Eksekutif &amp; YTD Interaktif</h3>
-            <p>Klik <strong>Bulan Ini / YTD</strong> atau filter divisi untuk melihat bagaimana jarum gauge dan
-              distribusi status bereaksi langsung.</p>
+            <h3>Grafik Kinerja &amp; Akumulasi Otomatis</h3>
+            <p>Klik <strong>Bulan Ini / YTD</strong> atau pilih divisi untuk melihat langsung perubahan skor dan jumlah
+              target yang aman maupun perlu perhatian.</p>
           </article>
 
           <!-- INTERACTIVE CARD 2: SIMULATOR GERBANG MITIGASI < 85% -->
@@ -2207,9 +2276,9 @@
                 </div>
               </div>
             </div>
-            <h3>Simulator Gerbang Mitigasi</h3>
-            <p>Geser nilai <strong>Actual</strong> di atas dan klik Quick-Tag akar masalah untuk menguji aturan
-              penguncian di bawah ambang 85%.</p>
+            <h3>Pengingat Solusi Saat Target Turun</h3>
+            <p>Geser nilai <strong>Realisasi</strong> di atas dan pilih label kendala. Jika capaian di bawah 85%,
+              sistem otomatis meminta rencana perbaikan sebelum disimpan.</p>
           </article>
 
           <!-- INTERACTIVE CARD 3: MATRIKS RBAC & AUTO-BACKUP OFFLINE -->
@@ -2228,85 +2297,85 @@
               </div>
 
               <div class="rk-perm-list" id="demoPermList">
-                <div class="rk-perm-item"><span>Kamus KPI &amp; Atribut HEX</span><span
-                    class="rk-perm-badge rk-pill--green">FULL CRUD</span></div>
-                <div class="rk-perm-item"><span>Input Realisasi KPI</span><span
+                <div class="rk-perm-item"><span>Pengaturan Daftar KPI</span><span
+                    class="rk-perm-badge rk-pill--green">KELOLA PENUH</span></div>
+                <div class="rk-perm-item"><span>Isi Capaian Bulanan</span><span
                     class="rk-perm-badge rk-pill--green">SEMUA DIVISI</span></div>
-                <div class="rk-perm-item"><span>Kunci Periode &amp; Backup</span><span
+                <div class="rk-perm-item"><span>Kunci Laporan &amp; Cadangan</span><span
                     class="rk-perm-badge rk-pill--green">DIIZINKAN</span></div>
-                <div class="rk-perm-item"><span>Auto-Backup Offline</span><span
-                    class="rk-perm-badge rk-pill--green">SNAPSHOT SIAP</span></div>
+                <div class="rk-perm-item"><span>Simpan Saat Offline</span><span
+                    class="rk-perm-badge rk-pill--green">TERSIMPAN AMAN</span></div>
               </div>
             </div>
-            <h3>Pratinjau RBAC &amp; Auto-Backup</h3>
-            <p>Ubah peran (<strong>CPMD / Leader / BOD</strong>) atau status jaringan untuk melihat isolasi hak akses
-              dan antrean cadangan offline.</p>
+            <h3>Hak Akses Aman &amp; Simpan Offline</h3>
+            <p>Ubah peran (<strong>Admin / Kepala Divisi / Direksi</strong>) atau status internet untuk melihat
+              bagaimana data tiap divisi tetap aman dan tetap tersimpan meski koneksi terputus.</p>
           </article>
 
-          <!-- FEATURE CARD 4: CPMD SUBMISSION TRACKER & VALIDASI BOBOT 100% -->
+          <!-- FEATURE CARD 4: PANTAU KEPATUHAN LAPOR & BOBOT 100% -->
           <article class="card span-4">
             <div class="rk-demo-box rk-demo-box--compact">
               <div class="rk-demo-top">
-                <span class="rk-pill rk-pill--green">4/5 Divisi Selesai</span>
-                <code style="font-size:11px;font-weight:700;color:var(--p-accent);">BOBOT: 100% VALID</code>
+                <span class="rk-pill rk-pill--green">4/5 Divisi Sudah Lapor</span>
+                <code style="font-size:11px;font-weight:700;color:var(--p-accent);">BOBOT: PAS 100%</code>
               </div>
               <div class="rk-perm-list">
-                <div class="rk-perm-item"><span>1-Click Salin Pengingat</span><span
+                <div class="rk-perm-item"><span>Salin Pengingat 1-Klik</span><span
                     class="rk-perm-badge rk-pill--green">WA / EMAIL</span></div>
-                <div class="rk-perm-item"><span>Validasi Bobot Departemen</span><span
-                    class="rk-perm-badge rk-pill--green">WAJIB 100%</span></div>
-                <div class="rk-perm-item"><span>Kunci Periode Pelaporan</span><span
-                    class="rk-perm-badge rk-pill--yellow">FREEZE DATA</span></div>
+                <div class="rk-perm-item"><span>Cek Bobot Divisi</span><span
+                    class="rk-perm-badge rk-pill--green">OTOMATIS 100%</span></div>
+                <div class="rk-perm-item"><span>Kunci Data Periode</span><span
+                    class="rk-perm-badge rk-pill--yellow">DATA AMAN</span></div>
               </div>
             </div>
-            <h3>CPMD Tracker &amp; Validasi Bobot 100%</h3>
-            <p>Bebaskan tim CPMD dari tagih manual dengan <strong>1-Click Salin Pengingat</strong>, penguncian periode
-              laporan, dan penjaga bobot 100% otomatis per departemen.</p>
+            <h3>Pantau Kepatuhan Lapor &amp; Bobot 100%</h3>
+            <p>Tim pengelola tidak perlu menagih manual satu per satu. Cukup <strong>1-Klik Salin Pengingat</strong> ke
+              WhatsApp/Email, pastikan bobot divisi pas 100%, dan kunci data setelah final.</p>
           </article>
 
-          <!-- FEATURE CARD 5: DRAWER RINCIAN 12 BULAN & STUDIO MULTI-ATRIBUT HEX -->
+          <!-- FEATURE CARD 5: RIWAYAT 12 BULAN & LABEL WARNA JELAS -->
           <article class="card span-4">
             <div class="rk-demo-box rk-demo-box--compact">
               <div class="rk-demo-top">
-                <span class="rk-pill rk-pill--green">▲ +2.8% MoM</span>
-                <code style="font-size:11px;font-weight:700;color:var(--p-accent);">HISTORI 12 BULAN</code>
+                <span class="rk-pill rk-pill--green">▲ +2,8% vs Bulan Lalu</span>
+                <code style="font-size:11px;font-weight:700;color:var(--p-accent);">RIWAYAT 12 BULAN</code>
               </div>
               <div class="rk-swatch-row" style="margin:6px 0;">
-                <span class="rk-swatch-chip" style="background:#24C9FB;color:#0F172A;">Core SLA #24C9FB</span>
-                <span class="rk-swatch-chip" style="background:#F68400;color:#0F172A;">HSE &amp; K3 #F68400</span>
-                <span class="rk-swatch-chip" style="background:#0D9488;color:#FFFFFF;">Financial #0D9488</span>
+                <span class="rk-swatch-chip" style="background:#24C9FB;color:#0F172A;">Layanan Utama</span>
+                <span class="rk-swatch-chip" style="background:#F68400;color:#0F172A;">HSE &amp; K3</span>
+                <span class="rk-swatch-chip" style="background:#0D9488;color:#FFFFFF;">Keuangan</span>
               </div>
               <div class="rk-perm-list">
-                <div class="rk-perm-item"><span>Progressive Disclosure Drawer</span><span
+                <div class="rk-perm-item"><span>Grafik Tren 1 Tahun</span><span
                     class="rk-perm-badge rk-pill--green">JAN–DES 2026</span></div>
-                <div class="rk-perm-item"><span>Studio Multi-Badge HEX</span><span
-                    class="rk-perm-badge rk-pill--green">KONTRAS 2-TIER</span></div>
+                <div class="rk-perm-item"><span>Label Prioritas Berwarna</span><span
+                    class="rk-perm-badge rk-pill--green">MUDAH DIBACA</span></div>
               </div>
             </div>
-            <h3>Drawer 12 Bulan &amp; Studio Warna HEX</h3>
-            <p>Klik indikator mana pun untuk membuka grafik tren 12 bulan, MoM Delta, dan rincian mitigasi. Kustomisasi
-              label multi-atribut hingga kode <code>#RRGGBB</code>.</p>
+            <h3>Riwayat 12 Bulan &amp; Label Warna Jelas</h3>
+            <p>Klik indikator mana pun untuk melihat perkembangan 12 bulan terakhir, perbandingan dengan bulan lalu,
+              serta catatan perbaikannya dalam satu tampilan ringkas.</p>
           </article>
 
-          <!-- FEATURE CARD 6: NIGHT-COMFORT DARK MODE, OTP EMAIL & CETAK PDF -->
+          <!-- FEATURE CARD 6: MODE MALAM, KEAMANAN AKUN & CETAK PDF -->
           <article class="card span-4">
             <div class="rk-demo-box rk-demo-box--compact">
               <div class="rk-demo-top">
                 <span class="rk-pill" style="background:#0A0A0A;color:#FFFFFF;">Mode Malam &amp; Terang</span>
-                <code style="font-size:11px;font-weight:700;color:var(--p-accent);">OTP 6-DIGIT</code>
+                <code style="font-size:11px;font-weight:700;color:var(--p-accent);">VERIFIKASI EMAIL</code>
               </div>
               <div class="rk-perm-list">
-                <div class="rk-perm-item"><span>Night-Comfort Dark Mode</span><span
-                    class="rk-perm-badge rk-pill--green">SINKRON 4 HALAMAN</span></div>
-                <div class="rk-perm-item"><span>Keamanan Ubah Email &amp; Sandi</span><span
-                    class="rk-perm-badge rk-pill--green">VERIFIKASI OTP</span></div>
-                <div class="rk-perm-item"><span>One-Click Executive PDF</span><span
-                    class="rk-perm-badge rk-pill--green">A4 LANDSCAPE 16:9</span></div>
+                <div class="rk-perm-item"><span>Mode Malam Nyaman</span><span
+                    class="rk-perm-badge rk-pill--green">SEMUA HALAMAN</span></div>
+                <div class="rk-perm-item"><span>Ganti Email &amp; Sandi</span><span
+                    class="rk-perm-badge rk-pill--green">KODE VERIFIKASI</span></div>
+                <div class="rk-perm-item"><span>Cetak Laporan Direksi</span><span
+                    class="rk-perm-badge rk-pill--green">SIAP RAPAT A4</span></div>
               </div>
             </div>
-            <h3>Mode Malam, OTP &amp; Executive PDF</h3>
-            <p>Antarmuka <em>Frosted Glass</em> dengan kontras teks 2-tier yang nyaman di malam hari, pengamanan akun
-              via OTP 6-digit, serta cetak laporan direksi A4 Landscape 1-klik.</p>
+            <h3>Mode Malam, Keamanan Akun &amp; Cetak PDF</h3>
+            <p>Tampilan nyaman di mata untuk bekerja siang maupun malam, perlindungan akun dengan kode verifikasi
+              email, serta cetak laporan rapi siap dibawa ke rapat direksi.</p>
           </article>
         </div>
       </div>
@@ -2316,78 +2385,105 @@
     <section class="section" id="workflow" style="--h: 2" data-moment="pinned-chapters" aria-labelledby="workflow-h">
       <div class="wrap mo-pc__grid">
         <div class="mo-pc__text">
-          <h2 id="workflow-h">Dari penyusunan kamus hingga rapat direksi</h2>
+          <h2 id="workflow-h">Alur kerja ringkas dari input bulanan hingga rapat direksi</h2>
           <ol class="mo-pc__steps">
             <li class="mo-pc__step">
-              <h3>1. Susun Kamus KPI, Bobot 100% &amp; Atribut HEX</h3>
-              <p>CPMD Admin mengelola master departemen, memvalidasi total bobot 100% per divisi, menetapkan polaritas
-                &amp; metode YTD, serta membuat multi-badge warna HEX dengan kontras teks 2-tier otomatis.</p>
+              <h3>1. Atur Daftar Target &amp; Bobot Tiap Divisi</h3>
+              <p>Admin menentukan daftar KPI per divisi, memastikan total bobotnya pas 100%, serta memberi label warna
+                agar prioritas penting langsung terlihat jelas.</p>
               <figure class="mo-pc__visual">
                 <div class="rk-stage-window">
-                  <div class="rk-stage-photo-banner">
-                    <img src="/assets/photos/img/m44931831-1200.webp" loading="lazy" decoding="async"
-                      alt="Pemandangan Sløverfjorden di Lofoten" />
-                    <span class="rk-stage-photo-pill">Sløverfjorden, Lofoten</span>
+                  <div class="rk-stage-widget">
+                    <div class="rk-stage-widget-top">
+                      <span class="rk-stage-widget-label">Distribusi Bobot Divisi</span>
+                      <span class="rk-pill rk-pill--green">100% PAS</span>
+                    </div>
+                    <div class="rk-stage-bar-track" aria-hidden="true">
+                      <span class="rk-stage-bar-seg" style="width:45%;background:#0a82bf;"></span>
+                      <span class="rk-stage-bar-seg" style="width:30%;background:#145b7f;"></span>
+                      <span class="rk-stage-bar-seg" style="width:25%;background:#ffca05;"></span>
+                    </div>
+                    <div class="rk-stage-legend">
+                      <span class="rk-stage-legend-item"><i class="rk-stage-dot" style="background:#0a82bf;"></i>Pertumbuhan 45%</span>
+                      <span class="rk-stage-legend-item"><i class="rk-stage-dot" style="background:#145b7f;"></i>Layanan 30%</span>
+                      <span class="rk-stage-legend-item"><i class="rk-stage-dot" style="background:#ffca05;"></i>Efisiensi 25%</span>
+                    </div>
                   </div>
-                  <div class="rk-stage-head"><span>CPMD HUB &middot; KAMUS KPI</span><code>ROLE: CPMD_ADMIN</code></div>
+                  <div class="rk-stage-head"><span>PENGATURAN &middot; KAMUS KPI</span><code>PERAN: ADMIN</code></div>
                   <div class="rk-stage-rows">
-                    <div class="rk-stage-row"><span>KPI-COM-01 &middot; Kontrak Baru
-                        B2B</span><code>MAX &middot; Bobot 45%</code></div>
-                    <div class="rk-stage-row"><span>KPI-OPS-02 &middot; Insiden
-                        Kecelakaan</span><code>MIN &middot; Cap 120%</code></div>
-                    <div class="rk-stage-row"><span>Studio Atribut &middot; Core Routine
-                        SLA</span><code>#24C9FB &middot;Valid 100%</code></div>
+                    <div class="rk-stage-row"><span>Kontrak Baru B2B</span><code>Makin Tinggi Makin Baik &middot; 45%</code></div>
+                    <div class="rk-stage-row"><span>Insiden Kecelakaan</span><code>Makin Rendah Makin Baik &middot; Maks 120%</code></div>
+                    <div class="rk-stage-row"><span>Label: Layanan Utama</span><code>Total Bobot Pas 100%</code></div>
                   </div>
                 </div>
               </figure>
             </li>
             <li class="mo-pc__step">
-              <h3>2. Input Spreadsheet Cepat &amp; Gerbang Mitigasi Wajib</h3>
-              <p>Division Leader mengisi realisasi bulanan bergaya Excel (<kbd>Tab</kbd>/<kbd>Enter</kbd>). Skor di
-                bawah 85% langsung membuka Quick-Tag akar masalah dan mengunci Submit Final hingga 3 kolom mitigasi
-                terisi.</p>
+              <h3>2. Isi Angka Bulanan Semudah Mengisi Excel</h3>
+              <p>Kepala Divisi tinggal mengetik capaian bulanan dengan tombol <kbd>Tab</kbd> atau <kbd>Enter</kbd>.
+                Jika skor di bawah 85%, sistem otomatis meminta pilihan kendala dan rencana perbaikan sebelum
+                disimpan.</p>
               <figure class="mo-pc__visual">
                 <div class="rk-stage-window">
-                  <div class="rk-stage-photo-banner">
-                    <img src="/assets/photos/img/m113462760-1200.webp" loading="lazy" decoding="async"
-                      alt="Pemandangan Viðareiði di Faroe Islands" />
-                    <span class="rk-stage-photo-pill">Viðareiði Sunbeams, Faroe</span>
+                  <div class="rk-stage-widget">
+                    <div class="rk-stage-widget-top">
+                      <span class="rk-stage-widget-label">Status Capaian &amp; Rencana Perbaikan</span>
+                      <span class="rk-pill rk-pill--red">3 PERLU SOLUSI</span>
+                    </div>
+                    <div class="rk-stage-stat-row">
+                      <div class="rk-stage-stat-cell" style="background:#dcfce7;color:#065f46;">
+                        <strong>19</strong><span>Hijau (&ge;100%)</span>
+                      </div>
+                      <div class="rk-stage-stat-cell" style="background:#fef3c7;color:#92400e;">
+                        <strong>6</strong><span>Kuning (85–99%)</span>
+                      </div>
+                      <div class="rk-stage-stat-cell" style="background:#fee2e2;color:#991b1b;">
+                        <strong>3</strong><span>Merah (&lt;85%)</span>
+                      </div>
+                    </div>
                   </div>
-                  <div class="rk-stage-head"><span>INPUT SPREADSHEET &middot; OPS</span><code>ROLE: DIV_LEADER</code>
+                  <div class="rk-stage-head"><span>INPUT CAPAIAN &middot; DIVISI</span><code>PERAN: KEPALA DIVISI</code>
                   </div>
                   <div class="rk-stage-rows">
-                    <div class="rk-stage-row"><span>Target: 12.5 M &middot; Actual: 8.9 M</span><code
-                        style="background:#fee2e2;color:#991b1b;padding:4px 10px;border-radius:99px">71.2% &middot; RED</code>
+                    <div class="rk-stage-row"><span>Target: 12.5 M &middot; Realisasi: 8.9 M</span><code
+                        style="background:#fee2e2;color:#991b1b;padding:4px 10px;border-radius:99px">71.2% &middot; MERAH</code>
                     </div>
-                    <div class="rk-stage-row"><span>Quick-Tag: Kendala Vendor / Capex
-                        BOD</span><code>3 KOLOM WAJIB</code></div>
-                    <div class="rk-stage-row"><span>Auto-Save Draft &amp; Isolasi
-                        Divisi</span><code>TERKUNCI (403)</code>
+                    <div class="rk-stage-row"><span>Pilih Label: Kendala Vendor / Capex Direksi</span><code>3 KOLOM WAJIB</code></div>
+                    <div class="rk-stage-row"><span>Simpan Draf &amp; Privasi Antar Divisi</span><code>TERJAGA AMAN</code>
                     </div>
                   </div>
                 </div>
               </figure>
             </li>
             <li class="mo-pc__step">
-              <h3>3. Kunci Periode, Mode Fokus Merah &amp; Presentasi Direksi</h3>
-              <p>CPMD menyalin pengingat 1-klik dan mengunci periode pelaporan. Direksi meninjau Speedometer
-                terkalibrasi, Heatmap 12 bulan, Drawer Rincian Individu, dan mencetak Executive PDF A4 Landscape.</p>
+              <h3>3. Kunci Laporan &amp; Cetak Bahan Rapat Direksi</h3>
+              <p>Setelah semua divisi lengkap, Admin mengunci periode laporan agar angka tidak berubah lagi. Direksi
+                langsung melihat ringkasan warna hijau-kuning-merah, riwayat 12 bulan, dan mencetak laporan PDF A4.</p>
               <figure class="mo-pc__visual">
                 <div class="rk-stage-window">
-                  <div class="rk-stage-photo-banner">
-                    <img src="/assets/photos/img/m164989354-1200.webp" loading="lazy" decoding="async"
-                      alt="Pemandangan pegunungan salju pesisir timur Islandia" />
-                    <span class="rk-stage-photo-pill">East Coast Peaks, Iceland</span>
+                  <div class="rk-stage-widget">
+                    <div class="rk-stage-widget-top">
+                      <span class="rk-stage-widget-label">Ringkasan Skor &bull; Nov 2026</span>
+                      <span class="rk-pill rk-pill--green">TERKUNCI &amp; SIAP CETAK</span>
+                    </div>
+                    <div class="rk-stage-score-row">
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="rk-stage-score-num">96.4%</span>
+                        <span class="rk-pill rk-pill--green">&#9650; +2,8% vs bln lalu</span>
+                      </div>
+                      <span style="font-size:11.5px;font-weight:700;color:var(--p-muted);">7/7 Divisi Lengkap</span>
+                    </div>
+                    <div class="rk-stage-bar-track" aria-hidden="true">
+                      <span class="rk-stage-bar-seg" style="width:96.4%;background:linear-gradient(90deg,#0a82bf 0%,#10b981 100%);"></span>
+                    </div>
                   </div>
-                  <div class="rk-stage-head"><span>BOARDROOM VIEW &middot; YTD</span><code>ROLE: EXECUTIVE</code></div>
+                  <div class="rk-stage-head"><span>TAMPILAN DIREKSI &middot; TAHUNAN</span><code>PERAN: DIREKSI</code></div>
                   <div class="rk-stage-rows">
-                    <div class="rk-stage-row"><span>Speedometer, Heatmap 12 Bln &amp; Fokus
-                        Merah</span><code>LIGHT &amp; DARK MODE</code>
+                    <div class="rk-stage-row"><span>Grafik Jarum, Peta Warna &amp; Fokus Merah</span><code>TERANG &amp; MALAM</code>
                     </div>
-                    <div class="rk-stage-row"><span>Drawer Histori 12 Bulan &amp; MoM Delta</span><code>DEEP-DIVE</code>
+                    <div class="rk-stage-row"><span>Riwayat 12 Bulan &amp; Perbandingan Bulan Lalu</span><code>DETAIL LENGKAP</code>
                     </div>
-                    <div class="rk-stage-row"><span>One-Click Executive PDF &amp; Backup
-                        JSON</span><code>SIAP CETAK</code>
+                    <div class="rk-stage-row"><span>Cetak Laporan PDF A4 &amp; Cadangan Data</span><code>SIAP RAPAT</code>
                     </div>
                   </div>
                 </div>
@@ -2496,27 +2592,31 @@
     <section class="section" id="proof" data-moment="counter-rolls" aria-labelledby="proof-h">
       <div class="wrap">
         <div class="section-head">
-          <h2 id="proof-h">Dirancang untuk akurasi angka dan ketahanan audit</h2>
-          <p>Seluruh kalkulasi polaritas, gerbang mitigasi, dan kontrol akses dijalankan langsung di atas mesin Node.js
-            dan database relasional PostgreSQL 18 (<code>rahma_kpi</code>) dengan dukungan pencadangan offline otomatis.
+          <h2 id="proof-h">Mengapa tim dan pimpinan lebih tenang memakai RAHMA</h2>
+          <p>Dirancang agar setiap angka bisa dipertanggungjawabkan, tidak ada kendala yang terlewat tanpa solusi, dan
+            data kinerja perusahaan tetap aman tersimpan di server internal.
           </p>
         </div>
         <div class="proof-grid">
           <div class="proof-stat">
             <span class="t-stat" data-count-to="3">3</span>
-            <p>Peran RBAC terisolasi dengan sesi cookie HttpOnly HMAC-SHA256 &amp; verifikasi OTP 6-digit</p>
+            <p>Pembagian ruang kerja yang jelas untuk Admin, Kepala Divisi, dan Direksi agar data tiap bagian tidak
+              tercampur</p>
           </div>
           <div class="proof-stat">
             <span class="t-stat" data-count-to="120" data-suffix="%">120%</span>
-            <p>Batas Cap Skor otomatis dengan kalibrasi presisi Speedometer &amp; Gauge Bar (0–85–100–120%)</p>
+            <p>Batas maksimal nilai capaian agar satu indikator yang melampaui target tidak menutupi indikator lain yang
+              bermasalah</p>
           </div>
           <div class="proof-stat">
             <span class="t-stat" data-count-to="85" data-suffix="%">85%</span>
-            <p>Ambang batas merah pemicu wajib Quick-Tag akar masalah, tindakan korektif, dan eskalasi BOD</p>
+            <p>Batas aman kinerja; di bawah angka ini tim wajib menuliskan penyebab kendala, solusi, dan dukungan yang
+              dibutuhkan</p>
           </div>
           <div class="proof-stat">
             <span class="t-stat" data-count-to="10000">10000</span>
-            <p>Simulasi agregasi YTD teruji tuntas dalam ~10 ms pada engine kalkulasi mandiri</p>
+            <p>Perhitungan akumulasi tahunan selesai dalam sekejap mata sehingga rapat evaluasi tidak perlu menunggu
+              rekap manual</p>
           </div>
         </div>
       </div>
@@ -2598,9 +2698,9 @@
       <div class="wrap grid grid--top">
         <div class="span-5">
           <div class="section-head">
-            <h2 id="faq-h">Pertanyaan umum implementasi</h2>
-            <p>Ringkasan teknis mengenai keamanan akses, arsitektur database PostgreSQL 18, fitur visual terbaru, dan
-              proses onboarding tim CPMD. Klik pertanyaan untuk membuka atau menyembunyikan jawaban.</p>
+            <h2 id="faq-h">Pertanyaan yang sering ditanyakan</h2>
+            <p>Penjelasan singkat mengenai manfaat harian, keamanan data antar divisi, dan kemudahan memulai penggunaan
+              RAHMA. Klik pertanyaan untuk membuka atau menyembunyikan jawaban.</p>
             <button type="button" class="faq-toggle-all-btn" id="btnToggleAllFaq">
               Buka Semua Jawaban
             </button>
@@ -2610,10 +2710,10 @@
           <div class="faq-stack" id="faqAccordionList">
             <div class="faq-accordion-item is-open">
               <button type="button" class="faq-accordion-trigger" aria-expanded="true">
-                <span class="faq-q-title">Apakah RAHMA menggunakan database PostgreSQL dan dapat berjalan
-                  on-premise?</span>
+                <span class="faq-q-title">Apakah data kinerja perusahaan kami aman dan tersimpan di server
+                  sendiri?</span>
                 <span class="faq-q-right">
-                  <span class="faq-pill-tag">PostgreSQL 18</span>
+                  <span class="faq-pill-tag">Keamanan Data</span>
                   <span class="faq-chevron-box" aria-hidden="true">
                     <svg viewBox="0 0 256 256">
                       <polyline points="208 96 128 176 48 96" />
@@ -2623,18 +2723,18 @@
               </button>
               <div class="faq-accordion-panel">
                 <div class="faq-accordion-inner">
-                  <p class="faq-answer-body">Ya. RAHMA berjalan di atas Node.js dan database relasional PostgreSQL 18
-                    (<code>rahma_kpi</code>) tanpa ketergantungan layanan eksternal, serta dilengkapi pencadangan
-                    offline otomatis (<em>Offline Auto-Backup</em>) di sisi browser.</p>
+                  <p class="faq-answer-body">Ya. Seluruh data tersimpan rapi di server internal perusahaan tanpa
+                    bergantung pada layanan luar, serta dilengkapi fitur simpan otomatis sementara jika koneksi
+                    internet sedang terputus.</p>
                 </div>
               </div>
             </div>
 
             <div class="faq-accordion-item">
               <button type="button" class="faq-accordion-trigger" aria-expanded="false">
-                <span class="faq-q-title">Bagaimana keamanan antar departemen dan akun pengguna dijaga?</span>
+                <span class="faq-q-title">Apakah satu divisi bisa melihat atau mengubah data milik divisi lain?</span>
                 <span class="faq-q-right">
-                  <span class="faq-pill-tag">RBAC + OTP</span>
+                  <span class="faq-pill-tag">Privasi Divisi</span>
                   <span class="faq-chevron-box" aria-hidden="true">
                     <svg viewBox="0 0 256 256">
                       <polyline points="208 96 128 176 48 96" />
@@ -2644,18 +2744,18 @@
               </button>
               <div class="faq-accordion-panel">
                 <div class="faq-accordion-inner">
-                  <p class="faq-answer-body">Server memverifikasi cookie sesi HttpOnly bertanda tangan HMAC-SHA256,
-                    menolak akses tulis lintas departemen dengan status HTTP 403, serta mengamankan perubahan email dan
-                    kata sandi menggunakan verifikasi kode OTP 6-digit.</p>
+                  <p class="faq-answer-body">Tidak bisa. Setiap Kepala Divisi hanya dapat mengakses dan mengisi
+                    laporan divisinya sendiri, sementara Direksi dapat memantau keseluruhan tanpa risiko mengubah angka
+                    secara tidak sengaja. Perubahan email dan kata sandi juga dilindungi kode verifikasi 6 angka.</p>
                 </div>
               </div>
             </div>
 
             <div class="faq-accordion-item">
               <button type="button" class="faq-accordion-trigger" aria-expanded="false">
-                <span class="faq-q-title">Apa saja fitur kenyamanan visual dan kustomisasi yang kini tersedia?</span>
+                <span class="faq-q-title">Apa keuntungan langsung dibandingkan memakai file Excel biasa?</span>
                 <span class="faq-q-right">
-                  <span class="faq-pill-tag">Dark Mode &amp; HEX</span>
+                  <span class="faq-pill-tag">Hemat Waktu</span>
                   <span class="faq-chevron-box" aria-hidden="true">
                     <svg viewBox="0 0 256 256">
                       <polyline points="208 96 128 176 48 96" />
@@ -2665,19 +2765,19 @@
               </button>
               <div class="faq-accordion-panel">
                 <div class="faq-accordion-inner">
-                  <p class="faq-answer-body">Tersedia Mode Malam (Night-Comfort Dark Mode) yang tersinkronisasi di
-                    seluruh halaman, standar kontras teks 2-tier yang tajam, Studio Multi-Atribut Warna HEX
-                    (<code>#RRGGBB</code>), pilihan latar fotografi Magnifik atau foto PC, serta 3 tingkat kerapatan
-                    kaca buram.</p>
+                  <p class="faq-answer-body">Tidak ada lagi rumus yang rusak karena salah ketik, tidak perlu
+                    menggabungkan puluhan file secara manual setiap bulan, kendala di bawah target pasti disertai
+                    rencana perbaikan, dan laporan rapat direksi bisa langsung dicetak dalam 1 klik dengan tampilan
+                    Mode Terang atau Mode Malam yang nyaman di mata.</p>
                 </div>
               </div>
             </div>
 
             <div class="faq-accordion-item">
               <button type="button" class="faq-accordion-trigger" aria-expanded="false">
-                <span class="faq-q-title">Apakah tersedia akun demo untuk langsung mencoba seluruh peran?</span>
+                <span class="faq-q-title">Bagaimana cara langsung mencoba aplikasi ini?</span>
                 <span class="faq-q-right">
-                  <span class="faq-pill-tag">Siap Uji</span>
+                  <span class="faq-pill-tag">Siap Coba</span>
                   <span class="faq-chevron-box" aria-hidden="true">
                     <svg viewBox="0 0 256 256">
                       <polyline points="208 96 128 176 48 96" />
@@ -2687,8 +2787,8 @@
               </button>
               <div class="faq-accordion-panel">
                 <div class="faq-accordion-inner">
-                  <p class="faq-answer-body">Tersedia tombol masuk cepat 1-klik untuk akun demo CPMD Admin, Division
-                    Leader OPS, dan Executive BOD di halaman login aplikasi dengan kata sandi <code>rahma2026</code>.
+                  <p class="faq-answer-body">Tersedia tombol masuk cepat 1-klik untuk mencoba langsung sebagai Admin,
+                    Kepala Divisi, maupun Direksi di halaman login aplikasi dengan kata sandi <code>rahma2026</code>.
                   </p>
                 </div>
               </div>
@@ -2703,8 +2803,8 @@
     <div class="wrap">
       <div class="closing__cta close--type">
         <div class="section-head">
-          <h2 id="close-h">Mulai tata kelola KPI yang terukur</h2>
-          <p>Masuk ke aplikasi demo untuk menguji login RBAC, input realisasi, dan dashboard eksekutif.</p>
+          <h2 id="close-h">Siap rapikan pengelolaan KPI perusahaan Anda?</h2>
+          <p>Coba langsung tampilan kerja untuk Admin, Kepala Divisi, dan Direksi melalui aplikasi demo.</p>
         </div>
         <a class="btn btn--primary btn--xl btn--wide" href="/app">Coba Demo<svg class="m-arrow" viewBox="0 0 12 12"
             aria-hidden="true">
@@ -2729,21 +2829,21 @@
               <img src="/images/gsi-logo.png" alt="PT Global Service Indonesia"
                 style="height:36px;width:auto;object-fit:contain;">
             </div>
-            <p class="footer__lede">Platform tata kelola KPI korporasi, mitigasi risiko wajib, dan pelaporan direksi
-              mandiri.</p>
+            <p class="footer__lede">Platform pemantauan target kerja, tindak lanjut kendala, dan laporan direksi yang
+              praktis untuk seluruh tim.</p>
           </div>
           <div class="span-2 footer__col">
             <h3>Platform</h3>
             <ul>
-              <li><a href="#platform">Mesin Polaritas</a></li>
-              <li><a href="#platform">Gerbang Mitigasi</a></li>
+              <li><a href="#platform">Hitung Skor Otomatis</a></li>
+              <li><a href="#platform">Wajib Solusi Kendala</a></li>
             </ul>
           </div>
           <div class="span-2 footer__col">
             <h3>Alur Kerja</h3>
             <ul>
-              <li><a href="#workflow">Kamus CPMD</a></li>
-              <li><a href="#workflow">Boardroom PDF</a></li>
+              <li><a href="#workflow">Atur Target Divisi</a></li>
+              <li><a href="#workflow">Laporan Siap Cetak</a></li>
             </ul>
           </div>
           <div class="span-2 footer__col">
@@ -2841,25 +2941,25 @@
           const tags = document.getElementById('demoQuickTags');
 
           if (ach < 85) {
-            pill.textContent = 'RED';
+            pill.textContent = 'MERAH';
             pill.className = 'rk-pill rk-pill--red';
             box.className = 'rk-gate-preview is-red';
-            head.textContent = 'Gerbang Mitigasi Wajib Aktif (< 85%)';
-            desc.textContent = 'Tombol simpan terkunci hingga akar masalah, tindakan perbaikan, dan dukungan BOD diisi.';
+            head.textContent = 'Wajib Isi Rencana Perbaikan (< 85%)';
+            desc.textContent = 'Data belum bisa disimpan sebelum penyebab kendala, solusi, dan dukungan Direksi diisi.';
             tags.style.display = 'flex';
           } else if (ach < 100) {
-            pill.textContent = 'YELLOW';
+            pill.textContent = 'KUNING';
             pill.className = 'rk-pill rk-pill--yellow';
             box.className = 'rk-gate-preview is-ok';
-            head.textContent = 'Di Atas Ambang Merah (85%–99.9%)';
-            desc.textContent = 'Data dapat langsung disimpan. Catatan mitigasi bersifat opsional sebagai pemantauan preventif.';
+            head.textContent = 'Mendekati Target (85%–99.9%)';
+            desc.textContent = 'Data bisa langsung disimpan. Catatan perbaikan bersifat opsional sebagai langkah antisipasi.';
             tags.style.display = 'none';
           } else {
-            pill.textContent = 'GREEN';
+            pill.textContent = 'HIJAU';
             pill.className = 'rk-pill rk-pill--green';
             box.className = 'rk-gate-preview is-ok';
             head.textContent = 'Target Tercapai (>= 100%)';
-            desc.textContent = 'Skor berbobot penuh dihitung otomatis hingga Cap maksimal 120% tanpa blokir mitigasi.';
+            desc.textContent = 'Skor dihitung otomatis hingga batas maksimal 120% tanpa perlu mengisi formulir kendala.';
             tags.style.display = 'none';
           }
         }
@@ -2883,25 +2983,25 @@
 
           const rows = [
             {
-              label: 'Kamus KPI & Atribut HEX',
-              val: demoRole === 'CPMD_ADMIN' ? ['FULL CRUD', 'green'] : ['TERSEMBUNYI', 'red']
+              label: 'Pengaturan Daftar KPI',
+              val: demoRole === 'CPMD_ADMIN' ? ['KELOLA PENUH', 'green'] : ['TERSEMBUNYI', 'red']
             },
             {
-              label: 'Input Realisasi KPI',
+              label: 'Isi Capaian Bulanan',
               val:
                 demoRole === 'CPMD_ADMIN'
                   ? ['SEMUA DIVISI', 'green']
                   : demoRole === 'DIV_LEADER'
-                    ? ['DEPT SENDIRI', 'yellow']
-                    : ['READ-ONLY', 'red']
+                    ? ['DIVISI SENDIRI', 'yellow']
+                    : ['LIHAT SAJA', 'red']
             },
             {
-              label: 'Kunci Periode & Backup',
-              val: demoRole === 'CPMD_ADMIN' ? ['DIIZINKAN', 'green'] : ['403 FORBIDDEN', 'red']
+              label: 'Kunci Laporan & Cadangan',
+              val: demoRole === 'CPMD_ADMIN' ? ['DIIZINKAN', 'green'] : ['TIDAK DIIZINKAN', 'red']
             },
             {
-              label: 'Auto-Backup Offline',
-              val: demoOnline ? ['SNAPSHOT SIAP', 'green'] : ['ANTREAN LOKAL', 'yellow']
+              label: 'Simpan Saat Offline',
+              val: demoOnline ? ['TERSIMPAN AMAN', 'green'] : ['DISIMPAN DI PERANGKAT', 'yellow']
             }
           ];
           list.innerHTML = rows
@@ -3052,11 +3152,7 @@
           const active = homeServerPhase >= 2 || isPreview;
           document.documentElement.classList.toggle('phase2-preview-active', active);
           if (homePhase2Btn) {
-            if (homeServerPhase >= 2) {
-              homePhase2Btn.style.display = 'none';
-            } else {
-              homePhase2Btn.textContent = isPreview ? 'Kembali ke Tampilan Fase 1' : 'Preview Fitur Fase Selanjutnya';
-            }
+            homePhase2Btn.style.display = 'none';
           }
         }
         syncHomePhase2Ui();
