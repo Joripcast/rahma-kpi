@@ -429,13 +429,13 @@
 
         <div id="phase4SignupLockedBox" hidden
           style="display:none;flex-direction:column;gap:12px;padding:18px;border-radius:16px;background:rgba(67,56,202,0.08);border:1px solid rgba(67,56,202,0.28);">
-          <strong style="font-size:15px;color:#4338CA;">Pendaftaran Akun Terpusat di STAFFORD (Phase 4)</strong>
+          <strong style="font-size:15px;color:#4338CA;">Sign-Up Tidak Tersedia — Login melalui STAFFORD (Phase 4)</strong>
           <p style="font-size:13px;color:var(--text-body);line-height:1.55;margin:0;">
-            Pendaftaran akun baru secara mandiri di RAHMA tidak diperbolehkan pada Phase 4. Silakan masuk atau lakukan aktivasi akun melalui portal terpusat <strong>STAFFORD</strong>.
+            Sign-Up mandiri tidak tersedia pada Phase 4. Silakan <strong>Login melalui STAFFORD</strong> menggunakan akun korporat Anda (pembuatan akun baru hanya oleh Admin/HC di STAFFORD).
           </p>
           <a id="phase4SignupStaffordLink" href="http://localhost:3002"
             style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:12px;background:#4338CA;color:#FFFFFF;font-weight:700;font-size:13px;text-decoration:none;text-align:center;">
-            Masuk / Aktivasi Akun di STAFFORD
+            Login melalui STAFFORD (GSI Single Sign-On)
           </a>
         </div>
 
@@ -801,7 +801,8 @@
             const lockedBox = document.getElementById('phase4SignupLockedBox');
             const staffordLink = document.getElementById('phase4SignupStaffordLink');
             const base = String(cfg?.fleetUrls?.STAFFORD || 'http://localhost:3002').replace(/\/+$/, '');
-            if (staffordLink) staffordLink.href = base;
+            const cb = `${window.location.origin}/api/auth/sso-callback`;
+            if (staffordLink) staffordLink.href = `${base}/api/sso/authorize?client_id=RAHMA&redirect_uri=${encodeURIComponent(cb)}`;
             if (lockedBox) {
               lockedBox.hidden = false;
               lockedBox.style.display = 'flex';
