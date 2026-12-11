@@ -289,9 +289,9 @@ async function seedInitialDataIfEmpty() {
     },
     {
       id: 'dept-it',
-      code: 'ITDT',
-      name: 'IT & Digital Transformation',
-      leader_name: 'Arif Pratama (Head of IT)',
+      code: 'DS',
+      name: 'Digital Solution',
+      leader_name: 'Mas Hersan (Head of IT)',
       description: 'Ketersediaan infrastruktur sistem internal, keamanan siber, dan otomasi proses.'
     }
   ];
@@ -1022,7 +1022,10 @@ async function initDatabase() {
 }
 
 async function syncExtendedGsiDepartments() {
-  // Rename COM -> MKT (Marketing) and merge HC + GA -> HCGA (Human Capital & General Affairs)
+  // Ensure ITDT -> DS (Digital Solution), COM -> MKT (Marketing), and HC + GA -> HCGA
+  await db.run(
+    `UPDATE departments SET code = 'DS', name = 'Digital Solution', leader_name = 'Mas Hersan (Head of IT)' WHERE id = 'dept-it' AND NOT EXISTS (SELECT 1 FROM departments WHERE code = 'DS' AND id <> 'dept-it')`
+  );
   await db.run(
     `UPDATE departments SET code = 'MKT', name = 'Marketing', leader_name = 'Ratna Dewi (GM Marketing)' WHERE id = 'dept-com'`
   );
