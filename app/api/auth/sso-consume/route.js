@@ -10,6 +10,11 @@ import { jsonError, handleRouteError } from '../../../../src/lib/api-utils.js';
 
 export async function GET(req) {
   try {
+    const phase = Number.parseInt(process.env.RAHMA_ROLLOUT_PHASE || '1', 10);
+    if (!Number.isInteger(phase) || phase < 4) {
+      return jsonError('Fitur SSO Consume GSI Fleet hanya tersedia pada Fase 4.', 403);
+    }
+
     const url = new URL(req.url);
     const token = url.searchParams.get('token') || '';
     const verified = verifySsoHandoffToken(token);

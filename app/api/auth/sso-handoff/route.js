@@ -7,6 +7,11 @@ import { jsonOk, jsonError, parseJsonBody, handleRouteError } from '../../../../
 
 export async function POST(req) {
   try {
+    const phase = Number.parseInt(process.env.RAHMA_ROLLOUT_PHASE || '1', 10);
+    if (!Number.isInteger(phase) || phase < 4) {
+      return jsonError('Fitur SSO Handoff GSI Fleet hanya tersedia pada Fase 4.', 403);
+    }
+
     const { user, errorResponse } = await requireAuth(req);
     if (errorResponse) return errorResponse;
 

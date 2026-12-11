@@ -16,6 +16,11 @@ const ALLOWED_BRIDGE_DEPTS = new Set(['HCGA', 'ITDT']);
 
 export async function POST(req) {
   try {
+    const phase = Number.parseInt(process.env.RAHMA_ROLLOUT_PHASE || '1', 10);
+    if (!Number.isInteger(phase) || phase < 4) {
+      return jsonError('Fitur GSI Fleet Bridge hanya tersedia pada Fase 4.', 403);
+    }
+
     const rawBody = await req.text();
     const authRes = verifyBridgeRequest({ headers: req.headers, rawBody });
     if (!authRes.ok) {

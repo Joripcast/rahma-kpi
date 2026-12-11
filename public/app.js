@@ -2769,7 +2769,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // One-Click Executive PDF Report (A4 Landscape + Optional Fleet Annex)
   document.getElementById('btnExportPdf').addEventListener('click', () => {
     renderTabIfDirty('dashboard');
-    const includeAnnex = document.getElementById('chkIncludeFleetAnnex')?.checked !== false;
+    const includeAnnex = hasPhaseAccess(4) && document.getElementById('chkIncludeFleetAnnex')?.checked !== false;
     if (includeAnnex) {
       renderPrintFleetAnnex();
     }
@@ -3347,7 +3347,7 @@ function getFleetRoleBadgesForUser(user) {
 function updateFleetSwitcherUi() {
   const wrap = document.getElementById('gsiFleetSwitcher');
   if (!wrap) return;
-  const enabled = Number(state.rolloutPhase || 1) >= 4;
+  const enabled = hasPhaseAccess(4);
   wrap.hidden = !enabled;
   if (!enabled) return;
 
@@ -5033,6 +5033,7 @@ function openKpiDetailModal(kpiId) {
 
     <!-- 2B. EVIDENCE DRILL-DOWN (KPI TERINTEGRASI PRESTON / DERBY) -->
     ${(() => {
+      if (!hasPhaseAccess(4)) return '';
       const ev = kpi.current.bridge_evidence || {};
       const src = String(kpi.current.bridge_source || ev.source || '').toUpperCase();
       const items = Array.isArray(ev.items) ? ev.items : [];
@@ -5190,7 +5191,8 @@ function renderBodContinuityPanel(d) {
   const badge = document.getElementById('bodContinuityCountBadge');
   if (!panel || !container) return;
 
-  const isAllowed = state.role === 'EXECUTIVE' || state.role === 'CPMD_ADMIN';
+  const isAllowed =
+    hasPhaseAccess(4) && (state.role === 'EXECUTIVE' || state.role === 'CPMD_ADMIN');
   panel.style.display = isAllowed ? '' : 'none';
   if (!isAllowed) return;
 
@@ -6332,8 +6334,19 @@ function enableNextPhasePreview(callback = null) {
 function applyPhasedRolloutUi() {
   const phase2Unlocked = hasPhaseAccess(2);
   const phase3Unlocked = hasPhaseAccess(3);
+  const phase4Unlocked = hasPhaseAccess(4);
   document.documentElement.classList.toggle('phase1-solid-mode', !phase2Unlocked);
   document.documentElement.classList.toggle('phase2-preview-active', phase2Unlocked);
+
+  const fleetAnnexToggle = document.getElementById('pdfFleetAnnexToggle');
+  if (fleetAnnexToggle) {
+    fleetAnnexToggle.style.display = phase4Unlocked ? '' : 'none';
+  }
+  const bodContinuityPanel = document.getElementById('bodContinuityPanel');
+  if (bodContinuityPanel && !phase4Unlocked) {
+    bodContinuityPanel.style.display = 'none';
+  }
+  updateFleetSwitcherUi();
 
   // Hide future-phase teasers instead of showing "Segera Hadir" or "Preview Fitur"
   const appearanceNotice = document.getElementById('appearancePhase1Notice');
