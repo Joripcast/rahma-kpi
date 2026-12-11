@@ -145,7 +145,7 @@
       position: fixed;
       inset: 0;
       z-index: -1;
-      background-color: #f8fafc;
+      background-color: #f4f7fb;
       background-image: none;
       overflow: hidden;
     }
@@ -353,15 +353,23 @@
 
     /* Vibrant yet eye-friendly accents across cards & stats */
     #platform .card {
-      border-top: 4px solid #0a82bf;
+      background: #ffffff !important;
+      border: 1px solid rgba(226, 232, 240, 0.92) !important;
+      border-top: 4px solid #0a82bf !important;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.045) !important;
       transition: transform 0.22s ease, box-shadow 0.22s ease;
     }
 
-    #platform .card:nth-child(2) { border-top-color: #f59e0b; }
-    #platform .card:nth-child(3) { border-top-color: #0d9488; }
-    #platform .card:nth-child(4) { border-top-color: #0284c7; }
-    #platform .card:nth-child(5) { border-top-color: #6366f1; }
-    #platform .card:nth-child(6) { border-top-color: #145b7f; }
+    html[data-theme="dark"] #platform .card {
+      background: rgba(15, 23, 42, 0.84) !important;
+      border-color: rgba(148, 163, 184, 0.24) !important;
+    }
+
+    #platform .card:nth-child(2) { border-top-color: #f59e0b !important; }
+    #platform .card:nth-child(3) { border-top-color: #0d9488 !important; }
+    #platform .card:nth-child(4) { border-top-color: #0284c7 !important; }
+    #platform .card:nth-child(5) { border-top-color: #6366f1 !important; }
+    #platform .card:nth-child(6) { border-top-color: #145b7f !important; }
 
     #platform .card:hover {
       transform: translateY(-3px);
