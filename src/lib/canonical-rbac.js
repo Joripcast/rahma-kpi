@@ -11,7 +11,8 @@ export const CANONICAL_ROLES = [
   'INTERN'
 ];
 
-export const DIVISION_CODES = ['OPS', 'COM', 'FIN', 'HCGA', 'ITDT'];
+export const DIVISION_CODES = ['DS', 'FAT', 'HCGA', 'MKT', 'MS', 'PS', 'SCS'];
+const LEGACY_DIVISION_CODES = ['OPS', 'COM', 'FIN', 'ITDT'];
 
 export function getRahmaRolloutPhase() {
   const raw = process.env.RAHMA_ROLLOUT_PHASE ?? '1';
@@ -26,7 +27,10 @@ export function isPhase4Enabled() {
 export function normalizeDivisionCode(divisionCode) {
   if (!divisionCode) return null;
   const upper = String(divisionCode).trim().toUpperCase();
-  return DIVISION_CODES.includes(upper) ? upper : null;
+  if (DIVISION_CODES.includes(upper) || LEGACY_DIVISION_CODES.includes(upper)) {
+    return upper;
+  }
+  return null;
 }
 
 /**
@@ -36,15 +40,15 @@ export function mapCanonicalToRahmaRole(canonicalRole, divisionCode = null) {
   const div = normalizeDivisionCode(divisionCode);
   switch (canonicalRole) {
     case 'SYSTEM_ADMIN':
-      return { role: 'CPMD_ADMIN', departmentCode: div };
+      return { role: 'SUPER_ADMIN', departmentCode: div };
     case 'EXECUTIVE_BOD':
       return { role: 'EXECUTIVE', departmentCode: div };
     case 'HC_OFFICER':
       return { role: 'DIV_LEADER', departmentCode: div || 'HCGA' };
     case 'DIVISION_MENTOR':
-      return { role: 'DIV_LEADER', departmentCode: div || 'ITDT' };
+      return { role: 'MENTOR', departmentCode: div || 'DS' };
     case 'DIV_STAFF':
-      return { role: 'DIV_LEADER', departmentCode: div || 'OPS' };
+      return { role: 'DIV_STAFF', departmentCode: div || 'DS' };
     case 'INTERN':
       return { role: 'INTERN_READONLY', departmentCode: div };
     default:
@@ -55,15 +59,14 @@ export function mapCanonicalToRahmaRole(canonicalRole, divisionCode = null) {
 /**
  * Derive canonical_role from RAHMA local role
  */
-export function mapRahmaRoleToCanonical(localRole, departmentCode = null) {
-  const div = normalizeDivisionCode(departmentCode);
-  if (localRole === 'CPMD_ADMIN') return 'SYSTEM_ADMIN';
+export function mapRahmaRoleToCanonical(localRole) {
+  if (localRole === 'SUPER_ADMIN') return 'SYSTEM_ADMIN';
+  if (localRole === 'CPMD_ADMIN') return 'HC_OFFICER';
   if (localRole === 'EXECUTIVE') return 'EXECUTIVE_BOD';
+  if (localRole === 'DIV_LEADER') return 'HC_OFFICER';
+  if (localRole === 'MENTOR') return 'DIVISION_MENTOR';
+  if (localRole === 'DIV_STAFF') return 'DIV_STAFF';
   if (localRole === 'INTERN_READONLY') return 'INTERN';
-  if (localRole === 'DIV_LEADER') {
-    if (div === 'HCGA') return 'HC_OFFICER';
-    return 'DIV_STAFF';
-  }
   return 'DIV_STAFF';
 }
 
@@ -74,15 +77,15 @@ export function getFleetRolesForCanonical(canonicalRole) {
   const rahma = mapCanonicalToRahmaRole(canonicalRole).role;
   const prestonMap = {
     SYSTEM_ADMIN: 'ADMIN',
-    EXECUTIVE_BOD: 'HR_MANAGER',
-    HC_OFFICER: 'HRD',
+    EXECUTIVE_BOD: 'BOD',
+    HC_OFFICER: 'HR_MANAGER',
     DIVISION_MENTOR: 'MENTOR',
     DIV_STAFF: 'EMPLOYEE',
     INTERN: 'INTERN'
   };
   const derbyMap = {
     SYSTEM_ADMIN: 'SUPER_ADMIN',
-    EXECUTIVE_BOD: 'HC_ADMIN',
+    EXECUTIVE_BOD: 'BOD',
     HC_OFFICER: 'HC_ADMIN',
     DIVISION_MENTOR: 'MENTOR',
     DIV_STAFF: 'DIV_STAFF',

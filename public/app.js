@@ -3312,24 +3312,34 @@ async function launchFleetSsoHandoff(targetApp, targetPath = '') {
   window.location.href = data.redirectUrl;
 }
 
+function isRahmaAdminRole(role) {
+  return role === 'CPMD_ADMIN' || role === 'SUPER_ADMIN';
+}
+
 function getFleetRoleBadgesForUser(user) {
   const canonical =
     user?.canonical_role ||
-    (user?.role === 'CPMD_ADMIN'
+    (user?.role === 'SUPER_ADMIN'
       ? 'SYSTEM_ADMIN'
-      : user?.role === 'EXECUTIVE'
-        ? 'EXECUTIVE_BOD'
-        : user?.role === 'INTERN_READONLY'
-          ? 'INTERN'
-          : user?.department_code === 'HCGA'
-            ? 'HC_OFFICER'
-            : 'DIV_STAFF');
+      : user?.role === 'CPMD_ADMIN' || user?.role === 'DIV_LEADER'
+        ? 'HC_OFFICER'
+        : user?.role === 'EXECUTIVE'
+          ? 'EXECUTIVE_BOD'
+          : user?.role === 'MENTOR'
+            ? 'DIVISION_MENTOR'
+            : user?.role === 'INTERN_READONLY'
+              ? 'INTERN'
+              : 'DIV_STAFF');
   const map = {
-    SYSTEM_ADMIN: { RAHMA: 'CPMD_ADMIN', PRESTON: 'ADMIN', DERBY: 'SUPER_ADMIN' },
-    EXECUTIVE_BOD: { RAHMA: 'EXECUTIVE', PRESTON: 'HR_MANAGER', DERBY: 'HC_ADMIN' },
-    HC_OFFICER: { RAHMA: 'DIV_LEADER (HCGA)', PRESTON: 'HRD', DERBY: 'HC_ADMIN' },
-    DIVISION_MENTOR: { RAHMA: 'DIV_LEADER', PRESTON: 'MENTOR', DERBY: 'MENTOR' },
-    DIV_STAFF: { RAHMA: 'DIV_LEADER', PRESTON: 'EMPLOYEE', DERBY: 'DIV_STAFF' },
+    SYSTEM_ADMIN: { RAHMA: 'SUPER_ADMIN', PRESTON: 'ADMIN', DERBY: 'SUPER_ADMIN' },
+    EXECUTIVE_BOD: { RAHMA: 'EXECUTIVE', PRESTON: 'BOD', DERBY: 'BOD' },
+    HC_OFFICER: {
+      RAHMA: user?.department_code ? `DIV_LEADER (${user.department_code})` : 'DIV_LEADER',
+      PRESTON: 'HR_MANAGER',
+      DERBY: 'HC_ADMIN'
+    },
+    DIVISION_MENTOR: { RAHMA: 'MENTOR', PRESTON: 'MENTOR', DERBY: 'MENTOR' },
+    DIV_STAFF: { RAHMA: 'DIV_STAFF', PRESTON: 'EMPLOYEE', DERBY: 'DIV_STAFF' },
     INTERN: { RAHMA: 'INTERN_READONLY', PRESTON: 'INTERN', DERBY: 'INTERN' }
   };
   return map[canonical] || map.DIV_STAFF;
@@ -3837,21 +3847,37 @@ function setAuthenticatedUser(user) {
   const modalRolePill = document.getElementById('accountModalRolePill');
   const hint = document.getElementById('roleHintText');
 
-  let pillText = 'EXECUTIVE';
+  let pillText = 'BOD (EXECUTIVE)';
   let pillClass = 'pill-badge neutral user-role-pill';
   let hintText = 'Mode Direksi (BOD): Read-Only Executive Dashboard & PDF Report.';
 
-  if (user.role === 'CPMD_ADMIN') {
+  if (user.role === 'SUPER_ADMIN') {
+    pillText = 'SUPER ADMIN';
+    pillClass = 'pill-badge green user-role-pill';
+    hintText = 'Super Admin Sistem: Manajemen user, departemen, audit, dan tata kelola penuh.';
+  } else if (user.role === 'CPMD_ADMIN') {
     pillText = 'CPMD ADMIN';
     pillClass = 'pill-badge green user-role-pill';
-    hintText = 'Akses penuh: Kamus KPI, Departemen, Atribut HEX, Lock Periode & Backup.';
+    hintText = 'Admin CPMD: Kamus KPI, Departemen, Atribut HEX, Lock Periode & Backup.';
   } else if (user.role === 'DIV_LEADER') {
-    pillText = 'DIV LEADER';
+    pillText = user.department_code ? `HEAD DEPT (${user.department_code})` : 'HEAD DEPT';
     pillClass = 'pill-badge yellow user-role-pill';
-    hintText = 'Akses departemen sendiri: Input Actual & Mitigasi Wajib.';
+    hintText = 'Head Departemen: Input Actual & Mitigasi Wajib untuk departemen sendiri.';
     if (state.departmentId) {
       state.inputDeptFilter = state.departmentId;
     }
+  } else if (user.role === 'DIV_STAFF') {
+    pillText = 'KARYAWAN REGULER';
+    pillClass = 'pill-badge neutral user-role-pill';
+    hintText = 'Karyawan Reguler: Akses baca dashboard KPI & progres departemen.';
+  } else if (user.role === 'MENTOR') {
+    pillText = 'MENTOR';
+    pillClass = 'pill-badge neutral user-role-pill';
+    hintText = 'Mentor: Akses baca dashboard KPI & pembinaan divisi.';
+  } else if (user.role === 'INTERN_READONLY') {
+    pillText = 'INTERN';
+    pillClass = 'pill-badge neutral user-role-pill';
+    hintText = 'Intern: Akses baca terbatas dashboard KPI publik internal.';
   }
 
   if (rolePill) {
@@ -3873,8 +3899,8 @@ function setAuthenticatedUser(user) {
 
 function applyRbacUiVisibility() {
   const role = state.role;
-  const isCpmd = role === 'CPMD_ADMIN';
-  const isExec = role === 'EXECUTIVE';
+  const isCpmd = isRahmaAdminRole(role);
+  const isReadOnlyRole = ['EXECUTIVE', 'DIV_STAFF', 'MENTOR', 'INTERN_READONLY'].includes(role);
 
   const navBodSupport = document.getElementById('navBodSupportBtn');
   const navInput = document.querySelector('.nav-btn[data-tab="input"]');
@@ -3883,8 +3909,8 @@ function applyRbacUiVisibility() {
   const btnBackup = document.getElementById('btnExportBackup');
   const inputDeptSel = document.getElementById('inputDeptSelect');
 
-  if (navBodSupport) navBodSupport.style.display = isExec || isCpmd ? '' : 'none';
-  if (navInput) navInput.style.display = isExec ? 'none' : '';
+  if (navBodSupport) navBodSupport.style.display = role === 'EXECUTIVE' || isCpmd ? '' : 'none';
+  if (navInput) navInput.style.display = isReadOnlyRole ? 'none' : '';
   if (navCpmd) navCpmd.style.display = isCpmd ? '' : 'none';
   if (navAttrs) navAttrs.style.display = isCpmd ? '' : 'none';
   if (btnBackup) btnBackup.style.display = isCpmd ? '' : 'none';

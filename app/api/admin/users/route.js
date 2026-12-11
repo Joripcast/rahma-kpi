@@ -4,7 +4,15 @@ import { isPhase4Enabled, mapRahmaRoleToCanonical } from '../../../../src/lib/ca
 import { dispatchIdentitySync } from '../../../../src/lib/bridge.js';
 import { jsonOk, jsonError, parseJsonBody, handleRouteError } from '../../../../src/lib/api-utils.js';
 
-const ALLOWED_ROLES = new Set(['CPMD_ADMIN', 'DIV_LEADER', 'EXECUTIVE']);
+const ALLOWED_ROLES = new Set([
+  'SUPER_ADMIN',
+  'CPMD_ADMIN',
+  'DIV_LEADER',
+  'EXECUTIVE',
+  'DIV_STAFF',
+  'MENTOR',
+  'INTERN_READONLY'
+]);
 
 export async function GET(req) {
   try {

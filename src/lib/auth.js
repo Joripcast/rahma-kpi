@@ -244,19 +244,22 @@ async function requireAuth(req, { cpmdOnly = false, forbidExecutive = false } = 
     };
   }
 
-  if (cpmdOnly && user.role !== 'CPMD_ADMIN') {
+  if (cpmdOnly && user.role !== 'CPMD_ADMIN' && user.role !== 'SUPER_ADMIN') {
     return {
       user: null,
       errorResponse: NextResponse.json(
         {
-          error: `Akses ditolak (RBAC 403): Role "${user.role}" tidak memiliki izin melakukan aksi administratif CPMD ini.`
+          error: `Akses ditolak (RBAC 403): Role "${user.role}" tidak memiliki izin melakukan aksi administratif ini.`
         },
         { status: 403 }
       )
     };
   }
 
-  if (forbidExecutive && (user.role === 'EXECUTIVE' || user.role === 'INTERN_READONLY')) {
+  if (
+    forbidExecutive &&
+    ['EXECUTIVE', 'INTERN_READONLY', 'DIV_STAFF', 'MENTOR'].includes(user.role)
+  ) {
     return {
       user: null,
       errorResponse: NextResponse.json(
