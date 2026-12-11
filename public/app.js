@@ -3810,6 +3810,21 @@ function setAuthenticatedUser(user) {
   if (editName) editName.value = user.name || '';
   if (editTitle) editTitle.value = user.title || '';
 
+  const isPhase4Identity = Number(state.rolloutPhase || 1) >= 4;
+  const staffordBase = (state.fleetUrls && state.fleetUrls.STAFFORD) || 'http://localhost:3002';
+  const localProfileWrap = document.getElementById('localProfileEditWrap');
+  const localSecWrap = document.getElementById('localSecurityEditWrap');
+  const p4ProfileBanner = document.getElementById('phase4ProfileBanner');
+  const p4SecBanner = document.getElementById('phase4SecurityBanner');
+  const p4ProfileLink = document.getElementById('phase4ProfileStaffordLink');
+  const p4SecLink = document.getElementById('phase4SecurityStaffordLink');
+  if (localProfileWrap) localProfileWrap.style.display = isPhase4Identity ? 'none' : '';
+  if (localSecWrap) localSecWrap.style.display = isPhase4Identity ? 'none' : '';
+  if (p4ProfileBanner) p4ProfileBanner.style.display = isPhase4Identity ? 'block' : 'none';
+  if (p4SecBanner) p4SecBanner.style.display = isPhase4Identity ? 'block' : 'none';
+  if (p4ProfileLink) p4ProfileLink.href = staffordBase;
+  if (p4SecLink) p4SecLink.href = `${staffordBase}/security`;
+
   const prefs = getAccountPrefs();
   if (prefs.defaultMode === 'YTD' || prefs.defaultMode === 'MONTHLY') {
     state.mode = prefs.defaultMode;

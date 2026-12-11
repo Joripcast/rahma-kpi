@@ -6,6 +6,12 @@ import { jsonOk, jsonError, parseJsonBody, handleRouteError } from '../../../../
 
 export async function PUT(req) {
   try {
+    if (isPhase4Enabled()) {
+      return jsonError(
+        'Perubahan profil & avatar dikelola terpusat di STAFFORD pada Phase 4.',
+        403
+      );
+    }
     const { user, errorResponse } = await requireAuth(req);
     if (errorResponse) return errorResponse;
 

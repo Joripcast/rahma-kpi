@@ -5,10 +5,17 @@ import {
   verifyOtpTimingSafe,
   getAuthenticatedUser
 } from '../../../../../src/lib/auth.js';
+import { isPhase4Enabled } from '../../../../../src/lib/canonical-rbac.js';
 import { jsonOk, jsonError, parseJsonBody, handleRouteError } from '../../../../../src/lib/api-utils.js';
 
 export async function POST(req) {
   try {
+    if (isPhase4Enabled()) {
+      return jsonError(
+        'Perubahan email dikelola terpusat di STAFFORD pada Phase 4.',
+        403
+      );
+    }
     const { user, errorResponse } = await requireAuth(req);
     if (errorResponse) return errorResponse;
 

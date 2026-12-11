@@ -15,6 +15,12 @@ import { jsonOk, jsonError, parseJsonBody, handleRouteError } from '../../../../
 
 export async function POST(req) {
   try {
+    if (isPhase4Enabled()) {
+      return jsonError(
+        'Perubahan kata sandi dikelola terpusat di STAFFORD pada Phase 4.',
+        403
+      );
+    }
     const { user, errorResponse } = await requireAuth(req);
     if (errorResponse) return errorResponse;
 
