@@ -1,4 +1,4 @@
-import { db, getAllAttributes } from '../../../src/db.js';
+import { db, getAllAttributes, isDepartmentVisibleInActivePhase } from '../../../src/db.js';
 import { requireAuth } from '../../../src/lib/auth.js';
 import { jsonOk, handleRouteError } from '../../../src/lib/api-utils.js';
 
@@ -7,10 +7,11 @@ export async function GET(req) {
     const { user, errorResponse } = await requireAuth(req);
     if (errorResponse) return errorResponse;
 
-    const [departments, attributes] = await Promise.all([
+    const [rawDepartments, attributes] = await Promise.all([
       db.all(`SELECT * FROM departments WHERE is_active = 1 ORDER BY code ASC`),
       getAllAttributes()
     ]);
+    const departments = rawDepartments.filter((d) => isDepartmentVisibleInActivePhase(d.code));
 
     return jsonOk({
       organization: 'PT Global Service Indonesia (GSI)',

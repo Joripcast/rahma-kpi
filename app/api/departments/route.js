@@ -1,4 +1,4 @@
-import { db } from '../../../src/db.js';
+import { db, isDepartmentVisibleInActivePhase } from '../../../src/db.js';
 import { requireAuth } from '../../../src/lib/auth.js';
 import { jsonOk, jsonError, parseJsonBody, handleRouteError } from '../../../src/lib/api-utils.js';
 
@@ -7,9 +7,10 @@ export async function GET(req) {
     const { errorResponse } = await requireAuth(req);
     if (errorResponse) return errorResponse;
 
-    const departments = await db.all(
+    const rawDepartments = await db.all(
       `SELECT * FROM departments WHERE is_active = 1 ORDER BY code ASC`
     );
+    const departments = rawDepartments.filter((d) => isDepartmentVisibleInActivePhase(d.code));
     return jsonOk({ departments });
   } catch (err) {
     return handleRouteError(err);
@@ -45,9 +46,10 @@ export async function POST(req) {
       description.trim()
     );
 
-    const departments = await db.all(
+    const rawDepartments = await db.all(
       `SELECT * FROM departments WHERE is_active = 1 ORDER BY code ASC`
     );
+    const departments = rawDepartments.filter((d) => isDepartmentVisibleInActivePhase(d.code));
 
     return jsonOk(
       {

@@ -470,11 +470,11 @@ function populateAttributeSelects() {
   const dashAttr = document.getElementById('dashAttrFilter');
   const currentVal = state.dashAttrFilter;
   dashAttr.innerHTML =
-    `<option value="ALL">Semua Atribut Warna HEX (${state.attributes.length})</option>` +
+    `<option value="ALL">Semua Atribut &amp; Label (${state.attributes.length})</option>` +
     state.attributes
       .map(
         (a) =>
-          `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)} (${escapeHtml(a.hex_color)})</option>`
+          `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)}</option>`
       )
       .join('');
   dashAttr.value = currentVal;
@@ -2227,7 +2227,6 @@ function renderKpiFormAttributePicker(selectedIds = []) {
           <input type="checkbox" name="kpiAttrCheckbox" value="${a.id}" ${checked} />
           <span class="hex-dot" style="background:${a.hex_color}"></span>
           <span>${escapeHtml(a.name)}</span>
-          <code>${a.hex_color}</code>
         </label>
       `;
     })
@@ -2440,7 +2439,7 @@ function renderAttributesStudioView() {
               )}</span>
               ${
                 isPhase2Unlocked
-                  ? `<code style="font-weight:800;font-size:11.5px;padding:2px 7px;border-radius:6px">${acc.hex}</code>`
+                  ? `<code style="font-weight:700;font-size:11px;padding:2px 7px;border-radius:6px">AKTIF</code>`
                   : `<code style="font-weight:700;font-size:11px;padding:2px 7px;border-radius:6px">STANDAR</code>`
               }
             </div>
@@ -2484,18 +2483,18 @@ function updateHexLivePreview() {
 
   const statusEl = document.getElementById('hexValidStatus');
   if (meta.isValid) {
-    statusEl.innerHTML = `${phIcon('check-circle', 'ph-icon-sm')} Valid HEX (${meta.hex})`;
+    statusEl.innerHTML = `${phIcon('check-circle', 'ph-icon-sm')} Warna Valid`;
     statusEl.style.background = 'var(--success-bg)';
     statusEl.style.color = 'var(--success-text)';
     document.getElementById('attrFormColorPicker').value = meta.hex;
   } else {
-    statusEl.innerHTML = `${phIcon('warning-circle', 'ph-icon-sm')} Gunakan #RRGGBB`;
+    statusEl.innerHTML = `${phIcon('warning-circle', 'ph-icon-sm')} Pilih Warna`;
     statusEl.style.background = 'var(--danger-bg)';
     statusEl.style.color = 'var(--danger-text)';
   }
 
   const solidBadge = document.getElementById('previewSolidBadge');
-  solidBadge.textContent = `${nameVal} (${meta.hex})`;
+  solidBadge.textContent = nameVal;
   solidBadge.style.background = meta.hex;
   solidBadge.style.color = meta.textOnSolid;
 
@@ -2508,13 +2507,13 @@ function updateHexLivePreview() {
   const rowBar = document.getElementById('previewRowAccent');
   rowBar.style.borderLeftColor = meta.hex;
   document.getElementById('previewContrastMeta').textContent =
-    `HEX: ${meta.hex} | Teks Solid: ${meta.textOnSolid}`;
+    `Kontras Teks: ${meta.textOnSolid === '#FFFFFF' ? 'Putih' : 'Gelap'}`;
 }
 
 function populateAttrFormForEdit(attrId) {
   const attr = state.attributes.find((a) => a.id === attrId);
   if (!attr) return;
-  document.getElementById('attrFormHeading').innerHTML = `${phIcon('pencil-simple')} Edit Atribut &amp; Warna HEX: ${escapeHtml(attr.name)}`;
+  document.getElementById('attrFormHeading').innerHTML = `${phIcon('pencil-simple')} Edit Atribut &amp; Label: ${escapeHtml(attr.name)}`;
   document.getElementById('attrFormId').value = attr.id;
   document.getElementById('attrFormName').value = attr.name;
   document.getElementById('attrFormGroup').value = attr.attribute_group;
@@ -3168,8 +3167,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!hasPhaseAccess(2)) {
         openPhasePreviewModal(
           2,
-          'Studio Atribut Warna HEX (#RRGGBB)',
-          'Pada Fase 1, warna atribut dikunci menggunakan palet standar sistem agar tampilan tetap sederhana dan seragam. Aktifkan Pratinjau Fase 2 untuk membuka Studio Atribut HEX (#RRGGBB).'
+          'Studio Atribut Label Warna',
+          'Pada Fase 1, warna atribut dikunci menggunakan palet standar sistem agar tampilan tetap sederhana dan seragam. Aktifkan Pratinjau Fase 2 untuk membuka Studio Label Warna.'
         );
         return;
       }
@@ -3858,7 +3857,7 @@ function setAuthenticatedUser(user) {
   } else if (user.role === 'CPMD_ADMIN') {
     pillText = 'CPMD ADMIN';
     pillClass = 'pill-badge green user-role-pill';
-    hintText = 'Admin CPMD: Kamus KPI, Departemen, Atribut HEX, Lock Periode & Backup.';
+    hintText = 'Admin CPMD: Kamus KPI, Departemen, Label Atribut, Lock Periode & Backup.';
   } else if (user.role === 'DIV_LEADER') {
     pillText = user.department_code ? `HEAD DEPT (${user.department_code})` : 'HEAD DEPT';
     pillClass = 'pill-badge yellow user-role-pill';
@@ -5117,7 +5116,7 @@ function openKpiDetailModal(kpiId) {
 
     <!-- 4. TECHNICAL FORMULA PARAMETERS & MULTI-ATTRIBUTE HEX DETAILS (NON-ESSENTIAL ON MAIN TABLE) -->
     <div class="detail-section-card">
-      <h4 style="display:flex;align-items:center;gap:6px">${phIcon('sliders-horizontal')} Parameter Teknis Kalkulasi &amp; Spesifikasi Atribut Warna HEX</h4>
+      <h4 style="display:flex;align-items:center;gap:6px">${phIcon('sliders-horizontal')} Parameter Kalkulasi &amp; Spesifikasi Label Atribut</h4>
       <div class="tech-specs-grid">
         <div class="tech-spec-item">
           <span>Kode Indikator</span>
@@ -5146,7 +5145,7 @@ function openKpiDetailModal(kpiId) {
       </div>
 
       <div style="margin-top:14px">
-        <span class="micro-label">RINCIAN MULTI-ATRIBUT KPI &amp; KODE WARNA AKSEN HEX (#RRGGBB)</span>
+        <span class="micro-label">RINCIAN MULTI-ATRIBUT &amp; LABEL WARNA KPI</span>
         <div class="attr-detail-list">
           ${kpi.attributes
             .map(
@@ -5154,7 +5153,6 @@ function openKpiDetailModal(kpiId) {
             <div class="attr-detail-item" style="border-left:5px solid ${attr.hex_color}">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
                 <strong style="font-size:12.5px;color:var(--text-h1)">${escapeHtml(attr.name)}</strong>
-                <code style="font-size:11px;font-weight:800;padding:2px 6px;border-radius:4px">${attr.hex_color}</code>
               </div>
               <div style="font-size:10px;font-weight:800;color:var(--text-caption);margin-bottom:4px">${escapeHtml(attr.attribute_group)}</div>
               <p style="font-size:11.5px;color:var(--text-body)">${escapeHtml(attr.description || '-')}</p>
@@ -5438,7 +5436,7 @@ function resetKpiCrudForm() {
 
 function resetAttrCrudForm() {
   document.getElementById('attrFormHeading').innerHTML =
-    `${phIcon('palette')} Studio CRUD Atribut KPI &amp; Warna Aksen HEX`;
+    `${phIcon('palette')} Studio Atribut KPI &amp; Label Warna`;
   document.getElementById('attrFormId').value = '';
   document.getElementById('attrFormName').value = '';
   document.getElementById('attrFormHexInput').value = '#2563EB';
@@ -6353,7 +6351,7 @@ function applyPhasedRolloutUi() {
   const btnNewAttr = document.getElementById('btnOpenNewAttrModal');
   if (btnNewAttr) {
     btnNewAttr.style.display = phase2Unlocked ? '' : 'none';
-    btnNewAttr.title = 'Tambah Atribut HEX Baru';
+    btnNewAttr.title = 'Tambah Atribut Warna Baru';
   }
 
   const navBodBtn = document.getElementById('navBodSupportBtn');
@@ -6457,7 +6455,7 @@ function getTutorialStepsForRole(role) {
       },
       {
         title: '6. Rollout Bertahap & Preview Fitur Fase Selanjutnya',
-        body: 'Fitur lanjutan seperti Latar Atmosfer, Studio Warna HEX, dan Tracker lanjutan tersedia mulai Fase 2. Anda dapat mengaktifkan "Preview Fitur Fase Selanjutnya" di Pengaturan Akun untuk melihat pratinjau Fase 2 (sedangkan Fase 3 terbuka setelah Fase 2 dirilis).',
+        body: 'Fitur lanjutan seperti Latar Atmosfer, Studio Label Warna, dan Tracker lanjutan tersedia mulai Fase 2. Anda dapat mengaktifkan "Preview Fitur Fase Selanjutnya" di Pengaturan Akun untuk melihat pratinjau Fase 2 (sedangkan Fase 3 terbuka setelah Fase 2 dirilis).',
         target: '#btnQuickTutorial'
       }
     ];

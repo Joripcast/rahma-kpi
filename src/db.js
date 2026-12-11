@@ -1370,6 +1370,18 @@ async function getAllAttributes() {
     .sort(compareAttributesByPriority);
 }
 
+const PHASE_1_DEPARTMENT_CODES = new Set(['DS', 'PS', 'MS']);
+
+function getActiveRolloutPhase() {
+  const parsed = Number.parseInt(process.env.RAHMA_ROLLOUT_PHASE || '1', 10);
+  return Number.isInteger(parsed) ? Math.min(4, Math.max(1, parsed)) : 1;
+}
+
+function isDepartmentVisibleInActivePhase(deptCode) {
+  if (getActiveRolloutPhase() >= 2) return true;
+  return PHASE_1_DEPARTMENT_CODES.has(String(deptCode || '').trim().toUpperCase());
+}
+
 async function getEnrichedKpis({ departmentId = null, year = 2026, month = 11 } = {}) {
   const allAttrs = await getAllAttributes();
   const attrMap = new Map(allAttrs.map((a) => [a.id, a]));
@@ -1387,7 +1399,7 @@ async function getEnrichedKpis({ departmentId = null, year = 2026, month = 11 } 
   }
   sql += ` ORDER BY d.code ASC, k.code ASC`;
 
-  const [kpis, assignRows, recordRows] = await Promise.all([
+  const [rawKpis, assignRows, recordRows] = await Promise.all([
     db.all(sql, params),
     db.all(`SELECT kpi_id, attribute_id FROM kpi_attribute_assignments`),
     db.all(
@@ -1395,6 +1407,7 @@ async function getEnrichedKpis({ departmentId = null, year = 2026, month = 11 } 
       Number(year)
     )
   ]);
+  const kpis = rawKpis.filter((k) => isDepartmentVisibleInActivePhase(k.department_code));
 
   const assignByKpi = new Map();
   for (const row of assignRows) {
@@ -1577,11 +1590,12 @@ async function getEnrichedKpis({ departmentId = null, year = 2026, month = 11 } 
 }
 
 async function getDashboardSummary({ year = 2026, month = 11, mode = 'MONTHLY' } = {}) {
-  const [departments, attributes, kpis] = await Promise.all([
+  const [rawDepartments, attributes, kpis] = await Promise.all([
     db.all(`SELECT * FROM departments WHERE is_active = 1 ORDER BY code ASC`),
     getAllAttributes(),
     getEnrichedKpis({ year, month })
   ]);
+  const departments = rawDepartments.filter((d) => isDepartmentVisibleInActivePhase(d.code));
 
   const departmentSummaries = departments.map((dept) => {
     const deptKpis = kpis.filter((k) => k.department_id === dept.id);
@@ -1859,5 +1873,6 @@ module.exports = {
   verifyPassword,
   authenticateUser,
   logAudit,
-  getAuditLogs
+  getAuditLogs,
+  isDepartmentVisibleInActivePhase
 };

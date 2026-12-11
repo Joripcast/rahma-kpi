@@ -132,7 +132,15 @@ const { buildKpiExcelTemplateBuffer, validateExcelImportRows } = require('../src
   // 5. PostgreSQL Database Integration & Stress Test (10,000 Calculations < 500ms)
   await initDatabase();
   const attrs = await getAllAttributes();
-  assert.ok(attrs.length >= 10, 'Seeded HEX attributes should exist in PostgreSQL');
+  assert.ok(attrs.length >= 10, 'Seeded attributes should exist in PostgreSQL');
+  process.env.RAHMA_ROLLOUT_PHASE = '1';
+  const phase1Summary = await getDashboardSummary({ year: 2026, month: 11, mode: 'MONTHLY' });
+  assert.deepEqual(
+    phase1Summary.departments.map((d) => d.code).sort(),
+    ['DS', 'MS', 'PS'],
+    'Phase 1 must restrict departments to DS, MS, PS'
+  );
+  process.env.RAHMA_ROLLOUT_PHASE = '4';
   const summary = await getDashboardSummary({ year: 2026, month: 11, mode: 'MONTHLY' });
   assert.ok(summary.departments.length >= 7);
   assert.ok(summary.redEscalations.length >= 3);
