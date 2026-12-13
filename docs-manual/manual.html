@@ -582,7 +582,7 @@
           <span class="cover-logo-sep" aria-hidden="true"></span>
           <img src="../public/images/gsi-logo.png" alt="Logo PT Global Service Indonesia" />
         </div>
-        <span class="doc-tag">BUKU PANDUAN PENGGUNA &bull; FASE 1 (DS, PS, MS)</span>
+        <span class="doc-tag">BUKU PANDUAN PENGGUNA PRODUKSI &bull; FASE 1 (DS, PS, MS)</span>
       </div>
 
       <h1 class="cover-title">Buku Panduan Pengguna (User Manual Book) &mdash; RAHMA</h1>
@@ -607,7 +607,7 @@
         </div>
         <div class="meta-cell">
           <span>URL Operasional</span>
-          <strong>http://localhost:3456</strong>
+          <strong>Server Produksi Internal GSI (Port 3456)</strong>
         </div>
       </div>
     </header>
@@ -625,7 +625,7 @@
         </div>
         <div class="toc-item">
           <span class="toc-num">BAB 02</span>
-          <span class="toc-label">Cara Masuk (Login) &amp; Akun Demo</span>
+          <span class="toc-label">Cara Masuk (Login) &amp; Ketentuan Akses Produksi</span>
         </div>
         <div class="toc-item">
           <span class="toc-num">BAB 03</span>
@@ -660,8 +660,9 @@
       </div>
 
       <p>
-        Buka browser dan akses alamat server RAHMA (misalnya <code>http://localhost:3456</code>). Halaman depan dirancang untuk
-        menjelaskan manfaat utama RAHMA secara ringkas dan menyediakan simulator interaktif sebelum Anda masuk ke aplikasi.
+        Buka browser dan akses alamat server produksi RAHMA yang disediakan tim IT/CPMD (misalnya <code>https://rahma.gsi.co.id</code>
+        atau <code>http://&lt;alamat-server&gt;:3456</code>). Halaman depan dirancang untuk menjelaskan manfaat utama RAHMA secara ringkas
+        dan menyediakan simulator interaktif sebelum Anda masuk ke aplikasi.
       </p>
 
       <figure class="manual-figure">
@@ -725,12 +726,12 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- BAB 02: CARA MASUK (LOGIN) & AKUN DEMO                               -->
+    <!-- BAB 02: CARA MASUK (LOGIN) & KETENTUAN AKSES PRODUKSI                -->
     <!-- =================================================================== -->
     <section class="chapter chapter-break">
       <div class="chapter-header">
         <span class="chapter-badge">BAB 02</span>
-        <h2 class="chapter-title">Cara Masuk (Login) &amp; Akun Demo</h2>
+        <h2 class="chapter-title">Cara Masuk (Login) &amp; Ketentuan Akses Produksi</h2>
       </div>
 
       <p>
@@ -746,23 +747,23 @@
         <img src="../docs/screenshots/03-login-page.png" alt="Halaman Login RAHMA" />
       </figure>
 
-      <h3>2.1 Tata Cara Login</h3>
+      <h3>2.1 Tata Cara Login Produksi</h3>
       <div class="step-list">
         <div class="step-block">
           <div class="step-num-badge primary">01</div>
           <div class="step-content">
-            <h4>Login Manual dengan Email Korporat</h4>
-            <p>Masukkan <strong>Email Korporat</strong> dan <strong>Kata Sandi</strong> Anda, lalu klik tombol <strong>Masuk ke Workspace</strong>.</p>
+            <h4>Login Resmi Menggunakan Akun Korporat</h4>
+            <p>Masukkan <strong>Email Korporat</strong> (<code>@gsi.co.id</code>) dan <strong>Kata Sandi</strong> yang telah didaftarkan oleh <strong>CPMD Admin</strong>, lalu klik tombol <strong>Masuk ke Workspace</strong>.</p>
           </div>
         </div>
         <div class="step-block">
           <div class="step-num-badge">02</div>
           <div class="step-content">
-            <h4>Masuk Cepat 1-Klik (Khusus Lingkungan Demo/Development)</h4>
+            <h4>Pembatasan Lingkungan Produksi</h4>
             <p>
-              Pada panel akun demo, pilih salah satu peran yang ingin diuji: <strong>CPMD Admin</strong> (<em>Nadia Putri</em> &mdash; akses penuh kelola kamus, input, tracker, &amp; backup),
-              <strong>Division Leader</strong> (khusus melihat dan mengisi KPI divisi masing-masing), atau <strong>Executive BOD</strong> (akses <em>Read-Only</em> seluruh dashboard &amp; cetak PDF Direksi).
-              Kata sandi default seluruh akun demo adalah <code>rahma2026</code>.
+              Pada mode produksi (<code>NODE_ENV=production</code>), fitur <strong>Pendaftaran Mandiri</strong> (<code>RAHMA_ALLOW_PUBLIC_SIGNUP=false</code>)
+              dan tombol <strong>Masuk Cepat Akun Demo</strong> (<code>RAHMA_HIDE_DEMO_LOGIN=true</code>) dinonaktifkan demi keamanan data perusahaan.
+              Hubungi <strong>CPMD Admin</strong> untuk pembuatan/reset akun, lalu segera ubah kata sandi awal melalui menu <strong>Pengaturan Akun &rarr; Keamanan &amp; OTP</strong>.
             </p>
           </div>
         </div>
@@ -771,7 +772,8 @@
       <div class="callout callout-note">
         <div class="callout-head">Catatan Keamanan Akses Peran</div>
         <p>
-          Jika Anda login menggunakan akun <strong>Division Leader</strong>, sistem secara otomatis mengisolasi akses sehingga Anda tidak dapat mengubah data milik divisi lain.
+          Jika Anda login menggunakan akun <strong>Division Leader</strong>, sistem secara otomatis mengisolasi akses sehingga Anda tidak dapat melihat atau mengubah data input milik divisi lain.
+          Akun <strong>Executive BOD</strong> memiliki akses <em>Read-Only</em> ke seluruh dashboard dan laporan PDF Direksi.
         </p>
       </div>
     </section>
@@ -1120,6 +1122,11 @@
             <td><strong>Hanya 3 divisi (<code>DS</code>, <code>PS</code>, <code>MS</code>) yang tampil</strong></td>
             <td>Sistem berjalan pada konfigurasi <strong>Fase 1</strong> (<code>RAHMA_ROLLOUT_PHASE=1</code>).</td>
             <td>Perilaku ini sesuai rancangan Fase 1. Untuk membuka seluruh divisi, ubah <code>RAHMA_ROLLOUT_PHASE</code> di <code>.env</code> ke fase selanjutnya dan restart server.</td>
+          </tr>
+          <tr>
+            <td><strong>Tombol Masuk Cepat Demo / Daftar Akun tidak tampil</strong></td>
+            <td>Aplikasi berjalan pada konfigurasi <strong>Produksi</strong> (<code>RAHMA_HIDE_DEMO_LOGIN=true</code>, <code>RAHMA_ALLOW_PUBLIC_SIGNUP=false</code>).</td>
+            <td>Login menggunakan Email Korporat dan Kata Sandi resmi Anda. Hubungi <strong>CPMD Admin</strong> jika membutuhkan akun baru.</td>
           </tr>
           <tr>
             <td><strong>Hasil cetak PDF terpotong atau warna hilang</strong></td>

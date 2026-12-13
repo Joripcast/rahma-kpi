@@ -2,7 +2,8 @@
 
 **Aplikasi**: **RAHMA** (*Real-time Analytical Hub for Management & Accountability*)  
 **Organisasi**: PT Global Service Indonesia (GSI)  
-**Cakupan**: Halaman Depan, Login, Executive Dashboard, Input KPI & Gerbang Mitigasi PICA, Smart Excel (`.xlsx`), CPMD Hub, Pengaturan Akun & OTP, Mode Malam, serta Cetak PDF A4 Landscape.
+**Lingkungan**: Produksi (*Production Mode* — Fase 1: `DS`, `PS`, `MS`)  
+**Cakupan**: Halaman Depan, Login Korporat, Executive Dashboard, Input KPI & Gerbang Mitigasi PICA, Smart Excel (`.xlsx`), CPMD Hub, Pengaturan Akun & OTP, Mode Malam, serta Cetak PDF A4 Landscape.
 
 ---
 
@@ -20,7 +21,7 @@
 
 ## 1. Mengenal Halaman Depan RAHMA
 
-Buka browser dan akses alamat server RAHMA (misalnya `http://localhost:3456`). Halaman depan dirancang untuk menjelaskan manfaat utama RAHMA secara ringkas dan menyediakan simulator interaktif sebelum Anda masuk ke aplikasi.
+Buka browser dan akses alamat server produksi RAHMA yang disediakan tim IT/CPMD (misalnya `https://rahma.gsi.co.id` atau `http://<alamat-server>:3456`). Halaman depan dirancang untuk menjelaskan manfaat utama RAHMA secara ringkas dan menyediakan simulator interaktif sebelum Anda masuk ke aplikasi.
 
 ![Halaman Depan RAHMA](./screenshots/01-homepage-hero.png)
 
@@ -41,24 +42,21 @@ Pada bagian **Platform**, Anda dapat mencoba langsung tiga simulasi interaktif t
 
 ---
 
-## 2. Cara Masuk (Login) & Akun Demo
+## 2. Cara Masuk (Login) & Ketentuan Akses Produksi
 
 Saat mengakses `/app` untuk pertama kali (atau melalui tombol **Masuk Aplikasi**), Anda akan diarahkan ke halaman Login (`/login.html`).
 
 ![Halaman Login RAHMA](./screenshots/03-login-page.png)
 
-### Tata Cara Login
-1. **Login Manual**:
-   - Masukkan **Email Korporat** dan **Kata Sandi** Anda.
+### Tata Cara Login Produksi
+1. **Login Resmi Menggunakan Akun Korporat**:
+   - Masukkan **Email Korporat** (`@gsi.co.id`) dan **Kata Sandi** yang telah didaftarkan oleh **CPMD Admin**.
    - Klik tombol **Masuk ke Workspace**.
-2. **Masuk Cepat 1-Klik (Khusus Lingkungan Demo/Development)**:
-   - Pada panel akun demo, klik salah satu peran yang ingin diuji:
-     - **CPMD Admin** (*Nadia Putri* — akses penuh kelola kamus, input, tracker, & backup).
-     - **Division Leader** (khusus melihat dan mengisi KPI divisi masing-masing).
-     - **Executive BOD** (akses *Read-Only* seluruh dashboard & cetak PDF Direksi).
-   - Kata sandi default seluruh akun demo adalah `rahma2026`.
+2. **Pembatasan Lingkungan Produksi**:
+   - Pada mode produksi (`NODE_ENV=production`), fitur **Pendaftaran Mandiri** (`RAHMA_ALLOW_PUBLIC_SIGNUP=false`) dan tombol **Masuk Cepat Akun Demo** (`RAHMA_HIDE_DEMO_LOGIN=true`) dinonaktifkan demi keamanan data perusahaan.
+   - Jika Anda belum memiliki akun atau lupa kata sandi awal, hubungi **CPMD Admin** untuk pembuatan/reset akun. Segera ubah kata sandi awal Anda setelah login pertama melalui menu **Pengaturan Akun → Keamanan & OTP**.
 
-> **Catatan Keamanan**: Jika Anda login menggunakan akun **Division Leader**, sistem secara otomatis mengisolasi akses sehingga Anda tidak dapat mengubah data milik divisi lain.
+> **Catatan Keamanan**: Jika Anda login menggunakan akun **Division Leader**, sistem secara otomatis mengisolasi akses sehingga Anda tidak dapat melihat atau mengubah data input milik divisi lain. Akun **Executive BOD** memiliki akses *Read-Only* ke seluruh dashboard dan laporan PDF Direksi.
 
 ---
 
@@ -188,4 +186,5 @@ Klik **kartu profil Anda** (nama & jabatan di kiri atas sidebar) untuk membuka m
 | Tombol **Simpan Data** gagal (`HTTP 422`) | Capaian KPI berada di bawah `85%`, tetapi 3 kolom mitigasi PICA masih kosong atau terlalu singkat | Lengkapi **Problem Identification**, **Corrective Action**, **Need Support**, serta **PIC** & **Due Date**, lalu klik **Simpan Data** kembali (atau pilih **Simpan Draft** sementara). |
 | Muncul pesan **Akses Ditolak (403)** | Akun `DIV_LEADER` mencoba mengubah KPI milik divisi lain, atau akun `EXECUTIVE` mencoba mengubah data | Gunakan akun divisi terkait atau login sebagai `CPMD_ADMIN`. |
 | Hanya 3 divisi (`DS`, `PS`, `MS`) yang tampil | Sistem berjalan pada konfigurasi **Fase 1** (`RAHMA_ROLLOUT_PHASE=1`) | Perilaku ini sesuai rancangan Fase 1. Untuk membuka seluruh divisi, ubah `RAHMA_ROLLOUT_PHASE` di `.env` ke fase selanjutnya dan restart server. |
+| Tombol **Masuk Cepat Demo** / **Daftar Akun** tidak tampil | Aplikasi berjalan pada konfigurasi **Produksi** (`RAHMA_HIDE_DEMO_LOGIN=true`, `RAHMA_ALLOW_PUBLIC_SIGNUP=false`) | Login menggunakan Email Korporat dan Kata Sandi resmi Anda. Hubungi **CPMD Admin** jika membutuhkan akun baru. |
 | Hasil cetak PDF terpotong atau warna hilang | Pengaturan dialog cetak browser belum menggunakan A4 Landscape / Background Graphics | Pilih **Paper size: A4**, **Layout: Landscape**, dan centang **Background graphics** pada jendela Print browser. |

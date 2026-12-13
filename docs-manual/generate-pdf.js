@@ -15,8 +15,10 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright-core');
 
 const BASE_URL = process.env.RAHMA_URL || 'http://localhost:3456';
+const ADMIN_EMAIL = process.env.RAHMA_ADMIN_EMAIL || 'nadia.cpmd@gsi.co.id';
+const ADMIN_PASSWORD = process.env.RAHMA_ADMIN_PASSWORD || 'rahma2026';
 const DOCS_DIR = __dirname;
-const SCREENSHOTS_DIR = path.join(DOCS_DIR, 'screenshots');
+const SCREENSHOTS_DIR = path.join(DOCS_DIR, '..', 'docs', 'screenshots');
 const MANUAL_HTML_PATH = path.join(DOCS_DIR, 'manual.html');
 const OUTPUT_PDF_PATH = path.join(DOCS_DIR, 'User-Manual.pdf');
 
@@ -46,20 +48,24 @@ async function captureApplicationScreenshots(browser) {
   });
   const page = await context.newPage();
 
-  console.log('📸 [1/10] Mengambil screenshot Landing Page (/)...');
+  console.log('📸 [1/10] Mengambil screenshot Halaman Depan RAHMA (/)...');
   await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(450);
-  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, '01-landing-home.png') });
+  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, '01-homepage-hero.png') });
 
-  console.log('📸 [2/10] Mengambil screenshot Halaman Registrasi (/signup)...');
-  await page.goto(`${BASE_URL}/signup`, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(350);
-  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, '03-signup-account.png') });
+  console.log('📸 [2/10] Mengambil screenshot Simulator Platform (/#platform)...');
+  await page.evaluate(() => {
+    const el = document.getElementById('platform') || document.querySelector('#platform, .platform-section');
+    if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' });
+    else window.scrollTo(0, 760);
+  });
+  await page.waitForTimeout(450);
+  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, '02-homepage-platform.png') });
 
-  console.log('📸 [3/10] Mengambil screenshot Halaman Login RBAC (/login)...');
+  console.log('📸 [3/10] Mengambil screenshot Halaman Login (/login)...');
   await page.goto(`${BASE_URL}/login`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(350);
-  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, '02-login-rbac.png') });
+  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, '03-login-page.png') });
 
   // Login sebagai CPMD Admin (berfungsi di mode development maupun production)
   const demoBtn = await page.$('.uat-cred-btn[data-role="CPMD_ADMIN"]');
@@ -67,8 +73,8 @@ async function captureApplicationScreenshots(browser) {
   if (demoVisible) {
     await demoBtn.click();
   } else {
-    await page.fill('#loginEmail', 'nadia.cpmd@gsi.co.id');
-    await page.fill('#loginPassword', 'rahma2026');
+    await page.fill('#loginEmail', ADMIN_EMAIL);
+    await page.fill('#loginPassword', ADMIN_PASSWORD);
     await page.click('#btnLoginSubmit');
   }
   await page.waitForURL('**/app**', { timeout: 15000 });
@@ -91,7 +97,7 @@ async function captureApplicationScreenshots(browser) {
   await page.waitForTimeout(350);
 
   console.log('📸 [4/10] Mengambil screenshot Executive Dashboard (Mode Terang)...');
-  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, '04-executive-dashboard-light.png') });
+  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, '04-dashboard-executive-light.png') });
 
   console.log('📸 [5/10] Mengambil screenshot Executive Dashboard (Night-Comfort Dark Mode)...');
   await page.click('#btnThemeToggle');
@@ -105,22 +111,12 @@ async function captureApplicationScreenshots(browser) {
     document.querySelectorAll('.toast').forEach((t) => t.remove());
   });
 
-  console.log('📸 [6/11] Mengambil screenshot Modal Perincian Divisi & Grafik Bulanan Interaktif...');
-  const firstDeptBtn = await page.$('.mini-dept-card[data-detail-dept]');
-  if (firstDeptBtn) {
-    await firstDeptBtn.click();
-    await page.waitForTimeout(500);
-    await page.screenshot({ path: path.join(SCREENSHOTS_DIR, '06b-dept-detail-modal.png') });
-    await page.click('[data-close-modal="deptDetailModalOverlay"]');
-    await page.waitForTimeout(300);
-  }
-
-  console.log('📸 [7/11] Mengambil screenshot Drawer Perincian Individu KPI (12 Bulan)...');
+  console.log('📸 [6/10] Mengambil screenshot Laci Rincian KPI (12 Bulan)...');
   const firstKpiBtn = await page.$('[data-detail-kpi]');
   if (firstKpiBtn) {
     await firstKpiBtn.click();
     await page.waitForTimeout(500);
-    await page.screenshot({ path: path.join(SCREENSHOTS_DIR, '06-kpi-detail-modal.png') });
+    await page.screenshot({ path: path.join(SCREENSHOTS_DIR, '06-kpi-detail-drawer.png') });
     await page.click('#btnCloseKpiModal');
     await page.waitForTimeout(300);
   }
@@ -135,16 +131,16 @@ async function captureApplicationScreenshots(browser) {
   }
   await page.screenshot({ path: path.join(SCREENSHOTS_DIR, '07-input-kpi-mitigation.png') });
 
-  console.log('📸 [8/10] Mengambil screenshot Menu CPMD Hub, Tracker & Kamus KPI...');
+  console.log('📸 [8/10] Mengambil screenshot Menu CPMD Hub & Kamus KPI...');
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.click('.nav-btn[data-tab="cpmd"]');
   await page.waitForTimeout(500);
-  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, '08-cpmd-hub-kamus.png') });
+  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, '08-cpmd-hub.png') });
 
-  console.log('📸 [9/10] Mengambil screenshot Menu Atribut KPI & Warna Standar...');
+  console.log('📸 [9/10] Mengambil screenshot Menu Atribut & Label Warna...');
   await page.click('.nav-btn[data-tab="attributes"]');
   await page.waitForTimeout(450);
-  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, '09-attributes-hex-studio.png') });
+  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, '09-attributes-labels.png') });
 
   console.log('📸 [10/10] Mengambil screenshot Modal Pengaturan Akun & Keamanan OTP...');
   await page.click('#userProfileCard');
