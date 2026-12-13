@@ -578,31 +578,32 @@
     <header class="cover-sheet">
       <div class="cover-brand-row">
         <div class="cover-logos">
-          <img src="../public/images/rahma-logo.png" alt="Logo RAHMA" />
+          <img src="../public/images/rahma-logo.svg" alt="Logo RAHMA" />
           <span class="cover-logo-sep" aria-hidden="true"></span>
           <img src="../public/images/gsi-logo.png" alt="Logo PT Global Service Indonesia" />
         </div>
-        <span class="doc-tag">DOKUMEN OPERASIONAL RESMI &bull; EDISI RILIS DESEMBER 2026</span>
+        <span class="doc-tag">BUKU PANDUAN PENGGUNA &bull; FASE 1 (DS, PS, MS)</span>
       </div>
 
-      <h1 class="cover-title">Buku Panduan Pengguna (User Manual) Sistem Pemantauan KPI RAHMA</h1>
+      <h1 class="cover-title">Buku Panduan Pengguna (User Manual Book) &mdash; RAHMA</h1>
       <p class="cover-subtitle">
-        Real-time Analytical Hub for Management &amp; Accountability &mdash; Platform Mandiri Pelacakan KPI Departemen,
-        Gerbang Logika Mitigasi Risiko, dan Pelaporan Eksekutif PT Global Service Indonesia (GSI).
+        <em>Real-time Analytical Hub for Management &amp; Accountability</em> &mdash; Panduan lengkap penggunaan RAHMA untuk
+        PT Global Service Indonesia (GSI), mencakup Halaman Depan, Login, Executive Dashboard, Input KPI &amp; Gerbang Mitigasi PICA,
+        Smart Excel (<code>.xlsx</code>), CPMD Hub, Pengaturan Akun &amp; OTP 6-Digit, Mode Malam, serta Cetak PDF A4 Landscape.
       </p>
 
       <div class="cover-meta-grid">
         <div class="meta-cell">
-          <span>Versi Sistem</span>
-          <strong>v2.0.0 (Next.js 16 + PostgreSQL 18)</strong>
+          <span>Aplikasi</span>
+          <strong>RAHMA (Next.js 16 + PostgreSQL 18)</strong>
         </div>
         <div class="meta-cell">
-          <span>Pemilik Proses</span>
-          <strong>Divisi CPMD PT GSI</strong>
+          <span>Organisasi</span>
+          <strong>PT Global Service Indonesia (GSI)</strong>
         </div>
         <div class="meta-cell">
-          <span>Basis Data Utama</span>
-          <strong>PostgreSQL (rahma_kpi)</strong>
+          <span>Cakupan Fase 1</span>
+          <strong>3 Divisi Aktif (DS, PS, MS)</strong>
         </div>
         <div class="meta-cell">
           <span>URL Operasional</span>
@@ -614,709 +615,523 @@
     <!-- TABLE OF CONTENTS -->
     <section class="toc-box" aria-label="Daftar Isi Panduan">
       <div class="toc-title">
-        <span>Daftar Isi &amp; Peta Alur Operasional</span>
+        <span>Daftar Isi Panduan Pengguna</span>
         <span class="pill pill-blue">7 Bab Lengkap</span>
       </div>
       <div class="toc-grid">
         <div class="toc-item">
           <span class="toc-num">BAB 01</span>
-          <span class="toc-label">Arsitektur, Instalasi &amp; Rute Sistem (PostgreSQL)</span>
+          <span class="toc-label">Mengenal Halaman Depan RAHMA</span>
         </div>
         <div class="toc-item">
           <span class="toc-num">BAB 02</span>
-          <span class="toc-label">Halaman Utama, Registrasi &amp; Login RBAC</span>
+          <span class="toc-label">Cara Masuk (Login) &amp; Akun Demo</span>
         </div>
         <div class="toc-item">
           <span class="toc-num">BAB 03</span>
-          <span class="toc-label">Menu 1: Executive Dashboard &amp; Mode Malam</span>
+          <span class="toc-label">Executive Performance Dashboard &amp; Cetak PDF A4</span>
         </div>
         <div class="toc-item">
           <span class="toc-num">BAB 04</span>
-          <span class="toc-label">Menu 2: Input KPI Spreadsheet &amp; Gerbang Mitigasi</span>
+          <span class="toc-label">Panduan Division Leader: Input, Excel &amp; PICA</span>
         </div>
         <div class="toc-item">
           <span class="toc-num">BAB 05</span>
-          <span class="toc-label">Menu 3: CPMD Hub, Tracker &amp; Kamus KPI (Bobot 100%)</span>
+          <span class="toc-label">Panduan CPMD Admin: Hub, Kamus KPI &amp; Backup</span>
         </div>
         <div class="toc-item">
           <span class="toc-num">BAB 06</span>
-          <span class="toc-label">Menu 4: Katalog Atribut KPI &amp; Studio Warna HEX</span>
+          <span class="toc-label">Pengaturan Akun, Keamanan OTP 6-Digit &amp; Mode Malam</span>
         </div>
         <div class="toc-item">
           <span class="toc-num">BAB 07</span>
-          <span class="toc-label">Pengaturan Akun, Keamanan OTP, Kaca &amp; Backup JSON</span>
-        </div>
-        <div class="toc-item">
-          <span class="toc-num">LAMPIRAN</span>
-          <span class="toc-label">Standar Popup Notifikasi &amp; Pintasan Keyboard</span>
+          <span class="toc-label">Pemecahan Masalah Cepat (Troubleshooting)</span>
         </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- BAB 01: ARSITEKTUR, INSTALASI & RUTE SISTEM                         -->
+    <!-- BAB 01: MENGENAL HALAMAN DEPAN RAHMA                                 -->
     <!-- =================================================================== -->
     <section class="chapter">
       <div class="chapter-header">
         <span class="chapter-badge">BAB 01</span>
-        <h2 class="chapter-title">Arsitektur, Instalasi &amp; Peta Rute Sistem</h2>
+        <h2 class="chapter-title">Mengenal Halaman Depan RAHMA</h2>
       </div>
 
       <p>
-        <strong>RAHMA</strong> beroperasi sebagai aplikasi web mandiri (<em>standalone</em>) dengan mesin kalkulasi
-        KPI real-time di atas Node.js dan basis data relasional <strong>PostgreSQL 18 (`rahma_kpi`)</strong>. Seluruh
-        proses bisnis dari pengisian realisasi bulanan hingga pembuatan laporan PDF Direksi berjalan tanpa ketergantungan
-        pada layanan pihak ketiga.
+        Buka browser dan akses alamat server RAHMA (misalnya <code>http://localhost:3456</code>). Halaman depan dirancang untuk
+        menjelaskan manfaat utama RAHMA secara ringkas dan menyediakan simulator interaktif sebelum Anda masuk ke aplikasi.
       </p>
 
+      <figure class="manual-figure">
+        <div class="figure-bar">
+          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
+          <span>TANGKAPAN LAYAR 01 &mdash; HALAMAN DEPAN RAHMA (HERO)</span>
+          <span>/</span>
+        </div>
+        <img src="../docs/screenshots/01-homepage-hero.png" alt="Halaman Depan RAHMA" />
+      </figure>
+
+      <h3>1.1 Menu &amp; Aksi di Halaman Depan</h3>
       <div class="step-list">
         <div class="step-block">
           <div class="step-num-badge primary">01</div>
           <div class="step-content">
-            <h4>Persiapan Layanan PostgreSQL &amp; Basis Data `rahma_kpi`</h4>
+            <h4>Navigasi Utama (Platform, Alur Kerja, FAQ)</h4>
             <p>
-              Pastikan layanan PostgreSQL aktif di port <code>5432</code> dengan akun <code>postgres</code> dan database
-              <code>rahma_kpi</code> telah tersedia. Konfigurasi koneksi diatur otomatis di <code>src/db.js</code>
-              (mendukung variabel lingkungan <code>PGHOST</code>, <code>PGPORT</code>, <code>PGUSER</code>,
-              <code>PGPASSWORD</code>, dan <code>PGDATABASE</code>).
+              <strong>Platform</strong> menampilkan ringkasan fitur pemantauan kinerja, gerbang mitigasi <code>&lt; 85%</code>, dan tata kelola tim.
+              <strong>Alur Kerja</strong> menjelaskan 3 langkah dari pengaturan target hingga rapat Direksi, sedangkan <strong>FAQ</strong> berisi daftar pertanyaan yang sering diajukan.
             </p>
           </div>
         </div>
-
         <div class="step-block">
-          <div class="step-num-badge primary">02</div>
+          <div class="step-num-badge">02</div>
           <div class="step-content">
-            <h4>Instalasi Dependensi &amp; Migrasi Data (Opsional)</h4>
+            <h4>Mode Malam / Mode Terang &amp; Akses Aplikasi</h4>
             <p>
-              Buka terminal pada direktori proyek <code>c:\Users\Legion\rahma-kpi</code>, jalankan
-              <code>npm install</code>. Jika Anda ingin memigrasikan data dari berkas SQLite lama ke PostgreSQL,
-              jalankan <code>npm run migrate:pg</code>.
-            </p>
-          </div>
-        </div>
-
-        <div class="step-block">
-          <div class="step-num-badge primary">03</div>
-          <div class="step-content">
-            <h4>Menjalankan Server Produksi &amp; Verifikasi Unit Test</h4>
-            <p>
-              Jalankan <code>npm test</code> untuk memverifikasi mesin kalkulasi polaritas, agregasi YTD, dan gerbang
-              mitigasi, lalu nyalakan server dengan perintah <code>npm start</code> (atau <code>node server.js</code>).
-              Akses aplikasi melalui browser di <code>http://localhost:3456</code>.
+              Gunakan tombol <strong>Mode Malam / Mode Terang</strong> di kanan atas untuk menyesuaikan kenyamanan tampilan di siang atau malam hari.
+              Klik <strong>Coba Demo</strong> atau <strong>Masuk Aplikasi</strong> untuk menuju halaman login (<code>/login.html</code> atau <code>/app</code>).
             </p>
           </div>
         </div>
       </div>
 
-      <pre><code># 1. Verifikasi unit test &amp; stress test (10.000 agregasi YTD)
-npm test
+      <h3>1.2 Simulator Interaktif pada Bagian Platform</h3>
+      <p>Pada bagian <strong>Platform</strong>, Anda dapat mencoba langsung tiga simulasi interaktif tanpa harus login terlebih dahulu:</p>
+      <div class="feature-grid-2">
+        <div class="feature-card">
+          <h4>1. Grafik Kinerja &amp; Akumulasi Otomatis</h4>
+          <p>Klik tombol <strong>Bulan Ini / YTD</strong> atau pilih divisi untuk melihat reaksi jarum speedometer secara langsung.</p>
+        </div>
+        <div class="feature-card">
+          <h4>2. Pengingat Solusi Saat Target Turun</h4>
+          <p>Geser penggeser nilai <strong>Realisasi</strong> ke bawah <code>85%</code> untuk melihat bagaimana gerbang wajib isi solusi aktif otomatis.</p>
+        </div>
+        <div class="feature-card">
+          <h4>3. Hak Akses Aman &amp; Simpan Offline</h4>
+          <p>Ubah peran (<strong>CPMD / Leader / BOD</strong>) atau status <strong>Online / Offline</strong> untuk melihat perbedaan hak akses.</p>
+        </div>
+      </div>
 
-# 2. Jalankan server produksi RAHMA (PostgreSQL 127.0.0.1:5432/rahma_kpi)
-node server.js
-# -> URL Aplikasi : http://localhost:3456</code></pre>
-
-      <table class="spec-table">
-        <thead>
-          <tr>
-            <th style="width:22%">Rute URL</th>
-            <th style="width:26%">Berkas Frontend</th>
-            <th>Fungsi &amp; Hak Akses</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><code>/</code> atau <code>/home</code></td>
-            <td><code>public/home.html</code></td>
-            <td><strong>Landing Page Produk RAHMA</strong>: Ringkasan arsitektur, simulasi gauge 5 divisi, dan pintasan masuk.</td>
-          </tr>
-          <tr>
-            <td><code>/login</code></td>
-            <td><code>public/login.html</code></td>
-            <td><strong>Gerbang Masuk RBAC</strong>: Autentikasi email korporasi, tombol masuk cepat akun demo, dan pratinjau peran.</td>
-          </tr>
-          <tr>
-            <td><code>/signup</code></td>
-            <td><code>public/signup.html</code></td>
-            <td><strong>Pendaftaran Akun Baru</strong>: Registrasi mandiri untuk peran <em>Division Leader</em> atau <em>Executive / BOD</em>.</td>
-          </tr>
-          <tr>
-            <td><code>/app</code> atau <code>/dashboard</code></td>
-            <td><code>public/index.html</code></td>
-            <td><strong>Workspace Utama (4 Menu)</strong>: Executive Dashboard, Input KPI &amp; Mitigasi, CPMD Hub, dan Atribut HEX.</td>
-          </tr>
-        </tbody>
-      </table>
+      <figure class="manual-figure">
+        <div class="figure-bar">
+          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
+          <span>TANGKAPAN LAYAR 02 &mdash; SIMULATOR FITUR PLATFORM RAHMA</span>
+          <span>/#platform</span>
+        </div>
+        <img src="../docs/screenshots/02-homepage-platform.png" alt="Simulator Fitur Platform RAHMA" />
+      </figure>
     </section>
 
     <!-- =================================================================== -->
-    <!-- BAB 02: LANDING PAGE, REGISTRASI & LOGIN RBAC                       -->
+    <!-- BAB 02: CARA MASUK (LOGIN) & AKUN DEMO                               -->
     <!-- =================================================================== -->
     <section class="chapter chapter-break">
       <div class="chapter-header">
         <span class="chapter-badge">BAB 02</span>
-        <h2 class="chapter-title">Halaman Utama, Registrasi &amp; Autentikasi RBAC</h2>
+        <h2 class="chapter-title">Cara Masuk (Login) &amp; Akun Demo</h2>
       </div>
 
       <p>
-        Saat pengguna mengakses alamat akar <code>http://localhost:3456/</code>, sistem menampilkan halaman utama
-        (<em>Landing Page</em>) yang memperkenalkan disiplin tata kelola KPI PT Global Service Indonesia beserta
-        simulator interaktif pencapaian 5 departemen (<code>OPS</code>, <code>COM</code>, <code>FAT</code>,
-        <code>HCGA</code>, dan <code>DS</code>).
+        Saat mengakses <code>/app</code> untuk pertama kali (atau melalui tombol <strong>Masuk Aplikasi</strong>), Anda akan diarahkan ke halaman Login (<code>/login.html</code>).
       </p>
 
-      <div class="manual-figure">
+      <figure class="manual-figure">
         <div class="figure-bar">
           <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
-          <span>http://localhost:3456/ &mdash; Landing Page Produk RAHMA</span>
+          <span>TANGKAPAN LAYAR 03 &mdash; HALAMAN LOGIN RAHMA</span>
+          <span>/login.html</span>
         </div>
-        <img src="screenshots/01-landing-home.png" alt="Tampilan Landing Page Produk RAHMA" />
-      </div>
+        <img src="../docs/screenshots/03-login-page.png" alt="Halaman Login RAHMA" />
+      </figure>
 
+      <h3>2.1 Tata Cara Login</h3>
       <div class="step-list">
         <div class="step-block">
           <div class="step-num-badge primary">01</div>
           <div class="step-content">
-            <h4>Masuk Melalui Halaman Login RBAC (`/login`)</h4>
-            <p>
-              Klik tombol <strong>Buka Dashboard</strong> atau akses <code>http://localhost:3456/login</code>. Masukkan
-              email korporasi dan kata sandi, atau klik salah satu tombol <strong>Masuk Cepat Akun Demo</strong>
-              (kata sandi standar: <code>rahma2026</code>) untuk langsung masuk sesuai peran.
-            </p>
+            <h4>Login Manual dengan Email Korporat</h4>
+            <p>Masukkan <strong>Email Korporat</strong> dan <strong>Kata Sandi</strong> Anda, lalu klik tombol <strong>Masuk ke Workspace</strong>.</p>
           </div>
         </div>
-
         <div class="step-block">
-          <div class="step-num-badge primary">02</div>
+          <div class="step-num-badge">02</div>
           <div class="step-content">
-            <h4>Mendaftarkan Akun Baru (`/signup`)</h4>
+            <h4>Masuk Cepat 1-Klik (Khusus Lingkungan Demo/Development)</h4>
             <p>
-              Bagi <em>Division Leader</em> atau anggota Direksi baru, klik tautan <strong>Daftar Akun Baru (Sign Up)</strong>,
-              isi nama lengkap, email korporasi <code>@gsi.co.id</code>, jabatan, pilih peran (<em>Division Leader</em>
-              wajib memilih departemen pemilik), dan buat kata sandi minimal 6 karakter.
+              Pada panel akun demo, pilih salah satu peran yang ingin diuji: <strong>CPMD Admin</strong> (<em>Nadia Putri</em> &mdash; akses penuh kelola kamus, input, tracker, &amp; backup),
+              <strong>Division Leader</strong> (khusus melihat dan mengisi KPI divisi masing-masing), atau <strong>Executive BOD</strong> (akses <em>Read-Only</em> seluruh dashboard &amp; cetak PDF Direksi).
+              Kata sandi default seluruh akun demo adalah <code>rahma2026</code>.
             </p>
           </div>
         </div>
       </div>
 
-      <div class="manual-figure">
-        <div class="figure-bar">
-          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
-          <span>http://localhost:3456/login &mdash; Autentikasi Sesi HttpOnly &amp; Simulator Peran</span>
-        </div>
-        <img src="screenshots/02-login-rbac.png" alt="Halaman Login RBAC RAHMA" />
-      </div>
-
-      <table class="spec-table">
-        <thead>
-          <tr>
-            <th>Peran (Role RBAC)</th>
-            <th>Akun Demo Siap Pakai</th>
-            <th>Cakupan Wewenang di Dalam Sistem</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><span class="pill pill-blue">CPMD_ADMIN</span></td>
-            <td><code>nadia.cpmd@gsi.co.id</code><br />Sandi: <code>rahma2026</code></td>
-            <td>Akses penuh ke seluruh 4 menu: CRUD Departemen, CRUD Kamus KPI, CRUD Atribut HEX, Kunci Periode, Input semua divisi, dan Backup JSON.</td>
-          </tr>
-          <tr>
-            <td><span class="pill pill-yellow">DIV_LEADER</span></td>
-            <td><code>budi.ops@gsi.co.id</code><br />Sandi: <code>rahma2026</code></td>
-            <td>Fokus pada pengisian angka realisasi (<em>Actual</em>) dan dokumen mitigasi risiko untuk departemen yang dipimpinnya.</td>
-          </tr>
-          <tr>
-            <td><span class="pill pill-green">EXECUTIVE</span></td>
-            <td><code>darmawan.bod@gsi.co.id</code><br />Sandi: <code>rahma2026</code></td>
-            <td>Tampilan rapat direksi (<em>Boardroom View</em>): memantau Executive Dashboard, Fokus Indikator Merah, Papan Eskalasi, dan Ekspor PDF.</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div class="manual-figure">
-        <div class="figure-bar">
-          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
-          <span>http://localhost:3456/signup &mdash; Formulir Registrasi Mandiri</span>
-        </div>
-        <img src="screenshots/03-signup-account.png" alt="Halaman Pendaftaran Akun Baru RAHMA" />
+      <div class="callout callout-note">
+        <div class="callout-head">Catatan Keamanan Akses Peran</div>
+        <p>
+          Jika Anda login menggunakan akun <strong>Division Leader</strong>, sistem secara otomatis mengisolasi akses sehingga Anda tidak dapat mengubah data milik divisi lain.
+        </p>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- BAB 03: MENU 1 — EXECUTIVE PERFORMANCE DASHBOARD & DARK MODE        -->
+    <!-- BAB 03: EXECUTIVE PERFORMANCE DASHBOARD & CETAK PDF A4               -->
     <!-- =================================================================== -->
     <section class="chapter chapter-break">
       <div class="chapter-header">
         <span class="chapter-badge">BAB 03</span>
-        <h2 class="chapter-title">Menu 1: Executive Performance Dashboard &amp; Mode Malam</h2>
+        <h2 class="chapter-title">Executive Performance Dashboard &amp; Cetak Laporan PDF A4</h2>
       </div>
 
       <p>
-        Setelah berhasil masuk ke <code>/app</code>, pengguna langsung diarahkan ke <strong>Executive Performance
-        Dashboard</strong>. Halaman ini dirancang berstandar <em>PPT-Ready</em> untuk menggantikan kompilasi slide
-        manual dalam rapat evaluasi bulanan maupun kuartalan bersama Direksi (BOD).
+        Setelah berhasil login, Anda akan langsung masuk ke tab <strong>Executive Dashboard</strong>. Pada <strong>Fase 1</strong>, dashboard menampilkan
+        3 divisi aktif: <strong>DS (Digital Solution)</strong>, <strong>PS (Process Solution)</strong>, dan <strong>MS (Manpower Solution)</strong>.
       </p>
 
-      <div class="manual-figure">
+      <figure class="manual-figure">
         <div class="figure-bar">
           <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
-          <span>http://localhost:3456/app &mdash; Executive Performance Dashboard (Mode Terang)</span>
+          <span>TANGKAPAN LAYAR 04 &mdash; EXECUTIVE PERFORMANCE DASHBOARD (MODE TERANG)</span>
+          <span>/app</span>
         </div>
-        <img src="screenshots/04-executive-dashboard-light.png" alt="Executive Performance Dashboard Light Mode" />
-      </div>
+        <img src="../docs/screenshots/04-dashboard-executive-light.png" alt="Executive Performance Dashboard Mode Terang" />
+      </figure>
 
-      <div class="feature-grid-2">
-        <div class="feature-card">
-          <h4>1. Speedometer Komposisi KPI &amp; Gauge Bar</h4>
-          <p>
-            Busur setengah lingkaran (<code>-90&deg;</code> s/d <code>+90&deg;</code>) dan pita horizontal di bawahnya
-            menampilkan <strong>komposisi proporsional jumlah KPI</strong> berurutan dari
-            <span class="pill pill-green">Hijau (On Track)</span>, <span class="pill pill-yellow">Kuning (Warning)</span>,
-            hingga <span class="pill pill-red">Merah (Critical)</span>, sementara jarum tetap menunjuk skor agregat pada rentang <code>0%&ndash;120%</code>.
-          </p>
-        </div>
-        <div class="feature-card">
-          <h4>2. Sakelar Bulan Ini vs Akumulasi YTD</h4>
-          <p>
-            Gunakan tombol <strong>Bulan Ini</strong> dan <strong>YTD</strong> pada bilah kontrol atas untuk mengalihkan
-            seluruh perhitungan skor dari periode tunggal ke akumulasi Januari s/d bulan terpilih (<code>SUM</code>,
-            <code>AVG</code>, atau <code>LAST_VALUE</code>).
-          </p>
-        </div>
-        <div class="feature-card">
-          <h4>3. Tombol Fokus Merah (Red-Only Spotlight)</h4>
-          <p>
-            Saat rapat direksi berlangsung, klik <strong>Fokus Merah</strong> di bilah atas untuk menyembunyikan seluruh
-            KPI berstatus aman dan hanya menyorot indikator kritis yang memerlukan keputusan manajemen.
-          </p>
-        </div>
-        <div class="feature-card">
-          <h4>4. PDF Eksekutif, Role Context Strip &amp; Cetak A4 Universal</h4>
-          <p>
-            Di bawah bilah atas 1 baris, <strong>Role Context Strip</strong> menampilkan ringkasan serta pintasan 1-klik
-            sesuai peran Anda. Klik <strong>PDF Eksekutif</strong> (atau tekan <kbd>Ctrl+P</kbd> pada laporan/tab mana
-            pun) untuk mencetak dokumen <em>A4 Landscape</em> di mana setiap bagian otomatis dimulai pada halaman baru
-            dan kartu/tabel tidak terpotong. Kartu Corporate Gauge juga menampilkan skor khusus <strong>KPI Company /
-            CLA (*)</strong> beserta <strong>Tab Scope Interaktif</strong> (<strong>Semua KPI</strong>,
-            <strong>★ KPI Company (+Campuran)</strong>, <strong>KPI Departemen (+Campuran)</strong>,
-            <strong>★ Khusus Campuran</strong>, dan <strong>*CLA GSI 2026</strong>).
-          </p>
-        </div>
-      </div>
+      <h3>3.1 Komponen Utama Dashboard</h3>
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th style="width: 28%;">Komponen</th>
+            <th>Fungsi &amp; Keterangan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Bilah Kontrol Atas (Topbar)</strong></td>
+            <td>
+              <strong>Periode Bulan</strong> (<code>Januari</code> s/d <code>Desember</code>), <strong>Bulan Ini | YTD</strong> (capaian bulanan vs akumulasi tahunan),
+              <strong>Fokus Merah</strong> (menyaring indikator <code>&lt; 85%</code>), <strong>PDF Eksekutif</strong> (cetak A4 Landscape), <strong>Mode Malam</strong>, dan <strong>Panduan</strong>.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Speedometer Skor Korporat</strong></td>
+            <td>
+              Menampilkan skor rata-rata terbobot perusahaan dengan zona warna:
+              <span class="pill pill-red">Merah (&lt; 85%)</span>
+              <span class="pill pill-yellow">Kuning (85% &ndash; 99.9%)</span>
+              <span class="pill pill-green">Hijau (&ge; 100% &ndash; 120%)</span>.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Distribusi Traffic Light &amp; Kartu Mini Divisi</strong></td>
+            <td>
+              Menampilkan jumlah indikator <strong>On Track (Hijau)</strong>, <strong>Warning (Oranye)</strong>, dan <strong>Critical (Merah)</strong> beserta ringkasan performa setiap divisi (<code>DS</code>, <code>MS</code>, <code>PS</code>).
+              Klik tombol <strong>Detail</strong> pada kartu divisi untuk membuka rincian KPI divisi tersebut.
+            </td>
+          </tr>
+        </tbody>
+      </table>
 
-      <div class="callout callout-tip">
-        <div class="callout-head">Panduan Cepat Interaktif (Quick Tutorial) &amp; Rilis Bertahap (Phased Rollout)</div>
-        <p>
-          Saat masuk ke <code>/app</code> untuk pertama kali pada setiap fase, sistem otomatis menampilkan
-          <strong>Panduan Cepat Interaktif</strong> sesuai peran Anda (<code>CPMD_ADMIN</code>, <code>DIV_LEADER</code>,
-          atau <code>EXECUTIVE</code>). Anda dapat memutar ulang tur ini kapan saja melalui tombol <strong>Panduan
-          Cepat</strong> di bilah atas atau membuka <code>/app?reset=1</code> (navigasi keyboard: <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> dan <kbd>Esc</kbd>).
-          Pada <strong>Fase 1</strong>, antarmuka menggunakan <strong>Light Mode &amp; Night-Comfort Dark Mode</strong> yang bersih dengan warna atribut standar terkunci
-          (<span class="pill pill-blue">1. Finance</span>, <span class="pill pill-blue">2. Customer</span>, <span class="pill pill-blue">3. Internal Process</span>, <span class="pill pill-blue">4. Learning &amp; Growth</span>).
-          Fitur Fase 2 dapat dicoba melalui tombol <strong>Preview Fitur Fase Selanjutnya</strong>, sedangkan fitur Fase 3 tetap terkunci hingga Fase 2 diimplementasikan.
-        </p>
-      </div>
-
-      <div class="callout callout-note">
-        <div class="callout-head">Menu Khusus Direksi: BOD Support Hub (Eskalasi Bantuan Manajemen)</div>
-        <p>
-          Untuk peran <code>EXECUTIVE</code> dan <code>CPMD_ADMIN</code>, tersedia tab khusus <strong>BOD Support Hub</strong>
-          di sidebar kiri yang menghimpun seluruh permintaan <strong>Need Support BOD</strong> dari semua departemen
-          (termasuk tiket <em>carry-over</em> yang belum <em>Closed</em>), lengkap dengan filter departemen dan status tiket
-          (<code>Open</code> / <code>In Progress</code> / <code>Closed</code>).
-        </p>
-      </div>
-
-      <div class="callout callout-tip">
-        <div class="callout-head">Panduan Cepat Interaktif (Quick Tutorial) &amp; Rilis Bertahap (Phased Rollout)</div>
-        <p>
-          Saat masuk ke <code>/app</code> untuk pertama kali pada setiap fase, sistem otomatis menampilkan
-          <strong>Panduan Cepat Interaktif</strong> sesuai peran Anda (<code>CPMD_ADMIN</code>, <code>DIV_LEADER</code>,
-          atau <code>EXECUTIVE</code>). Anda dapat memutar ulang tur ini kapan saja melalui tombol <strong>Panduan
-          Cepat</strong> di bilah atas atau membuka <code>/app?reset=1</code> (navigasi keyboard: <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> dan <kbd>Esc</kbd>).
-          Pada <strong>Fase 1</strong>, antarmuka menggunakan <strong>Light Mode &amp; Night-Comfort Dark Mode</strong> yang bersih dengan warna atribut standar terkunci
-          (<span class="pill pill-blue">1. Finance</span>, <span class="pill pill-blue">2. Customer</span>, <span class="pill pill-blue">3. Internal Process</span>, <span class="pill pill-blue">4. Learning &amp; Growth</span>).
-          Fitur Fase 2 dapat dicoba melalui tombol <strong>Preview Fitur Fase Selanjutnya</strong>, sedangkan fitur Fase 3 tetap terkunci hingga Fase 2 diimplementasikan.
-        </p>
-      </div>
-
-      <div class="callout callout-note">
-        <div class="callout-head">Mode Malam (Night-Comfort Dark Mode) &amp; Standar Kontras Teks 2-Tier</div>
-        <p>
-          Klik tombol <strong>Mode Malam</strong> / <strong>Mode Terang</strong> di pojok kanan atas untuk mengganti tema
-          antarmuka secara instan di seluruh halaman. Seluruh teks menggunakan standar kontras 2-tier (Putih bersih
-          <code>#F8FAFC</code> untuk judul/angka utama dan Abu terang <code>#E2E8F0</code>/<code>#CBD5E1</code> untuk
-          teks isi) sehingga nyaman dibaca pada malam hari tanpa teks yang redup.
-        </p>
-      </div>
-
-      <div class="manual-figure">
+      <figure class="manual-figure">
         <div class="figure-bar">
           <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
-          <span>http://localhost:3456/app &mdash; Executive Performance Dashboard (Night-Comfort Dark Mode)</span>
+          <span>TANGKAPAN LAYAR 05 &mdash; EXECUTIVE PERFORMANCE DASHBOARD (MODE MALAM)</span>
+          <span>/app (Dark Mode)</span>
         </div>
-        <img src="screenshots/05-executive-dashboard-dark.png" alt="Executive Performance Dashboard Dark Mode" />
-      </div>
+        <img src="../docs/screenshots/05-dashboard-executive-dark.png" alt="Executive Performance Dashboard Mode Malam" />
+      </figure>
 
+      <h3>3.2 Membuka Laci Rincian KPI (Detail Drawer)</h3>
       <div class="step-list">
         <div class="step-block">
           <div class="step-num-badge primary">01</div>
           <div class="step-content">
-            <h4>Membuka Modal Perincian Divisi, Grafik Bulanan Interaktif &amp; Cetak Laporan Divisi</h4>
-            <p>
-              Klik salah satu tombol kartu divisi (misal: <strong>Divisi COM</strong>, <strong>Divisi DS</strong>,
-              <strong>Divisi FAT</strong>, <strong>Divisi HC</strong>, atau <strong>Divisi OPS</strong>), baris pada
-              <em>Bar Chart Perbandingan</em>, atau sel <em>Heatmap 12 Bulan</em> untuk membuka <strong>Modal Perincian
-              Divisi</strong>. Di dalam modal ini tersedia:
-            </p>
-            <ul style="margin:6px 0 0 18px;font-size:12.5px;line-height:1.6;color:var(--ink-2)">
-              <li><strong>Speedometer &amp; Gauge Meter Divisi:</strong> Menampilkan skor aktif divisi beserta komposisi KPI Hijau&ndash;Kuning&ndash;Merah, perbandingan <em>Bulan Ini vs Akumulasi YTD</em>, dan status validasi <em>Total Bobot 100%</em>.</li>
-              <li><strong>Grafik Bar Progres Per Bulan &amp; Heatmap Skor KPI (Jan&ndash;Des):</strong> Klik batang bulan pada grafik untuk melihat daftar KPI <strong>Warning</strong> / <strong>Critical</strong> beserta rincian <em>Need Support (BOD / Divisi / PIC)</em>, atau tinjau <strong>Heatmap Skor KPI Bulanan</strong> divisi (juga tersedia via tab divisi pada Heatmap Executive Dashboard).</li>
-              <li><strong>Scorecard Mendatar, Hide/Show Tagging &amp; Cetak Laporan Divisi:</strong> Nama KPI &amp; atribut tampil mendatar dan metrik tersusun kiri-ke-kanan, dilengkapi tombol <strong>Sembunyikan / Tampilkan Tagging</strong>, <strong>Cetak Laporan Divisi</strong> (PDF A4 Landscape), dan <strong>Input KPI Divisi</strong>.</li>
-            </ul>
+            <h4>Pilih KPI dari Heatmap 12 Bulan</h4>
+            <p>Gulir ke bagian <strong>Heatmap 12 Bulan</strong> atau daftar indikator di bagian bawah dashboard, lalu klik salah satu baris KPI atau tombol <strong>Lihat Rincian</strong>.</p>
           </div>
         </div>
-      </div>
-
-      <div class="manual-figure">
-        <div class="figure-bar">
-          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
-          <span>Modal Perincian Divisi &mdash; Speedometer Divisi, Grafik Bulanan Interaktif &amp; Cetak Laporan Divisi</span>
-        </div>
-        <img src="screenshots/06b-dept-detail-modal.png" alt="Modal Perincian Divisi dan Grafik Bulanan Interaktif" />
-      </div>
-
-      <div class="step-list">
         <div class="step-block">
-          <div class="step-num-badge primary">02</div>
+          <div class="step-num-badge">02</div>
           <div class="step-content">
-            <h4>Membuka Drawer Perincian Individu Indikator KPI (Histori 12 Bulan)</h4>
+            <h4>Tinjau Tren 12 Bulan &amp; Dokumen PICA</h4>
             <p>
-              Tabel utama menerapkan prinsip <em>Progressive Disclosure</em> agar layar tidak penuh oleh parameter
-              teknis. Klik baris KPI mana pun atau tekan tombol <strong>Lihat Rincian</strong> untuk membuka panel
-              investigasi yang memuat grafik batang 12 bulan (Januari&ndash;Desember 2026), perubahan <em>Month-over-Month
-              (MoM)</em>, dokumen lengkap mitigasi, serta rumus polaritas dan plafon skor.
+              Panel laci rincian menampilkan ringkasan capaian bulan berjalan, skor terbobot, akumulasi <strong>YTD</strong>,
+              <strong>Grafik Tren 12 Bulan</strong> beserta tabel Target, Actual, Capaian (<code>%</code>), dan Skor Terbobot Jan&ndash;Des, serta <strong>Dokumen Mitigasi PICA</strong> (jika berstatus Merah).
             </p>
           </div>
         </div>
       </div>
 
-      <div class="manual-figure">
+      <figure class="manual-figure">
         <div class="figure-bar">
           <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
-          <span>Modal Perincian Individu Indikator KPI &mdash; Grafik Tren 12 Bulan &amp; Parameter Teknis</span>
+          <span>TANGKAPAN LAYAR 06 &mdash; LACI RINCIAN KPI 12 BULAN</span>
+          <span>Detail Drawer</span>
         </div>
-        <img src="screenshots/06-kpi-detail-modal.png" alt="Modal Perincian Individu Indikator KPI" />
+        <img src="../docs/screenshots/06-kpi-detail-drawer.png" alt="Laci Rincian KPI 12 Bulan" />
+      </figure>
+
+      <h3>3.3 Tata Cara Cetak Laporan PDF (Format A4 Landscape)</h3>
+      <div class="callout callout-tip">
+        <div class="callout-head">Panduan Pengaturan Dialog Cetak Browser</div>
+        <p>
+          1) Pilih <strong>Periode Bulan</strong> dan mode <strong>Bulan Ini / YTD</strong>.
+          2) Klik tombol biru <strong>PDF Eksekutif</strong> di bilah atas (atau <strong>Cetak PICA (A4)</strong> / <strong>Cetak Laporan Divisi</strong>).
+          3) Pastikan <em>Layout</em> = <strong>Landscape</strong>, <em>Paper Size</em> = <strong>A4</strong>, dan aktifkan opsi <strong>Background graphics</strong> agar warna status tercetak jelas.
+          Setiap bagian besar (Speedometer, Grafik Perbandingan, Heatmap, &amp; Monitoring PICA) otomatis berpindah halaman secara utuh tanpa terpotong.
+        </p>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- BAB 04: MENU 2 — INPUT KPI SPREADSHEET & GERBANG LOGIKA MITIGASI    -->
+    <!-- BAB 04: PANDUAN DIVISION LEADER                                      -->
     <!-- =================================================================== -->
     <section class="chapter chapter-break">
       <div class="chapter-header">
         <span class="chapter-badge">BAB 04</span>
-        <h2 class="chapter-title">Menu 2: Input KPI Bulanan &amp; Gerbang Logika Mitigasi</h2>
+        <h2 class="chapter-title">Panduan Division Leader: Input Realisasi, Smart Excel, &amp; Mitigasi PICA</h2>
       </div>
 
-      <p>
-        Menu <strong>Input KPI &amp; Mitigasi</strong> memungkinkan <em>Division Leader</em> dan <em>CPMD Admin</em>
-        memasukkan angka realisasi bulanan dengan kecepatan setara lembar kerja Excel tanpa perlu membuka modal satu
-        per satu, sekaligus menegakkan disiplin pengisian mitigasi risiko.
-      </p>
+      <p>Klik menu <strong>Input KPI &amp; Mitigasi</strong> pada sidebar kiri untuk membuka formulir pengisian bulanan.</p>
 
+      <figure class="manual-figure">
+        <div class="figure-bar">
+          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
+          <span>TANGKAPAN LAYAR 07 &mdash; HALAMAN INPUT KPI &amp; MITIGASI</span>
+          <span>Tab: Input KPI &amp; Mitigasi</span>
+        </div>
+        <img src="../docs/screenshots/07-input-kpi-mitigation.png" alt="Halaman Input KPI &amp; Mitigasi" />
+      </figure>
+
+      <h3>4.1 Input Langsung di Aplikasi (Inline Spreadsheet)</h3>
       <div class="step-list">
         <div class="step-block">
           <div class="step-num-badge primary">01</div>
           <div class="step-content">
-            <h4>Filter Departemen &amp; Pengisian Angka Realisasi (`Actual`)</h4>
+            <h4>Pilih Departemen &amp; Isi Kolom Actual</h4>
             <p>
-              Pilih periode bulan pada bilah atas dan departemen pada dropdown <strong>Filter Departemen Input</strong>.
-              Ketik angka pada kolom <strong>ACTUAL</strong>, lalu tekan <kbd>Tab</kbd> atau <kbd>Enter</kbd> untuk
-              melompat ke baris KPI berikutnya. Persentase capaian, skor terbobot, dan status warna otomatis dihitung
-              seketika saat Anda mengetik.
+              Pilih filter departemen di kanan atas (khusus <code>CPMD_ADMIN</code>; <code>DIV_LEADER</code> otomatis terkunci pada divisinya sendiri).
+              Ketik angka realisasi pada kolom <strong>Actual</strong> dan gunakan <code>Tab</code> atau <code>Enter</code> untuk berpindah baris dengan cepat.
             </p>
           </div>
         </div>
-
         <div class="step-block">
-          <div class="step-num-badge primary">02</div>
+          <div class="step-num-badge">02</div>
           <div class="step-content">
-            <h4>Aktivasi Otomatis Gerbang Logika Mitigasi (Indikator Merah &lt; 85%)</h4>
+            <h4>Kalkulasi Otomatis &amp; Simpan Draft / Final</h4>
             <p>
-              Apabila angka <em>Actual</em> menghasilkan capaian di bawah ambang batas merah (default <code>&lt; 85%</code>),
-              kartu baris otomatis berubah menjadi merah dan membuka panel <strong>Gerbang Logika Mitigasi Wajib Isi</strong>.
-            </p>
-          </div>
-        </div>
-
-        <div class="step-block">
-          <div class="step-num-badge primary">03</div>
-          <div class="step-content">
-            <h4>Memilih Quick-Tag Chips &amp; Melengkapi Tiket Tindak Lanjut Mitigasi</h4>
-            <p>
-              Klik salah satu atau beberapa <strong>Quick-Tag Chips</strong> (misal: <code>Kendala Vendor / Sparepart</code>,
-              <code>Keterbatasan Man-Power</code>, <code>Butuh Keputusan / Capex BOD</code>) untuk menempelkan tag
-              terstandar, lalu lengkapi <strong>Problem Identification</strong>, <strong>Corrective Action</strong>,
-              <strong>Need Support (BOD / Departemen / Divisi / PIC Langsung)</strong> dengan tombol pilihan target cepat, serta metadata tiket: <strong>PIC Tindak Lanjut</strong>,
-              <strong>Due Date</strong>, dan <strong>Status Tiket</strong> (<code>Open</code> / <code>In Progress</code> /
-              <code>Closed</code>). Di kolom Target juga tersedia tombol <strong>Kunci / Buka Kunci Target</strong> tahunan dan <strong>Revisi Darurat (s/d Des)</strong> untuk memperbarui target dari bulan berjalan hingga Desember. Tiket yang belum berstatus <code>Closed</code> otomatis muncul kembali sebagai
-              <strong>Pengingat Carry-Over</strong> pada bulan berikutnya.
-            </p>
-          </div>
-        </div>
-
-        <div class="step-block">
-          <div class="step-num-badge primary">04</div>
-          <div class="step-content">
-            <h4>Smart Excel Import (.xlsx) dengan Dry-Run Validation &amp; Submit Final</h4>
-            <p>
-              Selain input langsung, divisi dapat mengunduh format siap isi melalui tombol <strong>Template .XLSX</strong>
-              (sudah memuat kolom <code>Scope KPI</code>, <code>CLA (*)</code>, dan <code>Strategic Initiative</code>) lalu
-              mengunggahnya melalui <strong>Import Excel (.XLSX)</strong>. Sistem menjalankan <strong>Dry-Run Validation</strong>
-              (cek tipe data numerik, kesesuaian polaritas, isolasi RBAC, dan gerbang <code>&lt; 85%</code>) sebelum data
-              valid disimpan secara transaksional ke PostgreSQL.
+              Sistem menghitung <strong>Capaian (%)</strong>, <strong>Skor Terbobot</strong>, dan status warna (<strong>GREEN / YELLOW / RED</strong>) otomatis.
+              Klik <strong>Simpan Draft</strong> jika angka masih sementara, atau <strong>Simpan Data</strong> untuk mengunci sebagai laporan final.
             </p>
           </div>
         </div>
       </div>
 
+      <h3>4.2 Gerbang Logika Mitigasi Wajib (&lt; 85%)</h3>
       <div class="callout callout-danger">
-        <div class="callout-head">Aturan Hard-Validation Gerbang Logika Mitigasi (Server &amp; Client Gate)</div>
+        <div class="callout-head">Blokir Simpan Otomatis Saat Capaian &lt; 85% (Zona MERAH)</div>
         <p>
-          Untuk indikator berstatus <strong>MERAH</strong>, sistem memblokir tombol <strong>Submit Final</strong>
-          (mengembalikan status HTTP <code>422 Unprocessable Entity</code> dan menampilkan popup peringatan merah)
-          apabila salah satu dari <em>Problem Identification</em>, <em>Corrective Action</em>, atau <em>Need Support</em>
-          berisi kurang dari <strong>10 karakter</strong>.
+          Jika angka <strong>Actual</strong> menghasilkan capaian di bawah <strong>85%</strong>, panel <strong>Gerbang Logika Mitigasi Wajib Isi</strong> terbuka otomatis.
+          Anda tidak dapat menekan <strong>Simpan Data (Final)</strong> sebelum melengkapi <strong>1. Problem Identification</strong> (dapat dibantu <em>Quick-Tag Akar Masalah</em>),
+          <strong>2. Corrective Action</strong>, <strong>3. Need Support</strong>, serta <strong>Kode PICA, PIC Tindak Lanjut, Due Date, &amp; Status Tiket</strong> (<code>Open</code> / <code>In Progress</code> / <code>Closed</code>).
+          Setelah lengkap dan disimpan, tiket otomatis masuk ke tabel <strong>Laporan Monitoring Progres PICA</strong>.
         </p>
       </div>
 
-      <div class="manual-figure">
-        <div class="figure-bar">
-          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
-          <span>Menu 2: Input KPI &amp; Mitigasi &mdash; Inline Spreadsheet &amp; Gerbang Logika Mitigasi Aktif</span>
+      <h3>4.3 Tata Cara Import Massal via Smart Excel (.XLSX)</h3>
+      <div class="step-list">
+        <div class="step-block">
+          <div class="step-num-badge primary">01</div>
+          <div class="step-content">
+            <h4>Unduh Template &amp; Isi Data di Excel</h4>
+            <p>Klik <strong>Template .XLSX</strong> pada banner atas tab <em>Input KPI &amp; Mitigasi</em>, lalu isi kolom <strong>Actual</strong> (dan kolom mitigasi jika capaian <code>&lt; 85%</code>) tanpa mengubah kode KPI.</p>
+          </div>
         </div>
-        <img src="screenshots/07-input-kpi-mitigation.png" alt="Menu Input KPI Bulanan dan Gerbang Logika Mitigasi" />
+        <div class="step-block">
+          <div class="step-num-badge">02</div>
+          <div class="step-content">
+            <h4>Dry-Run Validation &amp; Commit Import</h4>
+            <p>Klik <strong>Import Excel (.XLSX)</strong> dan pilih file Anda. Sistem menjalankan <strong>Dry-Run Validation</strong> terlebih dahulu; jika seluruh baris valid, klik <strong>Terapkan / Commit Import</strong> untuk menyimpan ke PostgreSQL.</p>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- BAB 05: MENU 3 — CPMD HUB, SUBMISSION TRACKER & KAMUS KPI           -->
+    <!-- BAB 05: PANDUAN CPMD ADMIN                                          -->
     <!-- =================================================================== -->
     <section class="chapter chapter-break">
       <div class="chapter-header">
         <span class="chapter-badge">BAB 05</span>
-        <h2 class="chapter-title">Menu 3: CPMD Hub, Submission Tracker &amp; Kamus KPI</h2>
+        <h2 class="chapter-title">Panduan CPMD Admin: CPMD Hub, Kamus KPI, Validasi Bobot, &amp; Backup</h2>
       </div>
 
-      <p>
-        Menu <strong>CPMD Hub &amp; Kamus KPI</strong> dirancang khusus untuk membebaskan divisi Corporate Planning
-        &amp; Management Development (CPMD) dari pekerjaan klerikal menagih laporan manual dan memastikan bobot KPI
-        setiap departemen selalu terkalibrasi tepat <strong>100%</strong>.
-      </p>
+      <p>Klik menu <strong>CPMD Hub &amp; Kamus KPI</strong> di sidebar kiri (khusus peran <code>CPMD_ADMIN</code>).</p>
 
-      <div class="manual-figure">
+      <figure class="manual-figure">
         <div class="figure-bar">
           <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
-          <span>Menu 3: CPMD Hub &mdash; Submission Tracker, Master Departemen &amp; Kamus KPI</span>
+          <span>TANGKAPAN LAYAR 08 &mdash; CPMD HUB &amp; KAMUS KPI</span>
+          <span>Tab: CPMD Hub</span>
         </div>
-        <img src="screenshots/08-cpmd-hub-kamus.png" alt="Menu CPMD Hub dan Kamus KPI" />
-      </div>
+        <img src="../docs/screenshots/08-cpmd-hub.png" alt="CPMD Hub &amp; Kamus KPI" />
+      </figure>
 
-      <div class="step-list">
-        <div class="step-block">
-          <div class="step-num-badge primary">01</div>
-          <div class="step-content">
-            <h4>1-Click Salin Pengingat Pelaporan (WhatsApp / Email)</h4>
-            <p>
-              Pada kartu <strong>CPMD Submission Tracker</strong>, pantau jumlah KPI yang sudah disubmit oleh masing-masing
-              departemen. Klik tombol <strong>1-Click Salin Pengingat (WhatsApp/Email)</strong> untuk menyalin naskah
-              pengingat resmi yang otomatis mencantumkan nama <em>Division Leader</em> dan daftar kode KPI yang masih
-              berstatus <em>Draft</em> atau belum dilaporkan.
-            </p>
-          </div>
+      <h3>5.1 Memantau Kepatuhan Lapor &amp; Pengingat 1-Klik</h3>
+      <p>
+        Bagian <strong>CPMD Submission Tracker</strong> menampilkan status setiap divisi (<code>SUBMITTED FINAL</code> atau <code>MASIH DRAFT</code>) beserta kelengkapan jumlah KPI.
+        Klik <strong>1-Click Salin Pengingat (WhatsApp/Email)</strong> untuk menyalin pesan pengingat otomatis yang sudah mencantumkan daftar divisi yang belum final, lalu tempelkan ke grup WhatsApp atau email.
+      </p>
+
+      <h3>5.2 Mengelola Departemen, Kamus KPI, &amp; Validasi Bobot 100%</h3>
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th style="width: 30%;">Fitur Pengelolaan</th>
+            <th>Aturan &amp; Langkah Penggunaan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Tambah / Ubah Departemen</strong></td>
+            <td>Klik <strong>+ Tambah Departemen</strong> atau <strong>Ubah</strong> pada baris departemen di tabel <em>Daftar Departemen Terdaftar</em>.</td>
+          </tr>
+          <tr>
+            <td><strong>Tambah / Ubah KPI</strong></td>
+            <td>Di bagian Kamus KPI, klik <strong>+ Tambah KPI</strong> untuk menentukan kode, judul, polaritas (<code>MAXIMIZE</code> / <code>MINIMIZE</code>), bobot (<code>%</code>), metode YTD (<code>SUM</code> / <code>AVG</code> / <code>LAST_VALUE</code>), target dasar, batas skor (<code>120%</code>), dan label warna.</td>
+          </tr>
+          <tr>
+            <td><strong>Penjaga Bobot 100%</strong></td>
+            <td>Pastikan total bobot seluruh KPI aktif di setiap departemen bernilai tepat <strong>100%</strong>. Jika kurang atau lebih, indikator peringatan bobot akan tampil di header departemen.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>5.3 Katalog Atribut &amp; Label Warna</h3>
+      <p>
+        Klik menu <strong>Atribut &amp; Label Warna</strong> di sidebar untuk melihat daftar label strategis (<code>Strategic Key Priority</code>, <code>Core Routine SLA</code>, <code>HSE &amp; Zero Accident</code>, dll.) beserta jumlah KPI yang menggunakannya.
+      </p>
+
+      <figure class="manual-figure">
+        <div class="figure-bar">
+          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
+          <span>TANGKAPAN LAYAR 09 &mdash; KATALOG ATRIBUT &amp; LABEL WARNA</span>
+          <span>Tab: Atribut &amp; Label Warna</span>
         </div>
+        <img src="../docs/screenshots/09-attributes-labels.png" alt="Katalog Atribut &amp; Label Warna" />
+      </figure>
 
-        <div class="step-block">
-          <div class="step-num-badge primary">02</div>
-          <div class="step-content">
-            <h4>Mengunci &amp; Membuka Kunci Periode Pelaporan</h4>
-            <p>
-              Setelah seluruh departemen merampungkan laporan bulanan, klik tombol <strong>Kunci Periode Pelaporan</strong>
-              untuk membekukan seluruh kolom input pada bulan tersebut agar angka tidak berubah selama rapat evaluasi
-              Direksi berlangsung.
-            </p>
-          </div>
-        </div>
-
-        <div class="step-block">
-          <div class="step-num-badge primary">03</div>
-          <div class="step-content">
-            <h4>Mengelola Master Departemen &amp; Kamus KPI (Scope, CLA &amp; Validasi Bobot 100%)</h4>
-            <p>
-              Klik <strong>Tambah Departemen</strong> untuk mendaftarkan unit organisasi baru, atau klik
-              <strong>Tambah KPI</strong> untuk menyusun indikator baru beserta <strong>Scope KPI</strong>
-              (<code>KPI Company</code>, <code>Campuran (Company &amp; Departemen)</code>, atau <code>KPI Departemen</code>),
-              penanda <strong>CLA GSI 2026 (*)</strong>, <em>Strategic Initiative</em>, satuan, bobot (%), target default,
-              polaritas (<code>MAXIMIZE</code> / <code>MINIMIZE</code>), metode YTD (<code>SUM</code> / <code>AVG</code> /
-              <code>LAST_VALUE</code>), ambang merah, dan pilihan multi-atribut warna HEX.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div class="callout callout-warning">
-        <div class="callout-head">Indikator Validasi Total Bobot 100% Per Departemen</div>
+      <h3>5.4 Backup &amp; Restore Data Mandiri (.JSON)</h3>
+      <div class="callout callout-note">
+        <div class="callout-head">Tombol Pencadangan di Sidebar Kiri Bawah</div>
         <p>
-          Perhatikan pita status bobot di atas tabel Kamus KPI. Setiap departemen wajib memiliki total bobot tepat
-          <strong>100%</strong> (<span class="pill pill-green">Valid 100%</span>). Apabila penambahan atau perubahan
-          KPI membuat total bobot menyimpang dari 100%, sistem langsung menandai departemen tersebut dengan status
-          peringatan agar CPMD Admin menyesuaikan distribusi bobotnya.
+          <strong>Backup Data Mandiri (.JSON)</strong> mengunduh salinan penuh database KPI, departemen, atribut, dan record bulanan dalam satu file <code>.json</code>.
+          <strong>Restore Backup (.JSON)</strong> mengunggah file backup <code>.json</code> untuk memulihkan kondisi data (khusus <code>CPMD_ADMIN</code>).
         </p>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- BAB 06: MENU 4 — KATALOG ATRIBUT KPI & STUDIO WARNA HEX             -->
+    <!-- BAB 06: PENGATURAN AKUN, KEAMANAN OTP 6-DIGIT, & MODE MALAM          -->
     <!-- =================================================================== -->
     <section class="chapter chapter-break">
       <div class="chapter-header">
         <span class="chapter-badge">BAB 06</span>
-        <h2 class="chapter-title">Menu 4: Katalog Atribut KPI &amp; Studio Warna HEX (#RRGGBB)</h2>
+        <h2 class="chapter-title">Pengaturan Akun, Keamanan OTP 6-Digit, &amp; Mode Malam</h2>
       </div>
 
-      <p>
-        Menu <strong>Atribut &amp; Warna HEX</strong> menyediakan studio kustomisasi visual bagi CPMD Admin untuk
-        mengelompokkan KPI menggunakan lencana multi-atribut berwarna aksen hingga tingkat kode heksadesimal 6-digit
-        (<code>#RRGGBB</code>).
-      </p>
+      <p>Klik <strong>kartu profil Anda</strong> (nama &amp; jabatan di kiri atas sidebar) untuk membuka modal <strong>Pengaturan Akun &amp; Ruang Kerja</strong>.</p>
 
-      <div class="manual-figure">
+      <figure class="manual-figure">
         <div class="figure-bar">
           <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
-          <span>Menu 4: Katalog Atribut KPI &amp; Modal Studio CRUD Warna Aksen HEX (#RRGGBB)</span>
+          <span>TANGKAPAN LAYAR 10 &mdash; MODAL PENGATURAN AKUN &amp; KEAMANAN OTP</span>
+          <span>Modal: Pengaturan Akun</span>
         </div>
-        <img src="screenshots/09-attributes-hex-studio.png" alt="Menu Katalog Atribut KPI dan Studio Warna HEX" />
-      </div>
+        <img src="../docs/screenshots/10-account-settings-otp.png" alt="Modal Pengaturan Akun &amp; Keamanan OTP" />
+      </figure>
 
+      <h3>6.1 Mengubah Email atau Kata Sandi (Verifikasi OTP)</h3>
       <div class="step-list">
         <div class="step-block">
           <div class="step-num-badge primary">01</div>
           <div class="step-content">
-            <h4>Menambah atau Mengubah Atribut Warna HEX</h4>
-            <p>
-              Klik tombol <strong>Tambah Atribut HEX</strong> (atau tombol <strong>Ubah Nama / HEX</strong> pada kartu
-              atribut). Masukkan nama atribut dan pilih salah satu dari 4 kelompok: <code>PERSPECTIVE</code> (Balanced
-              Scorecard), <code>CATEGORY</code> (Kategori Tugas), <code>PRIORITY</code> (Prioritas Direksi), atau
-              <code>MITIGATION_TAG</code> (Quick-Tag Gerbang Merah).
-            </p>
+            <h4>Buka Tab Keamanan &amp; OTP</h4>
+            <p>Isi kolom <strong>Email Baru</strong> + <strong>Kata Sandi Saat Ini</strong> (atau <strong>Kata Sandi Lama</strong> + <strong>Kata Sandi Baru</strong>).</p>
           </div>
         </div>
-
         <div class="step-block">
-          <div class="step-num-badge primary">02</div>
+          <div class="step-num-badge">02</div>
           <div class="step-content">
-            <h4>Sinkronisasi Color Picker, Input Kode `#RRGGBB` &amp; Live Preview Kontras</h4>
+            <h4>Kirim &amp; Verifikasi Kode OTP 6-Digit</h4>
             <p>
-              Pilih warna menggunakan <em>Visual Color Picker</em>, klik salah satu dari 10 tombol <strong>Preset
-              Cepat</strong>, atau ketik kode HEX 6-digit secara langsung (misalnya <code>#24C9FB</code> atau
-              <code>#F68400</code>). Kotak <strong>Live Preview</strong> otomatis menghitung luminansi relatif WCAG
-              dan memperbarui warna lencana di seluruh tabel, filter dashboard, dan kartu eskalasi.
+              Klik <strong>Kirim OTP ke Email Baru</strong> / <strong>Kirim OTP ke Email Akun</strong>, masukkan <strong>6-digit kode OTP</strong> ke kotak <code>000000</code>,
+              lalu klik <strong>Verifikasi &amp; Ubah Email</strong> atau <strong>Verifikasi &amp; Ubah Sandi</strong>.
+              <em>Demi keamanan, mengubah kata sandi akan otomatis mencabut sesi login lama.</em>
             </p>
           </div>
         </div>
       </div>
 
-      <div class="callout callout-tip">
-        <div class="callout-head">Proteksi Integritas Relasi Atribut Aktif</div>
-        <p>
-          Sistem melindungi integritas data Kamus KPI: atribut yang sedang terpasang pada satu atau lebih KPI aktif
-          (ditampilkan pada indikator <code>Digunakan: N KPI</code>) tidak dapat dihapus secara tidak sengaja sebelum
-          relasinya dilepas terlebih dahulu dari KPI terkait.
-        </p>
+      <h3>6.2 Mengatur Tema &amp; Preferensi</h3>
+      <div class="feature-grid-2">
+        <div class="feature-card">
+          <h4>Tampilan &amp; Kaca</h4>
+          <p>Pilih antara <strong>Mode Terang</strong> dan <strong>Mode Malam (Dark Mode)</strong> sesuai kenyamanan mata Anda.</p>
+        </div>
+        <div class="feature-card">
+          <h4>Preferensi &amp; Data</h4>
+          <p>Atur mode tampilan default saat membuka dashboard (<strong>Bulan Ini</strong> vs <strong>YTD</strong>), konfirmasi pindah halaman saat ada input belum disimpan, serta sinkronisasi antrean offline jika koneksi sempat terputus.</p>
+        </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- BAB 07: PENGATURAN AKUN, OTP EMAIL, KACA & BACKUP MANDIRI           -->
+    <!-- BAB 07: PEMECAHAN MASALAH CEPAT (TROUBLESHOOTING)                    -->
     <!-- =================================================================== -->
     <section class="chapter chapter-break">
       <div class="chapter-header">
         <span class="chapter-badge">BAB 07</span>
-        <h2 class="chapter-title">Pengaturan Akun, Verifikasi OTP, Personalisasi &amp; Backup</h2>
-      </div>
-
-      <p>
-        Klik kartu profil pengguna di bagian atas sidebar kiri untuk membuka jendela <strong>Pengaturan Akun &amp;
-        Ruang Kerja</strong> yang memiliki 5 cabang pengaturan mandiri serta tombol <strong>Keluar / Ganti Akun</strong>.
-      </p>
-
-      <div class="manual-figure">
-        <div class="figure-bar">
-          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
-          <span>Modal Pengaturan Akun &amp; Ruang Kerja (5 Cabang Navigasi Mandiri)</span>
-        </div>
-        <img src="screenshots/10-account-settings-otp.png" alt="Modal Pengaturan Akun dan Ruang Kerja RAHMA" />
+        <h2 class="chapter-title">Pemecahan Masalah Cepat (Troubleshooting)</h2>
       </div>
 
       <table class="spec-table">
         <thead>
           <tr>
-            <th style="width:24%">Cabang Menu</th>
-            <th>Fitur &amp; Panduan Penggunaan</th>
+            <th style="width: 26%;">Kendala</th>
+            <th style="width: 34%;">Penyebab Umum</th>
+            <th>Solusi</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><strong>1. Profil &amp; Avatar</strong></td>
-            <td>Unggah foto avatar kustom dari komputer (tersimpan per akun), perbarui nama lengkap dan jabatan, serta tinjau ringkasan hak akses RBAC sesi aktif.</td>
+            <td><strong>Tombol Simpan Data gagal (<code>HTTP 422</code>)</strong></td>
+            <td>Capaian KPI berada di bawah <code>85%</code>, tetapi 3 kolom mitigasi PICA masih kosong atau terlalu singkat.</td>
+            <td>Lengkapi <strong>Problem Identification</strong>, <strong>Corrective Action</strong>, <strong>Need Support</strong>, serta <strong>PIC</strong> &amp; <strong>Due Date</strong>, lalu klik <strong>Simpan Data</strong> kembali (atau pilih <strong>Simpan Draft</strong> sementara).</td>
           </tr>
           <tr>
-            <td><strong>2. Keamanan &amp; OTP</strong></td>
-            <td>Ubah email korporasi atau kata sandi dengan pengamanan <strong>Kode OTP 6-Digit</strong> (berlaku 5 menit). Klik <em>Kirim OTP</em>, masukkan kode 6-digit yang diterbitkan, lalu klik <em>Verifikasi</em>.</td>
+            <td><strong>Muncul pesan Akses Ditolak (<code>403</code>)</strong></td>
+            <td>Akun <code>DIV_LEADER</code> mencoba mengubah KPI milik divisi lain, atau akun <code>EXECUTIVE</code> mencoba mengubah data.</td>
+            <td>Gunakan akun divisi terkait atau login sebagai <code>CPMD_ADMIN</code>.</td>
           </tr>
           <tr>
-            <td><strong>3. Tampilan &amp; Kaca</strong></td>
-            <td>Pilih 10 tema latar belakang (5 fotografi lanskap <em>Magnifik 2400p</em> &amp; 5 gradien arsitektural), unggah wallpaper dari PC, dan atur intensitas kaca buram (<em>Jernih</em>, <em>Seimbang</em>, atau <em>Fokus Pekat</em>).</td>
+            <td><strong>Hanya 3 divisi (<code>DS</code>, <code>PS</code>, <code>MS</code>) yang tampil</strong></td>
+            <td>Sistem berjalan pada konfigurasi <strong>Fase 1</strong> (<code>RAHMA_ROLLOUT_PHASE=1</code>).</td>
+            <td>Perilaku ini sesuai rancangan Fase 1. Untuk membuka seluruh divisi, ubah <code>RAHMA_ROLLOUT_PHASE</code> di <code>.env</code> ke fase selanjutnya dan restart server.</td>
           </tr>
           <tr>
-            <td><strong>4. Preferensi &amp; Data</strong></td>
-            <td>Atur tema default (Mode Terang / Mode Malam), mode kalkulasi awal (<code>MONTHLY</code> / <code>YTD</code>), konfirmasi perpindahan menu saat ada ketikan belum disimpan, toggle <strong>Tampilkan Semua Fitur (Mode Penuh)</strong> untuk membuka fitur Fase 2 &amp; Fase 3 lebih awal, serta sinkronisasi antrean offline.</td>
-          </tr>
-          <tr>
-            <td><strong>5. Tentang Rahma &amp; Backup JSON</strong></td>
-            <td>Melihat informasi build sistem. Untuk mencadangkan seluruh isi basis data PostgreSQL secara mandiri, klik tombol <strong>Backup Data Mandiri (.JSON)</strong> di bagian bawah sidebar kiri.</td>
+            <td><strong>Hasil cetak PDF terpotong atau warna hilang</strong></td>
+            <td>Pengaturan dialog cetak browser belum menggunakan A4 Landscape / Background Graphics.</td>
+            <td>Pilih <strong>Paper size: A4</strong>, <strong>Layout: Landscape</strong>, dan centang <strong>Background graphics</strong> pada jendela Print browser.</td>
           </tr>
         </tbody>
       </table>
 
-      <div class="callout callout-tip">
-        <div class="callout-head">Panduan Cepat Interaktif (Quick Tutorial) &amp; Rilis Bertahap (Phased Rollout)</div>
-        <p>
-          Saat masuk ke <code>/app</code> untuk pertama kali pada setiap fase, sistem otomatis menampilkan
-          <strong>Panduan Cepat Interaktif</strong> sesuai peran Anda (<code>CPMD_ADMIN</code>, <code>DIV_LEADER</code>,
-          atau <code>EXECUTIVE</code>). Anda dapat memutar ulang tur ini kapan saja melalui tombol <strong>Panduan
-          Cepat</strong> di bilah atas atau membuka <code>/app?reset=1</code> (navigasi keyboard: <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> dan <kbd>Esc</kbd>).
-          Pada <strong>Fase 1</strong>, antarmuka menggunakan <strong>Light Mode &amp; Night-Comfort Dark Mode</strong> yang bersih dengan warna atribut standar terkunci
-          (<span class="pill pill-blue">1. Finance</span>, <span class="pill pill-blue">2. Customer</span>, <span class="pill pill-blue">3. Internal Process</span>, <span class="pill pill-blue">4. Learning &amp; Growth</span>).
-          Fitur Fase 2 dapat dicoba melalui tombol <strong>Preview Fitur Fase Selanjutnya</strong>, sedangkan fitur Fase 3 tetap terkunci hingga Fase 2 diimplementasikan.
-        </p>
-      </div>
-
-      <div class="callout callout-note">
-        <div class="callout-head">Standar Visual Popup Notifikasi (Toast) &amp; Pintasan Keyboard</div>
-        <p>
-          Seluruh notifikasi informasi sistem ditampilkan menggunakan popup berlatar <span class="pill pill-dark">Hitam
-          Pekat (#0A0A0A) Tulisan Putih</span> tanpa aksen hijau agar seragam di Mode Terang maupun Mode Malam,
-          sedangkan peringatan validasi ditampilkan dalam warna <span class="pill pill-red">Merah (#DC2626) Tulisan
-          Putih</span>. Gunakan <kbd>Tab</kbd> / <kbd>Enter</kbd> untuk navigasi baris input spreadsheet dan
-          <kbd>Esc</kbd> untuk menutup seluruh jendela modal.
-        </p>
-      </div>
-
       <footer class="manual-footer-credit">
-        <span>RAHMA Standalone KPI System v1.0 &mdash; PT Global Service Indonesia (GSI)</span>
-        <span>Divisi Corporate Planning &amp; Management Development (CPMD) &bull; 2026</span>
+        <span>RAHMA &mdash; Real-time Analytical Hub for Management &amp; Accountability</span>
+        <span>PT Global Service Indonesia (GSI) &bull; Disinkronkan dengan USER-MANUAL-RAHMA.md</span>
       </footer>
     </section>
   </main>
