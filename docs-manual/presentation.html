@@ -4,12 +4,31 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Presentasi Program RAHMA — PT Global Service Indonesia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     @font-face {
-      font-family: "FigtreeLocal";
-      src: url("../public/fonts/Figtree-VariableFont_wght.ttf") format("truetype");
-      font-weight: 100 900;
+      font-family: "Bricolage Grotesque";
+      src: url("../public/fonts/BricolageGrotesque.ttf") format("truetype");
+      font-weight: 200 800;
       font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Figtree";
+      src: url("../public/fonts/Figtree-VariableFont_wght.ttf") format("truetype");
+      font-weight: 300 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Figtree";
+      src: url("../public/fonts/Figtree-Italic-VariableFont_wght.ttf") format("truetype");
+      font-weight: 300 900;
+      font-style: italic;
       font-display: swap;
     }
 
@@ -19,23 +38,29 @@
       --ice: #bae7ff;
       --amber: #ffca05;
       --ink: #0f172a;
-      --ink-muted: #475569;
+      --ink-muted: #334155;
       --surface: #ffffff;
       --surface-soft: #f1f7fb;
       --border: rgba(20, 91, 127, 0.16);
 
-      --font-display: "FigtreeLocal", "Segoe UI", system-ui, sans-serif;
-      --font-body: "FigtreeLocal", "Segoe UI", system-ui, sans-serif;
+      --font-display: "Bricolage Grotesque", "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-body: "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-code: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+      /* Penpot / Web Standard Squircle Roundness */
+      --radius-board: 20px;
+      --radius-ui: 15px;
+      --radius-track: 10px;
 
       /* Viewport-fitting mandatory variables */
-      --title-size: clamp(1.75rem, 4.4vw, 3.6rem);
-      --h2-size: clamp(1.35rem, 3vw, 2.35rem);
-      --h3-size: clamp(1rem, 1.8vw, 1.35rem);
-      --body-size: clamp(0.82rem, 1.35vw, 1.08rem);
-      --small-size: clamp(0.7rem, 1vw, 0.88rem);
-      --slide-padding: clamp(1.25rem, 4vw, 3.5rem);
-      --content-gap: clamp(0.65rem, 1.8vw, 1.75rem);
-      --element-gap: clamp(0.35rem, 1vw, 0.9rem);
+      --title-size: clamp(1.8rem, 4.4vw, 3.55rem);
+      --h2-size: clamp(1.35rem, 2.9vw, 2.3rem);
+      --h3-size: clamp(1.02rem, 1.75vw, 1.32rem);
+      --body-size: clamp(0.84rem, 1.32vw, 1.06rem);
+      --small-size: clamp(0.72rem, 0.98vw, 0.86rem);
+      --slide-padding: clamp(1.5rem, 4.5vw, 4rem);
+      --content-gap: clamp(0.8rem, 2vw, 1.85rem);
+      --element-gap: clamp(0.45rem, 1.1vw, 0.95rem);
     }
 
     *, *::before, *::after {
@@ -175,9 +200,9 @@
       align-items: center;
       gap: 0.85rem;
       background: rgba(255, 255, 255, 0.94);
-      padding: 0.45rem 0.95rem;
-      border-radius: 999px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+      padding: 0.45rem 1rem;
+      border-radius: var(--radius-ui);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
 
     .brand-logos img {
@@ -196,12 +221,13 @@
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
+      font-family: var(--font-body);
       font-size: var(--small-size);
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      padding: 0.35rem 0.85rem;
-      border-radius: 999px;
+      padding: 0.38rem 0.9rem;
+      border-radius: var(--radius-track);
       width: fit-content;
     }
 
@@ -226,54 +252,57 @@
       font-family: var(--font-display);
       font-size: var(--title-size);
       font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: -0.025em;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
     }
 
     h2 {
       font-family: var(--font-display);
       font-size: var(--h2-size);
-      font-weight: 800;
-      line-height: 1.18;
-      letter-spacing: -0.02em;
+      font-weight: 700;
+      line-height: 1.16;
+      letter-spacing: -0.022em;
     }
 
     h3 {
-      font-family: var(--font-display);
+      font-family: var(--font-body);
       font-size: var(--h3-size);
       font-weight: 700;
-      line-height: 1.25;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
     }
 
     .lead {
-      font-size: clamp(0.95rem, 1.7vw, 1.3rem);
-      line-height: 1.5;
+      font-family: var(--font-body);
+      font-size: clamp(0.95rem, 1.65vw, 1.24rem);
+      line-height: 1.58;
       max-width: 68ch;
-      opacity: 0.92;
+      opacity: 0.93;
     }
 
-    /* Cards */
+    /* Cards (Squircle 20px) */
     .slide-card {
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.92);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: clamp(0.9rem, 1.8vw, 1.45rem);
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+      border-radius: var(--radius-board);
+      padding: clamp(1.15rem, 2.2vw, 1.75rem);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.95);
       display: flex;
       flex-direction: column;
-      gap: 0.45rem;
+      gap: clamp(0.45rem, 1vw, 0.7rem);
     }
 
     .slide--dark .slide-card {
-      background: rgba(255, 255, 255, 0.07);
-      border-color: rgba(186, 231, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(186, 231, 255, 0.24);
       color: #f8fafc;
-      box-shadow: none;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
 
     .slide-card p {
+      font-family: var(--font-body);
       font-size: var(--body-size);
-      line-height: 1.45;
+      line-height: 1.56;
       color: var(--ink-muted);
     }
 
@@ -282,52 +311,57 @@
     }
 
     .card-num {
+      font-family: var(--font-code);
       font-size: var(--small-size);
-      font-weight: 800;
+      font-weight: 700;
       color: var(--cerulean);
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
     }
 
     .slide--dark .card-num {
       color: var(--amber);
     }
 
-    /* Two-column split for screenshot slides */
+    /* Two-column split for screenshot slides: Text Left, Compact Window Right */
     .split {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-      gap: clamp(1rem, 2.5vw, 2.5rem);
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: clamp(1rem, 2.4vw, 2.25rem);
       align-items: center;
     }
 
     .shot-frame {
-      border-radius: 14px;
+      border-radius: var(--radius-board);
       overflow: hidden;
       border: 1px solid var(--border);
       background: #ffffff;
-      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+      width: 100%;
+      max-width: 100%;
+      align-self: center;
     }
 
     .slide--dark .shot-frame {
       border-color: rgba(186, 231, 255, 0.28);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
     }
 
     .shot-bar {
       display: flex;
       align-items: center;
       gap: 0.4rem;
-      padding: 0.45rem 0.75rem;
+      padding: 0.42rem 0.78rem;
       background: #f1f5f9;
       border-bottom: 1px solid #e2e8f0;
-      font-size: clamp(0.62rem, 0.85vw, 0.75rem);
-      font-weight: 700;
+      font-family: var(--font-code);
+      font-size: clamp(0.6rem, 0.8vw, 0.72rem);
+      font-weight: 600;
       color: #475569;
     }
 
     .shot-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: #cbd5e1;
     }
@@ -336,32 +370,35 @@
       display: block;
       width: 100%;
       height: auto;
-      max-height: min(52vh, 430px);
-      object-fit: cover;
-      object-position: top center;
+      max-height: min(52vh, 410px);
+      object-fit: contain;
+      object-position: center;
+      background: #f8fafc;
     }
 
     .bullet-item {
       display: flex;
       align-items: flex-start;
-      gap: 0.65rem;
+      gap: 0.78rem;
+      font-family: var(--font-body);
       font-size: var(--body-size);
-      line-height: 1.45;
+      line-height: 1.56;
     }
 
     .bullet-mark {
       flex-shrink: 0;
-      width: 1.35em;
-      height: 1.35em;
-      border-radius: 6px;
+      width: 1.45em;
+      height: 1.45em;
+      border-radius: var(--radius-track);
       background: var(--cerulean);
       color: #ffffff;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      font-family: var(--font-code);
       font-size: 0.78em;
-      font-weight: 800;
-      margin-top: 0.15em;
+      font-weight: 700;
+      margin-top: 0.12em;
     }
 
     .slide--dark .bullet-mark {
@@ -378,11 +415,13 @@
     .stat-box {
       background: rgba(255, 255, 255, 0.1);
       border: 1px solid rgba(186, 231, 255, 0.25);
-      border-radius: 14px;
-      padding: clamp(0.75rem, 1.4vw, 1.15rem);
+      border-radius: var(--radius-ui);
+      padding: clamp(0.85rem, 1.5vw, 1.25rem);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
 
     .stat-val {
+      font-family: var(--font-display);
       font-size: clamp(1.35rem, 2.8vw, 2.2rem);
       font-weight: 800;
       color: var(--amber);
@@ -391,11 +430,11 @@
 
     .stat-lbl {
       font-size: var(--small-size);
-      opacity: 0.9;
-      margin-top: 0.25rem;
+      opacity: 0.92;
+      margin-top: 0.3rem;
     }
 
-    /* Navigation HUD */
+    /* Navigation HUD (Squircle 15px / 10px) */
     .nav-dots {
       position: fixed;
       right: clamp(0.6rem, 1.5vw, 1.25rem);
@@ -410,7 +449,7 @@
     .nav-dot {
       width: 9px;
       height: 9px;
-      border-radius: 999px;
+      border-radius: 4px;
       border: 1.5px solid rgba(255, 255, 255, 0.75);
       background: rgba(20, 91, 127, 0.35);
       cursor: pointer;
@@ -430,12 +469,13 @@
       display: flex;
       align-items: center;
       gap: 0.45rem;
-      background: rgba(15, 23, 42, 0.82);
+      background: rgba(15, 23, 42, 0.84);
       color: #ffffff;
-      padding: 0.35rem 0.65rem;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      backdrop-filter: blur(8px);
+      padding: 0.38rem 0.7rem;
+      border-radius: var(--radius-ui);
+      font-family: var(--font-code);
+      font-size: 0.76rem;
+      backdrop-filter: blur(10px);
       z-index: 50;
     }
 
@@ -443,8 +483,9 @@
       background: transparent;
       border: 1px solid rgba(255, 255, 255, 0.25);
       color: #ffffff;
-      border-radius: 999px;
-      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-track);
+      padding: 0.22rem 0.62rem;
+      font-family: var(--font-body);
       font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
@@ -529,9 +570,65 @@
     }
 
     @media print {
-      @page { size: A4 landscape; margin: 0; }
-      html { scroll-snap-type: none; }
-      .slide { page-break-after: always; break-after: page; height: 100vh; }
+      @page { size: 13.333in 7.5in; margin: 0; }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        scroll-snap-type: none !important;
+        background: transparent !important;
+      }
+      .slide {
+        width: 13.333in !important;
+        height: 7.5in !important;
+        min-height: 7.5in !important;
+        max-height: 7.5in !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .slide-content {
+        max-width: 100% !important;
+        padding: 0.85in 1.05in !important;
+        gap: 0.34in !important;
+      }
+      .split {
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr) !important;
+        gap: 0.55in !important;
+      }
+      .grid {
+        gap: 0.34in !important;
+      }
+      .slide-card {
+        padding: 0.32in 0.3in !important;
+        gap: 0.14in !important;
+      }
+      .stat-strip {
+        gap: 0.3in !important;
+      }
+      .stat-box {
+        padding: 0.26in 0.28in !important;
+      }
+      .shot-frame img {
+        max-height: 4.25in !important;
+        width: 100% !important;
+        height: auto !important;
+        object-fit: contain !important;
+      }
+      .slide:last-of-type {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      .anim {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+      }
       .nav-dots, .presenter-hud { display: none !important; }
     }
   </style>
@@ -628,17 +725,17 @@
     </div>
   </section>
 
-  <!-- SLIDE 4: HALAMAN DEPAN & SIMULATOR -->
+  <!-- SLIDE 4: HALAMAN DEPAN -->
   <section class="slide" data-slide="3">
     <div class="slide-content">
       <div class="split">
         <div>
           <span class="eyebrow eyebrow--cerulean anim">03 &bull; HALAMAN DEPAN</span>
-          <h2 class="anim anim-d1" style="margin-top:0.5rem;">Mudah Dipahami &amp; Dapat Dicoba Sebelum Login</h2>
+          <h2 class="anim anim-d1" style="margin-top:0.5rem;">Mudah Dipahami Oleh Semua Jajaran Tim</h2>
           <ul class="bullet-list anim anim-d2" style="margin-top:0.75rem;">
-            <li class="bullet-item"><span class="bullet-mark">1</span><span>Menjelaskan manfaat RAHMA dengan bahasa non-teknis bagi seluruh jajaran tim.</span></li>
-            <li class="bullet-item"><span class="bullet-mark">2</span><span>Tersedia <strong>3 Simulator Interaktif</strong>: Grafik Bulan Ini/YTD, Pengingat Solusi &lt; 85%, dan Pembagian Hak Akses.</span></li>
-            <li class="bullet-item"><span class="bullet-mark">3</span><span>Mendukung <strong>Mode Terang</strong> &amp; <strong>Mode Malam</strong> sejak halaman utama.</span></li>
+            <li class="bullet-item"><span class="bullet-mark">1</span><span>Menjelaskan manfaat utama RAHMA dengan bahasa non-teknis tanpa istilah rumit.</span></li>
+            <li class="bullet-item"><span class="bullet-mark">2</span><span>Navigasi ringkas menuju ringkasan <strong>Platform</strong>, <strong>Alur Kerja</strong> 3 langkah, dan <strong>FAQ</strong>.</span></li>
+            <li class="bullet-item"><span class="bullet-mark">3</span><span>Mendukung pergantian <strong>Mode Terang</strong> &amp; <strong>Mode Malam</strong> sejak halaman utama.</span></li>
           </ul>
         </div>
         <div class="shot-frame anim anim-d2">
@@ -649,38 +746,101 @@
     </div>
   </section>
 
-  <!-- SLIDE 5: EXECUTIVE DASHBOARD -->
+  <!-- SLIDE 5: SIMULATOR INTERAKTIF -->
   <section class="slide slide--ice" data-slide="4">
     <div class="slide-content">
       <div class="split">
-        <div class="shot-frame anim">
-          <div class="shot-bar"><span class="shot-dot"></span><span class="shot-dot"></span><span class="shot-dot"></span><span>Executive Performance Dashboard</span></div>
-          <img src="../docs/screenshots/04-dashboard-executive-light.png" alt="Executive Performance Dashboard" />
-        </div>
         <div>
-          <span class="eyebrow eyebrow--cerulean anim">04 &bull; EXECUTIVE DASHBOARD</span>
-          <h2 class="anim anim-d1" style="margin-top:0.5rem;">Pantau Kesehatan Perusahaan Sekilas Pandang</h2>
+          <span class="eyebrow eyebrow--cerulean anim">04 &bull; SIMULATOR INTERAKTIF</span>
+          <h2 class="anim anim-d1" style="margin-top:0.5rem;">Coba Langsung Cara Kerja RAHMA Sebelum Login</h2>
           <ul class="bullet-list anim anim-d2" style="margin-top:0.75rem;">
-            <li class="bullet-item"><span class="bullet-mark">1</span><span><strong>Speedometer Skor Korporat</strong> dengan zona warna Hijau, Kuning, dan Merah.</span></li>
-            <li class="bullet-item"><span class="bullet-mark">2</span><span><strong>Kartu Mini Divisi (DS, PS, MS)</strong> menampilkan capaian, status bobot, dan tombol Detail.</span></li>
-            <li class="bullet-item"><span class="bullet-mark">3</span><span><strong>Tombol Fokus Merah</strong> menyorot hanya KPI kritis saat rapat Direksi berlangsung.</span></li>
+            <li class="bullet-item"><span class="bullet-mark">1</span><span><strong>Grafik Kinerja &amp; Akumulasi Otomatis</strong>: Uji pergantian <em>Bulan Ini / YTD</em> serta reaksi jarum speedometer.</span></li>
+            <li class="bullet-item"><span class="bullet-mark">2</span><span><strong>Pengingat Solusi &lt; 85%</strong>: Geser penggeser realisasi ke bawah 85% untuk melihat gerbang wajib solusi aktif otomatis.</span></li>
+            <li class="bullet-item"><span class="bullet-mark">3</span><span><strong>Simulasi Hak Akses &amp; Offline</strong>: Lihat perbedaan wewenang <em>CPMD / Leader / BOD</em> serta antrean offline.</span></li>
           </ul>
+        </div>
+        <div class="shot-frame anim anim-d2">
+          <div class="shot-bar"><span class="shot-dot"></span><span class="shot-dot"></span><span class="shot-dot"></span><span>Simulator Fitur Platform RAHMA</span></div>
+          <img src="../docs/screenshots/02-homepage-platform.png" alt="Simulator Fitur Platform RAHMA" />
         </div>
       </div>
     </div>
   </section>
 
-  <!-- SLIDE 6: DETAIL DRAWER & PDF A4 -->
+  <!-- SLIDE 6: LOGIN PRODUKSI -->
   <section class="slide" data-slide="5">
     <div class="slide-content">
       <div class="split">
         <div>
-          <span class="eyebrow eyebrow--cerulean anim">05 &bull; ANALITIK &amp; CETAK A4</span>
+          <span class="eyebrow eyebrow--cerulean anim">05 &bull; AKSES &amp; LOGIN PRODUKSI</span>
+          <h2 class="anim anim-d1" style="margin-top:0.5rem;">Gerbang Masuk Resmi Korporat</h2>
+          <ul class="bullet-list anim anim-d2" style="margin-top:0.75rem;">
+            <li class="bullet-item"><span class="bullet-mark">1</span><span>Login menggunakan <strong>Email Korporat (@gsi.co.id)</strong> dan kata sandi yang didaftarkan oleh <strong>CPMD Admin</strong>.</span></li>
+            <li class="bullet-item"><span class="bullet-mark">2</span><span>Pada mode produksi, tombol <strong>Demo</strong> &amp; <strong>Daftar Mandiri</strong> dinonaktifkan otomatis demi keamanan.</span></li>
+            <li class="bullet-item"><span class="bullet-mark">3</span><span>Sesi dilindungi cookie terenkripsi dan isolasi data otomatis per divisi.</span></li>
+          </ul>
+        </div>
+        <div class="shot-frame anim anim-d2">
+          <div class="shot-bar"><span class="shot-dot"></span><span class="shot-dot"></span><span class="shot-dot"></span><span>Halaman Login RAHMA</span></div>
+          <img src="../docs/screenshots/03-login-page.png" alt="Halaman Login RAHMA" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: EXECUTIVE DASHBOARD -->
+  <section class="slide slide--ice" data-slide="6">
+    <div class="slide-content">
+      <div class="split">
+        <div>
+          <span class="eyebrow eyebrow--cerulean anim">06 &bull; EXECUTIVE DASHBOARD</span>
+          <h2 class="anim anim-d1" style="margin-top:0.5rem;">Pantau Kesehatan Perusahaan Sekilas Pandang</h2>
+          <ul class="bullet-list anim anim-d2" style="margin-top:0.75rem;">
+            <li class="bullet-item"><span class="bullet-mark">1</span><span><strong>Speedometer Skor Korporat</strong> dengan zona warna Hijau (&ge; 100%), Kuning (85%&ndash;99,9%), dan Merah (&lt; 85%).</span></li>
+            <li class="bullet-item"><span class="bullet-mark">2</span><span><strong>Kartu Mini Divisi (DS, PS, MS)</strong> menampilkan capaian, status bobot, dan tombol Detail.</span></li>
+            <li class="bullet-item"><span class="bullet-mark">3</span><span><strong>Tombol Fokus Merah</strong> menyorot hanya KPI kritis saat rapat Direksi berlangsung.</span></li>
+          </ul>
+        </div>
+        <div class="shot-frame anim anim-d2">
+          <div class="shot-bar"><span class="shot-dot"></span><span class="shot-dot"></span><span class="shot-dot"></span><span>Executive Performance Dashboard</span></div>
+          <img src="../docs/screenshots/04-dashboard-executive-light.png" alt="Executive Performance Dashboard" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: NIGHT-COMFORT DARK MODE -->
+  <section class="slide slide--dark" data-slide="7">
+    <div class="slide-content">
+      <div class="split">
+        <div>
+          <span class="eyebrow eyebrow--ice anim">07 &bull; MODE MALAM</span>
+          <h2 class="anim anim-d1" style="margin-top:0.5rem;">Night-Comfort Dark Mode dengan Kontras 2-Tier</h2>
+          <ul class="bullet-list anim anim-d2" style="margin-top:0.75rem;">
+            <li class="bullet-item"><span class="bullet-mark">1</span><span>Dirancang agar tetap nyaman dibaca saat lembur atau rapat malam tanpa silau berlebih.</span></li>
+            <li class="bullet-item"><span class="bullet-mark">2</span><span>Menggunakan hierarki kontras 2-tier yang menjaga keterbacaan angka KPI, grafik, dan status warna.</span></li>
+            <li class="bullet-item"><span class="bullet-mark">3</span><span>Dapat diaktifkan instan melalui tombol <strong>Mode Malam</strong> di bilah atas atau Pengaturan Akun.</span></li>
+          </ul>
+        </div>
+        <div class="shot-frame anim anim-d2">
+          <div class="shot-bar"><span class="shot-dot"></span><span class="shot-dot"></span><span class="shot-dot"></span><span>Executive Dashboard &mdash; Mode Malam</span></div>
+          <img src="../docs/screenshots/05-dashboard-executive-dark.png" alt="Executive Performance Dashboard Mode Malam" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: DETAIL DRAWER & PDF A4 -->
+  <section class="slide" data-slide="8">
+    <div class="slide-content">
+      <div class="split">
+        <div>
+          <span class="eyebrow eyebrow--cerulean anim">08 &bull; ANALITIK &amp; CETAK A4</span>
           <h2 class="anim anim-d1" style="margin-top:0.5rem;">Laci Rincian 12 Bulan &amp; PDF Eksekutif</h2>
           <ul class="bullet-list anim anim-d2" style="margin-top:0.75rem;">
             <li class="bullet-item"><span class="bullet-mark">1</span><span>Klik baris KPI mana saja di Heatmap untuk membuka <strong>Tren 12 Bulan</strong> &amp; delta bulan lalu (MoM).</span></li>
             <li class="bullet-item"><span class="bullet-mark">2</span><span>Dokumen mitigasi PICA langsung terlihat di dalam laci rincian KPI.</span></li>
-            <li class="bullet-item"><span class="bullet-mark">3</span><span>Cetak laporan <strong>PDF A4 Landscape</strong> dengan pemisahan halaman otomatis per bagian.</span></li>
+            <li class="bullet-item"><span class="bullet-mark">3</span><span>Cetak laporan <strong>PDF A4 Landscape</strong> dengan pemisahan halaman otomatis per bagian tanpa terpotong.</span></li>
           </ul>
         </div>
         <div class="shot-frame anim anim-d2">
@@ -691,16 +851,12 @@
     </div>
   </section>
 
-  <!-- SLIDE 7: INPUT KPI & GERBANG PICA -->
-  <section class="slide slide--dark" data-slide="6">
+  <!-- SLIDE 10: INPUT KPI & GERBANG PICA -->
+  <section class="slide slide--dark" data-slide="9">
     <div class="slide-content">
       <div class="split">
-        <div class="shot-frame anim">
-          <div class="shot-bar"><span class="shot-dot"></span><span class="shot-dot"></span><span class="shot-dot"></span><span>Input KPI &amp; Gerbang Mitigasi PICA</span></div>
-          <img src="../docs/screenshots/07-input-kpi-mitigation.png" alt="Input KPI dan Gerbang Mitigasi PICA" />
-        </div>
         <div>
-          <span class="eyebrow eyebrow--ice anim">06 &bull; ALUR DIVISION LEADER</span>
+          <span class="eyebrow eyebrow--ice anim">09 &bull; ALUR DIVISION LEADER</span>
           <h2 class="anim anim-d1" style="margin-top:0.5rem;">Input Cepat, Smart Excel, &amp; Gerbang PICA &lt; 85%</h2>
           <ul class="bullet-list anim anim-d2" style="margin-top:0.75rem;">
             <li class="bullet-item"><span class="bullet-mark">1</span><span><strong>Inline Spreadsheet</strong> &amp; impor massal <strong>Smart Excel (.xlsx)</strong> dengan <em>Dry-Run Validation</em>.</span></li>
@@ -708,16 +864,20 @@
             <li class="bullet-item"><span class="bullet-mark">3</span><span>Tiket PICA yang belum selesai otomatis dipantau lintas bulan hingga berstatus <strong>Closed</strong>.</span></li>
           </ul>
         </div>
+        <div class="shot-frame anim anim-d2">
+          <div class="shot-bar"><span class="shot-dot"></span><span class="shot-dot"></span><span class="shot-dot"></span><span>Input KPI &amp; Gerbang Mitigasi PICA</span></div>
+          <img src="../docs/screenshots/07-input-kpi-mitigation.png" alt="Input KPI dan Gerbang Mitigasi PICA" />
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- SLIDE 8: CPMD HUB & VALIDASI BOBOT -->
-  <section class="slide slide--ice" data-slide="7">
+  <!-- SLIDE 11: CPMD HUB & VALIDASI BOBOT -->
+  <section class="slide slide--ice" data-slide="10">
     <div class="slide-content">
       <div class="split">
         <div>
-          <span class="eyebrow eyebrow--cerulean anim">07 &bull; KENDALI CPMD ADMIN</span>
+          <span class="eyebrow eyebrow--cerulean anim">10 &bull; KENDALI CPMD ADMIN</span>
           <h2 class="anim anim-d1" style="margin-top:0.5rem;">Submission Tracker, Kamus KPI, &amp; Penjaga Bobot 100%</h2>
           <ul class="bullet-list anim anim-d2" style="margin-top:0.75rem;">
             <li class="bullet-item"><span class="bullet-mark">1</span><span>Pantau kepatuhan lapor tiap divisi dan kirim <strong>Pengingat 1-Klik WhatsApp/Email</strong>.</span></li>
@@ -733,47 +893,64 @@
     </div>
   </section>
 
-  <!-- SLIDE 9: KEAMANAN PRODUKSI -->
-  <section class="slide" data-slide="8">
+  <!-- SLIDE 12: KATALOG ATRIBUT & LABEL WARNA -->
+  <section class="slide" data-slide="11">
     <div class="slide-content">
-      <span class="eyebrow eyebrow--cerulean anim">08 &bull; ARSITEKTUR &amp; KEAMANAN PRODUKSI</span>
-      <h2 class="anim anim-d1">Siap Dijalankan di Lingkungan Produksi Korporat</h2>
-      <div class="grid anim anim-d2">
-        <div class="slide-card">
-          <span class="card-num">RBAC 3 PERAN</span>
-          <h3>Isolasi Data Ketat</h3>
-          <p><code>DIV_LEADER</code> hanya dapat mengisi divisinya sendiri, <code>EXECUTIVE</code> bersifat <em>Read-Only</em>, dan <code>CPMD_ADMIN</code> mengelola tata kelola.</p>
+      <div class="split">
+        <div>
+          <span class="eyebrow eyebrow--cerulean anim">11 &bull; KATALOG ATRIBUT</span>
+          <h2 class="anim anim-d1" style="margin-top:0.5rem;">Klasifikasi Strategis &amp; Label Warna Standar</h2>
+          <ul class="bullet-list anim anim-d2" style="margin-top:0.75rem;">
+            <li class="bullet-item"><span class="bullet-mark">1</span><span>Kelompokkan KPI berdasarkan <strong>Perspektif</strong>, <strong>Kategori</strong>, <strong>Prioritas Direksi</strong>, dan <strong>Quick-Tag PICA</strong>.</span></li>
+            <li class="bullet-item"><span class="bullet-mark">2</span><span>Memantau jumlah KPI yang memakai setiap label sehingga tidak ada atribut yang terhapus sembarangan.</span></li>
+            <li class="bullet-item"><span class="bullet-mark">3</span><span>Memudahkan penyaringan indikator saat tinjauan manajemen maupun rapat komite.</span></li>
+          </ul>
         </div>
-        <div class="slide-card">
-          <span class="card-num">PRODUCTION HARDENING</span>
-          <h3>Demo &amp; Signup Terkunci</h3>
-          <p>Dengan <code>RAHMA_HIDE_DEMO_LOGIN=true</code> dan <code>RAHMA_ALLOW_PUBLIC_SIGNUP=false</code>, hanya akun korporat resmi yang dapat masuk.</p>
-        </div>
-        <div class="slide-card">
-          <span class="card-num">OTP 6-DIGIT &amp; POSTGRESQL 18</span>
-          <h3>Keamanan Akun &amp; Data</h3>
-          <p>Perubahan email/sandi diverifikasi kode OTP 6-digit dan mencabut sesi lama, ditopang basis data relasional PostgreSQL 18.</p>
+        <div class="shot-frame anim anim-d2">
+          <div class="shot-bar"><span class="shot-dot"></span><span class="shot-dot"></span><span class="shot-dot"></span><span>Katalog Atribut &amp; Label Warna</span></div>
+          <img src="../docs/screenshots/09-attributes-labels.png" alt="Katalog Atribut dan Label Warna" />
         </div>
       </div>
     </div>
   </section>
 
-  <!-- SLIDE 10: ROADMAP & GO-LIVE -->
-  <section class="slide slide--hero" data-slide="9">
+  <!-- SLIDE 13: PENGATURAN AKUN & KEAMANAN OTP -->
+  <section class="slide slide--ice" data-slide="12">
+    <div class="slide-content">
+      <div class="split">
+        <div>
+          <span class="eyebrow eyebrow--cerulean anim">12 &bull; PENGATURAN &amp; OTP 6-DIGIT</span>
+          <h2 class="anim anim-d1" style="margin-top:0.5rem;">Keamanan Akun, OTP 6-Digit, &amp; Preferensi Ruang Kerja</h2>
+          <ul class="bullet-list anim anim-d2" style="margin-top:0.75rem;">
+            <li class="bullet-item"><span class="bullet-mark">1</span><span>Ubah email korporat dan kata sandi dengan verifikasi <strong>OTP 6-Digit</strong> serta pencabutan sesi lama otomatis.</span></li>
+            <li class="bullet-item"><span class="bullet-mark">2</span><span>Atur tema default (Mode Terang / Malam) serta mode kalkulasi awal (Bulan Ini / YTD).</span></li>
+            <li class="bullet-item"><span class="bullet-mark">3</span><span>Dukungan konfirmasi perubahan belum tersimpan dan sinkronisasi antrean offline.</span></li>
+          </ul>
+        </div>
+        <div class="shot-frame anim anim-d2">
+          <div class="shot-bar"><span class="shot-dot"></span><span class="shot-dot"></span><span class="shot-dot"></span><span>Modal Pengaturan Akun &amp; Keamanan OTP</span></div>
+          <img src="../docs/screenshots/10-account-settings-otp.png" alt="Pengaturan Akun dan Keamanan OTP" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 14: KEAMANAN PRODUKSI & PETA JALAN -->
+  <section class="slide slide--hero" data-slide="13">
     <div class="bg-orb bg-orb--amber" aria-hidden="true"></div>
     <div class="slide-content">
-      <span class="eyebrow eyebrow--amber anim">09 &bull; RILIS BERTAHAP &amp; PENUTUP</span>
-      <h2 class="anim anim-d1">Peta Jalan Implementasi RAHMA di PT GSI</h2>
+      <span class="eyebrow eyebrow--amber anim">13 &bull; KESIAPAN PRODUKSI &amp; PETA JALAN</span>
+      <h2 class="anim anim-d1">Siap Produksi di PT Global Service Indonesia</h2>
       <div class="grid anim anim-d2">
         <div class="slide-card" style="background:rgba(255,255,255,0.12);border-color:rgba(255,202,5,0.55);color:#fff;">
           <span class="card-num" style="color:var(--amber);">FASE 1 &bull; AKTIF</span>
           <h3>Fondasi &amp; 3 Divisi Inti</h3>
-          <p style="color:#e2e8f0;">Peluncuran untuk divisi <strong>DS, PS, dan MS</strong> dengan dashboard eksekutif, gerbang PICA &lt; 85%, Smart Excel, dan cetak PDF A4.</p>
+          <p style="color:#e2e8f0;">Peluncuran untuk divisi <strong>DS, PS, dan MS</strong> dengan RBAC 3 peran, PostgreSQL 18, gerbang PICA &lt; 85%, Smart Excel, dan cetak PDF A4.</p>
         </div>
         <div class="slide-card" style="background:rgba(255,255,255,0.08);border-color:rgba(186,231,255,0.28);color:#fff;">
           <span class="card-num" style="color:var(--ice);">FASE 2 &bull; BERIKUTNYA</span>
           <h3>Ekspansi Divisi &amp; Analitik</h3>
-          <p style="color:#cbd5e1;">Perluasan ke seluruh departemen, pelacakan carry-over lanjutan, dan pengawasan lintas divisi.</p>
+          <p style="color:#cbd5e1;">Perluasan ke seluruh departemen perusahaan, pelacakan carry-over lanjutan, dan pengawasan lintas divisi.</p>
         </div>
         <div class="slide-card" style="background:rgba(255,255,255,0.08);border-color:rgba(186,231,255,0.28);color:#fff;">
           <span class="card-num" style="color:var(--ice);">FASE 3 &amp; 4 &bull; EKOSISTEM</span>
@@ -781,8 +958,8 @@
           <p style="color:#cbd5e1;">BOD Support Hub penuh serta jembatan data otomatis antar-aplikasi GSI Fleet (PRESTON &amp; DERBY).</p>
         </div>
       </div>
-      <p class="lead anim anim-d3" style="font-size:var(--body-size);opacity:0.88;">
-        Terima kasih &mdash; Tekan <strong>F11</strong> untuk layar penuh, panah <strong>&larr; / &rarr;</strong> untuk berpindah slide, atau <strong>Ctrl+P</strong> untuk ekspor PDF.
+      <p class="lead anim anim-d3" style="font-size:var(--body-size);opacity:0.9;">
+        Terima kasih &mdash; Seluruh dokumentasi pengguna tersedia di <code>User-Manual.pdf</code> dan dek presentasi ini di <code>rahma-ppt.pdf</code>.
       </p>
     </div>
   </section>
@@ -793,7 +970,7 @@
   <!-- Presenter HUD -->
   <div class="presenter-hud" aria-label="Kontrol Presentasi">
     <button type="button" class="hud-btn" id="prevBtn">&larr;</button>
-    <span id="slideCounter">1 / 10</span>
+    <span id="slideCounter">1 / 14</span>
     <button type="button" class="hud-btn" id="nextBtn">&rarr;</button>
     <button type="button" class="hud-btn" id="printBtn">PDF</button>
   </div>

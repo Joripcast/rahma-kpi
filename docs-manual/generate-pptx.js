@@ -134,16 +134,20 @@ function rectShape({ x, y, w, h, fill, lineColor, lineW = 12700, radius = 0, tex
   const paragraphsXml = textRuns.length
     ? textRuns.map((p) => {
         const align = p.align || 'l';
+        const linePct = p.linePct || 132000;
         const spAfter = p.spaceAfter !== undefined ? `<a:spcAft><a:spcPts val="${p.spaceAfter * 100}"/></a:spcAft>` : '';
-        const runs = (p.runs || [{ text: p.text || '', size: p.size || 16, bold: p.bold, color: p.color || '0F172A' }]).map((r) => `
+        const runs = (p.runs || [{ text: p.text || '', size: p.size || 16, bold: p.bold, color: p.color || '0F172A', isTitle: p.isTitle, mono: p.mono }]).map((r) => {
+          const typeface = r.mono ? 'IBM Plex Mono' : (r.isTitle ? 'Bricolage Grotesque' : 'Figtree');
+          return `
           <a:r>
             <a:rPr lang="id-ID" sz="${Math.round((r.size || 16) * 100)}" b="${r.bold ? '1' : '0'}" i="${r.italic ? '1' : '0'}" dirty="0">
               <a:solidFill><a:srgbClr val="${r.color || '0F172A'}"/></a:solidFill>
-              <a:latin typeface="Calibri"/>
+              <a:latin typeface="${typeface}"/>
             </a:rPr>
             <a:t>${esc(r.text)}</a:t>
-          </a:r>`).join('');
-        return `<a:p><a:pPr algn="${align}">${spAfter}</a:pPr>${runs}</a:p>`;
+          </a:r>`;
+        }).join('');
+        return `<a:p><a:pPr algn="${align}"><a:lnSpc><a:spcPct val="${linePct}"/></a:lnSpc>${spAfter}</a:pPr>${runs}</a:p>`;
       }).join('')
     : '<a:p><a:endParaRPr lang="id-ID"/></a:p>';
 
@@ -183,7 +187,7 @@ function picShape({ rId, x, y, w, h, name = 'Screenshot' }) {
     </p:blipFill>
     <p:spPr>
       <a:xfrm><a:off x="${Math.round(x)}" y="${Math.round(y)}"/><a:ext cx="${Math.round(w)}" cy="${Math.round(h)}"/></a:xfrm>
-      <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+      <a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val 4500"/></a:avLst></a:prstGeom>
       <a:ln w="19050"><a:solidFill><a:srgbClr val="CBD5E1"/></a:solidFill></a:ln>
     </p:spPr>
   </p:pic>`;
@@ -353,11 +357,11 @@ function generatePptx() {
     let shapes = '';
     const rels = [];
 
-    // Top badge
+    // Top badge (Squircle 10px proportional)
     shapes += rectShape({
-      x: 0.65 * INCH, y: 0.55 * INCH, w: 4.3 * INCH, h: 0.42 * INCH,
-      fill: badgeFill, radius: 50000, valign: 'ctr',
-      textRuns: [{ text: def.badge, size: 11, bold: true, color: badgeText }]
+      x: 0.65 * INCH, y: 0.55 * INCH, w: 4.4 * INCH, h: 0.42 * INCH,
+      fill: badgeFill, radius: 18000, valign: 'ctr',
+      textRuns: [{ runs: [{ text: def.badge, size: 10.5, bold: true, color: badgeText, mono: true }] }]
     });
 
     // Footer brand strip
@@ -373,63 +377,71 @@ function generatePptx() {
 
     if (def.type === 'cover') {
       shapes += rectShape({
-        x: 0.65 * INCH, y: 1.35 * INCH, w: 11.8 * INCH, h: 1.75 * INCH,
-        textRuns: [{ text: def.title, size: 34, bold: true, color: 'FFFFFF' }]
+        x: 0.65 * INCH, y: 1.25 * INCH, w: 11.8 * INCH, h: 1.95 * INCH,
+        padL: 0, padR: 0, padT: 0, padB: 0,
+        textRuns: [{ text: def.title, size: 29, bold: true, color: 'FFFFFF', isTitle: true, linePct: 128000 }]
       });
       shapes += rectShape({
-        x: 0.65 * INCH, y: 3.25 * INCH, w: 10.8 * INCH, h: 1.05 * INCH,
-        textRuns: [{ text: def.subtitle, size: 18, color: 'BAE7FF' }]
+        x: 0.65 * INCH, y: 3.35 * INCH, w: 10.8 * INCH, h: 1.05 * INCH,
+        padL: 0, padR: 0, padT: 0, padB: 0,
+        textRuns: [{ text: def.subtitle, size: 16.5, color: 'BAE7FF', linePct: 138000 }]
       });
       def.stats.forEach((st, i) => {
         const sx = (0.65 + i * 4.05) * INCH;
         shapes += rectShape({
-          x: sx, y: 4.75 * INCH, w: 3.8 * INCH, h: 1.45 * INCH,
-          fill: '0F4663', lineColor: '0A82BF', radius: 12000, valign: 'ctr',
+          x: sx, y: 4.72 * INCH, w: 3.8 * INCH, h: 1.5 * INCH,
+          fill: '0F4663', lineColor: '0A82BF', radius: 9000, valign: 'ctr',
+          padL: 220000, padR: 220000, padT: 160000, padB: 160000,
           textRuns: [
-            { text: st.val, size: 26, bold: true, color: 'FFCA05', spaceAfter: 6 },
-            { text: st.lbl, size: 13, color: 'FFFFFF' }
+            { text: st.val, size: 26, bold: true, color: 'FFCA05', isTitle: true, spaceAfter: 6, linePct: 112000 },
+            { text: st.lbl, size: 13, color: 'FFFFFF', linePct: 132000 }
           ]
         });
       });
     } else if (def.type === 'cards' || def.type === 'cards-dark') {
       shapes += rectShape({
-        x: 0.65 * INCH, y: 1.12 * INCH, w: 12.0 * INCH, h: 0.9 * INCH,
-        textRuns: [{ text: def.title, size: 28, bold: true, color: titleColor }]
+        x: 0.65 * INCH, y: 1.12 * INCH, w: 12.0 * INCH, h: 0.95 * INCH,
+        padL: 0, padR: 0, padT: 0, padB: 0,
+        textRuns: [{ text: def.title, size: 26, bold: true, color: titleColor, isTitle: true, linePct: 125000 }]
       });
       def.cards.forEach((c, i) => {
         const cx = (0.65 + i * 4.08) * INCH;
         shapes += rectShape({
-          x: cx, y: 2.3 * INCH, w: 3.85 * INCH, h: 4.1 * INCH,
+          x: cx, y: 2.28 * INCH, w: 3.85 * INCH, h: 4.15 * INCH,
           fill: isDark ? '184661' : 'FFFFFF',
           lineColor: isDark ? '0A82BF' : 'CBD5E1',
-          radius: 14000, valign: 't',
+          radius: 5800, valign: 't',
+          padL: 220000, padR: 220000, padT: 200000, padB: 180000,
           textRuns: [
-            { text: c.num, size: 11, bold: true, color: isDark ? 'FFCA05' : '0A82BF', spaceAfter: 8 },
-            { text: c.h, size: 18, bold: true, color: titleColor, spaceAfter: 10 },
-            { text: c.p, size: 14, color: bodyColor }
+            { runs: [{ text: c.num, size: 10, bold: true, color: isDark ? 'FFCA05' : '0A82BF', mono: true }], spaceAfter: 10 },
+            { text: c.h, size: 17.5, bold: true, color: titleColor, spaceAfter: 10, linePct: 124000 },
+            { text: c.p, size: 13.5, color: bodyColor, linePct: 136000 }
           ]
         });
       });
     } else if (def.type === 'split' || def.type === 'split-dark') {
       const textX = def.imageLeft ? 7.25 * INCH : 0.65 * INCH;
       const imgX = def.imageLeft ? 0.65 * INCH : 5.75 * INCH;
-      const textW = def.imageLeft ? 5.4 * INCH : 4.8 * INCH;
+      const textW = def.imageLeft ? 5.4 * INCH : 4.85 * INCH;
       const imgW = def.imageLeft ? 6.25 * INCH : 6.9 * INCH;
 
       shapes += rectShape({
-        x: textX, y: 1.15 * INCH, w: textW, h: 1.15 * INCH,
-        textRuns: [{ text: def.title, size: 24, bold: true, color: titleColor }]
+        x: textX, y: 1.15 * INCH, w: textW, h: 1.25 * INCH,
+        padL: 0, padR: 40000, padT: 0, padB: 0,
+        textRuns: [{ text: def.title, size: 22.5, bold: true, color: titleColor, isTitle: true, linePct: 125000 }]
       });
 
       const bulletRuns = def.bullets.map((b, bi) => ({
         text: `${bi + 1}.  ${b}`,
-        size: 14.5,
+        size: 14,
         color: bodyColor,
-        spaceAfter: 12
+        spaceAfter: 14,
+        linePct: 138000
       }));
 
       shapes += rectShape({
-        x: textX, y: 2.5 * INCH, w: textW, h: 4.0 * INCH,
+        x: textX, y: 2.52 * INCH, w: textW, h: 3.95 * INCH,
+        padL: 0, padR: 60000, padT: 40000, padB: 0,
         textRuns: bulletRuns
       });
 
@@ -584,8 +596,8 @@ function generatePptx() {
       <a:folHlink><a:srgbClr val="145B7F"/></a:folHlink>
     </a:clrScheme>
     <a:fontScheme name="RAHMA">
-      <a:majorFont><a:latin typeface="Calibri"/></a:majorFont>
-      <a:minorFont><a:latin typeface="Calibri"/></a:minorFont>
+      <a:majorFont><a:latin typeface="Bricolage Grotesque"/></a:majorFont>
+      <a:minorFont><a:latin typeface="Figtree"/></a:minorFont>
     </a:fontScheme>
     <a:fmtScheme name="RAHMA">
       <a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst>

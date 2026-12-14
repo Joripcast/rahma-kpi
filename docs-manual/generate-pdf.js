@@ -112,13 +112,18 @@ async function captureApplicationScreenshots(browser) {
   });
 
   console.log('📸 [6/10] Mengambil screenshot Laci Rincian KPI (12 Bulan)...');
-  const firstKpiBtn = await page.$('[data-detail-kpi]');
+  await page.waitForSelector('#execKpiTableContainer', { timeout: 10000 }).catch(() => {});
+  const firstKpiBtn = await page.$('[data-detail-kpi], #execKpiTableContainer tr[data-kpi-id], .btn-detail-kpi');
   if (firstKpiBtn) {
+    await firstKpiBtn.scrollIntoViewIfNeeded();
     await firstKpiBtn.click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(600);
     await page.screenshot({ path: path.join(SCREENSHOTS_DIR, '06-kpi-detail-drawer.png') });
-    await page.click('#btnCloseKpiModal');
+    const closeKpiBtn = await page.$('#btnCloseKpiModal');
+    if (closeKpiBtn) await closeKpiBtn.click();
     await page.waitForTimeout(300);
+  } else {
+    console.warn('⚠️ Trigger Laci Rincian KPI ([data-detail-kpi]) tidak ditemukan di DOM!');
   }
 
   console.log('📸 [7/10] Mengambil screenshot Menu Input KPI & Gerbang Logika Mitigasi...');
