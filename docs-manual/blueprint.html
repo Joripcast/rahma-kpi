@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blueprint Sistem RAHMA — BRD, FRD, &amp; System Flow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: "Bricolage Grotesque";
+      src: url("../public/fonts/BricolageGrotesque.ttf") format("truetype");
+      font-weight: 200 800;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Figtree";
+      src: url("../public/fonts/Figtree-VariableFont_wght.ttf") format("truetype");
+      font-weight: 300 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --navy: #145b7f;
+      --cerulean: #0a82bf;
+      --ice: #bae7ff;
+      --ice-soft: #eef8ff;
+      --amber: #ffca05;
+      --amber-soft: #fffbeb;
+      --ink-1: #0f172a;
+      --ink-2: #334155;
+      --ink-3: #64748b;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --radius-board: 20px;
+      --radius-ui: 15px;
+      --radius-track: 10px;
+      --font-title: "Bricolage Grotesque", "Figtree", sans-serif;
+      --font-body: "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-code: "IBM Plex Mono", Consolas, monospace;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 18mm 14mm 18mm 14mm;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      font-size: 9.8pt;
+      line-height: 1.56;
+      color: var(--ink-2);
+      background: #ffffff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .doc-wrap {
+      max-width: 182mm;
+      margin: 0 auto;
+    }
+
+    /* Cover Header */
+    .cover-sheet {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-board);
+      background: linear-gradient(155deg, #f4faff 0%, #ffffff 65%);
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .cover-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .cover-logos {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cover-logos img {
+      height: 26px;
+      width: auto;
+    }
+
+    .cover-logo-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+    }
+
+    .doc-tag {
+      font-family: var(--font-code);
+      font-size: 7.8pt;
+      font-weight: 700;
+      color: var(--navy);
+      background: var(--ice);
+      padding: 4px 10px;
+      border-radius: var(--radius-track);
+    }
+
+    .cover-title {
+      font-family: var(--font-title);
+      font-size: 21pt;
+      font-weight: 800;
+      color: var(--ink-1);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      margin-bottom: 8px;
+    }
+
+    .cover-subtitle {
+      font-size: 9.8pt;
+      color: var(--ink-2);
+      margin-bottom: 14px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .meta-cell {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-track);
+      padding: 8px 10px;
+    }
+
+    .meta-cell span {
+      display: block;
+      font-size: 7.4pt;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-3);
+      font-weight: 700;
+    }
+
+    .meta-cell strong {
+      display: block;
+      font-size: 8.6pt;
+      color: var(--ink-1);
+      margin-top: 2px;
+    }
+
+    /* Section Headings */
+    .section-block {
+      margin-bottom: 18px;
+    }
+
+    .page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    .sec-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      border-bottom: 2px solid var(--navy);
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .sec-badge {
+      font-family: var(--font-code);
+      font-size: 8.5pt;
+      font-weight: 700;
+      background: var(--navy);
+      color: #ffffff;
+      padding: 3px 10px;
+      border-radius: var(--radius-track);
+    }
+
+    .sec-title {
+      font-family: var(--font-title);
+      font-size: 14.5pt;
+      font-weight: 800;
+      color: var(--ink-1);
+      letter-spacing: -0.015em;
+    }
+
+    h3 {
+      font-family: var(--font-body);
+      font-size: 11pt;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 12px 0 6px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    p {
+      margin-bottom: 8px;
+    }
+
+    code {
+      font-family: var(--font-code);
+      font-size: 8.4pt;
+      background: var(--ice-soft);
+      color: var(--navy);
+      padding: 1px 5px;
+      border-radius: 5px;
+      border: 1px solid #d5ecfa;
+    }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 8px 0 12px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .info-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-ui);
+      padding: 11px 13px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .info-card h4 {
+      font-size: 9.8pt;
+      font-weight: 700;
+      color: var(--ink-1);
+      margin-bottom: 4px;
+    }
+
+    .info-card p {
+      font-size: 8.9pt;
+      margin-bottom: 0;
+      line-height: 1.48;
+    }
+
+    /* Tables */
+    table.bp-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 14px;
+      font-size: 8.6pt;
+    }
+
+    table.bp-table thead {
+      display: table-header-group;
+    }
+
+    table.bp-table tr {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    table.bp-table th {
+      background: var(--navy);
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 7px 9px;
+      border: 1px solid var(--navy);
+    }
+
+    table.bp-table td {
+      padding: 7px 9px;
+      border: 1px solid var(--border-soft);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    table.bp-table tbody tr:nth-child(even) {
+      background: #f8fbfe;
+    }
+
+    .pill {
+      display: inline-block;
+      font-family: var(--font-code);
+      font-size: 7.5pt;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .pill-navy { background: var(--navy); color: #ffffff; }
+    .pill-ice { background: var(--ice); color: var(--ink-1); }
+    .pill-amber { background: var(--amber); color: var(--ink-1); }
+
+    /* Diagram Frame */
+    .diagram-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-board);
+      background: #ffffff;
+      overflow: hidden;
+      margin: 10px 0 16px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .diagram-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 14px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border-soft);
+      font-family: var(--font-code);
+      font-size: 8pt;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .diagram-body {
+      padding: 12px;
+      background: #ffffff;
+    }
+
+    .diagram-body svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .doc-footer {
+      margin-top: 16px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 8pt;
+      color: var(--ink-3);
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+  </style>
+</head>
+<body>
+  <main class="doc-wrap">
+
+    <!-- COVER -->
+    <header class="cover-sheet">
+      <div class="cover-brand-row">
+        <div class="cover-logos">
+          <img src="../public/images/rahma-logo.svg" alt="Logo RAHMA" />
+          <span class="cover-logo-sep" aria-hidden="true"></span>
+          <img src="../public/images/gsi-logo.png" alt="Logo PT Global Service Indonesia" />
+        </div>
+        <span class="doc-tag">BLUEPRINT SISTEM &bull; BRD, FRD &amp; SYSTEM FLOW</span>
+      </div>
+      <h1 class="cover-title">Blueprint Sistem RAHMA &mdash; BRD, FRD, &amp; Arsitektur Alur</h1>
+      <p class="cover-subtitle">
+        <em>Real-time Analytical Hub for Management &amp; Accountability</em> &mdash; Dokumen cetak biru kebutuhan bisnis (BRD),
+        spesifikasi fungsional (FRD), strategi peluncuran bertahap (Fase 1&ndash;4), serta diagram alur sistem, keamanan sesi, dan skema entitas PostgreSQL 18.
+      </p>
+      <div class="meta-grid">
+        <div class="meta-cell">
+          <span>Organisasi</span>
+          <strong>PT Global Service Indonesia</strong>
+        </div>
+        <div class="meta-cell">
+          <span>Pemilik Proses</span>
+          <strong>Divisi CPMD</strong>
+        </div>
+        <div class="meta-cell">
+          <span>Stack Utama</span>
+          <strong>Next.js 16 + PostgreSQL 18</strong>
+        </div>
+        <div class="meta-cell">
+          <span>Versi Blueprint</span>
+          <strong>v1.0 &bull; Desember 2026</strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: BRD -->
+    <section class="section-block">
+      <div class="sec-header">
+        <span class="sec-badge">BAGIAN 01</span>
+        <h2 class="sec-title">Business Requirements Document (BRD)</h2>
+      </div>
+
+      <h3>1.1 Latar Belakang &amp; Masalah Bisnis</h3>
+      <p>
+        Sebelum RAHMA, pemantauan KPI di PT GSI dilakukan memakai spreadsheet terpisah per divisi dan dikompilasi manual ke slide rapat Direksi.
+        Pola kerja tersebut menimbulkan empat kendala utama:
+      </p>
+      <div class="grid-2">
+        <div class="info-card">
+          <h4>1. Ketidakkonsistenan Rumus &amp; Bobot</h4>
+          <p>Perubahan rumus Excel berisiko merusak perhitungan skor atau menghasilkan total bobot divisi &ne; 100%.</p>
+        </div>
+        <div class="info-card">
+          <h4>2. Keterlambatan &amp; Penagihan Manual</h4>
+          <p>Tim CPMD harus menagih laporan bulanan secara manual tanpa visibilitas status pengumpulan terpusat.</p>
+        </div>
+        <div class="info-card">
+          <h4>3. Indikator Kritis Tanpa Rencana Perbaikan</h4>
+          <p>KPI di bawah ambang batas (<code>&lt; 85%</code>) sering dilaporkan tanpa akar masalah, tindakan korektif, atau dukungan Direksi.</p>
+        </div>
+        <div class="info-card">
+          <h4>4. Risiko Keamanan &amp; Akses Lintas Divisi</h4>
+          <p>File bersama rentan terhadap perubahan tidak sengaja oleh divisi lain atau kebocoran data antar departemen.</p>
+        </div>
+      </div>
+
+      <h3>1.2 Tujuan Bisnis</h3>
+      <div class="grid-2">
+        <div class="info-card">
+          <h4>Single Source of Truth &amp; Logic Gate</h4>
+          <p>Menyatukan kamus KPI, input realisasi, PICA, dan pelaporan Direksi di PostgreSQL 18 dengan gerbang wajib solusi <code>&lt; 85%</code>.</p>
+        </div>
+        <div class="info-card">
+          <h4>Kepatuhan Audit &amp; Phased Rollout</h4>
+          <p>Menjaga bobot departemen tepat 100%, rekam jejak <code>audit_logs</code>, dan rilis bertahap via <code>RAHMA_ROLLOUT_PHASE</code> (1&ndash;4).</p>
+        </div>
+      </div>
+
+      <h3>1.3 Matriks Pemangku Kepentingan &amp; Peran (RBAC)</h3>
+      <table class="bp-table">
+        <thead>
+          <tr>
+            <th style="width:18%;">Peran</th>
+            <th style="width:20%;">Pemangku Kepentingan</th>
+            <th style="width:34%;">Hak Akses Utama</th>
+            <th style="width:28%;">Batasan Keamanan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="pill pill-navy">CPMD_ADMIN</span></td>
+            <td>Tim CPMD PT GSI</td>
+            <td>Kelola kamus KPI, departemen, atribut label warna, input semua divisi, manajemen user &amp; audit log, kunci periode, backup/restore JSON.</td>
+            <td>Wajib autentikasi cookie <code>HMAC-SHA256</code>; ubah email/sandi dilindungi OTP 6-digit.</td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-amber">DIV_LEADER</span></td>
+            <td>Kepala Divisi / Dept</td>
+            <td>Isi realisasi bulanan (inline atau <code>.xlsx</code>), lengkapi gerbang PICA <code>&lt; 85%</code>, lihat dashboard &amp; cetak laporan divisinya.</td>
+            <td>Terisolasi ketat pada departemennya sendiri (tulis lintas divisi ditolak <code>HTTP 403</code>).</td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-ice">EXECUTIVE</span></td>
+            <td>Direksi &amp; BOD</td>
+            <td>Pantau Skor Korporat, Traffic Light, Heatmap 12 Bulan, Mode Fokus Merah, BOD Support Hub (Fase 3+), &amp; cetak PDF A4 Landscape.</td>
+            <td><strong>Read-Only</strong> murni (seluruh aksi ubah data diblokir <code>HTTP 403</code>).</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>1.4 Strategi Peluncuran Bertahap (Phased Rollout)</h3>
+      <table class="bp-table">
+        <thead>
+          <tr>
+            <th style="width:18%;">Fase</th>
+            <th style="width:22%;">Konfigurasi Env</th>
+            <th style="width:24%;">Divisi Aktif</th>
+            <th>Fitur yang Terbuka</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Fase 1 (Soft Launch)</strong></td>
+            <td><code>RAHMA_ROLLOUT_PHASE=1</code></td>
+            <td><strong>3 Divisi Inti:</strong> <code>DS</code>, <code>PS</code>, <code>MS</code></td>
+            <td>Executive Dashboard, Input KPI &amp; Gerbang PICA <code>&lt; 85%</code>, Smart Excel <code>.xlsx</code>, Monitoring PICA, CPMD Hub &amp; Validasi Bobot 100%, Backup/Restore JSON, Mode Terang/Malam, Cetak PDF A4.</td>
+          </tr>
+          <tr>
+            <td><strong>Fase 2</strong></td>
+            <td><code>RAHMA_ROLLOUT_PHASE=2</code></td>
+            <td>Seluruh 7+ Divisi (<code>DS, FAT, HCGA, MKT, MS, PS, SCS</code>)</td>
+            <td>Multi-divisi penuh, Action Tracker Carry-Over lintas bulan, Kustomisasi Label Warna penuh, &amp; Latar Atmosfer.</td>
+          </tr>
+          <tr>
+            <td><strong>Fase 3</strong></td>
+            <td><code>RAHMA_ROLLOUT_PHASE=3</code></td>
+            <td>Seluruh Divisi</td>
+            <td>BOD Support Hub, Kunci Periode Pelaporan &amp; Target KPI, Audit Log &amp; Manajemen User penuh.</td>
+          </tr>
+          <tr>
+            <td><strong>Fase 4 (Fleet Bridge)</strong></td>
+            <td><code>RAHMA_ROLLOUT_PHASE=4</code></td>
+            <td>Seluruh Divisi + Ekosistem</td>
+            <td>Ingest otomatis <code>/api/v1/bridge/kpi-sync</code> (PRESTON &amp; DERBY), SSO Handoff 60s, App Switcher, Evidence Drawer, Continuity Hub, &amp; Lampiran PDF.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 2: FRD -->
+    <section class="section-block page-break">
+      <div class="sec-header">
+        <span class="sec-badge">BAGIAN 02</span>
+        <h2 class="sec-title">Functional Requirements Document (FRD)</h2>
+      </div>
+
+      <table class="bp-table">
+        <thead>
+          <tr>
+            <th style="width:9%;">ID</th>
+            <th style="width:20%;">Modul</th>
+            <th style="width:35%;">Kebutuhan Fungsional</th>
+            <th style="width:36%;">Kriteria Penerimaan / Aturan Bisnis</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>FR-01</strong></td>
+            <td>Autentikasi &amp; RBAC</td>
+            <td>Login email/sandi dengan cookie <code>HttpOnly</code> bertanda tangan <code>HMAC-SHA256</code> (<code>jti</code> &amp; <code>pwdSig</code>) dan CSRF Origin Guard.</td>
+            <td>Sandi diverifikasi <code>scrypt</code> + <code>timingSafeEqual</code>; logout mencabut <code>jti</code>; ganti sandi menggugurkan sesi lama via <code>pwdSig</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-02</strong></td>
+            <td>Keamanan Akun OTP</td>
+            <td>Ubah email korporat dan kata sandi menggunakan kode OTP 6-digit.</td>
+            <td>Kode OTP berlaku sementara &amp; divalidasi <code>crypto.timingSafeEqual</code>; wajib mengisi sandi saat ini.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-03</strong></td>
+            <td>Mesin Skoring Polaritas</td>
+            <td>Hitung capaian otomatis untuk polaritas <code>MAXIMIZE</code> &amp; <code>MINIMIZE</code> dengan plafon <code>cap_score</code> (default <code>120%</code>).</td>
+            <td><code>MAXIMIZE</code>: <code>(actual/target)*100</code>; <code>MINIMIZE</code>: <code>(2 - actual/target)*100</code> (0..120%); skor terbobot = <code>(ach/100)*weight</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-04</strong></td>
+            <td>Agregasi YTD</td>
+            <td>Hitung capaian Year-to-Date berdasarkan metode <code>SUM</code>, <code>AVG</code>, atau <code>LAST_VALUE</code> hingga bulan terpilih.</td>
+            <td>Hanya periode yang sudah memiliki <code>actual_value</code> yang dihitung dalam agregasi YTD.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-05</strong></td>
+            <td>Gerbang Mitigasi PICA</td>
+            <td>Blokir penyimpanan final (<code>HTTP 422</code>) jika capaian <code>&lt; 85%</code> dan 3 kolom mitigasi belum terisi memadai.</td>
+            <td>Simpan sebagai Draft (<code>is_draft = 1</code>) tetap diizinkan; kode PICA otomatis terbentuk.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-06</strong></td>
+            <td>Monitoring PICA &amp; Carry-Over</td>
+            <td>Tabel pantau progres tiket (<code>OPEN</code>, <code>IN_PROGRESS</code>, <code>CLOSED</code>) termasuk tiket carry-over yang belum selesai.</td>
+            <td>Mendukung filter status, departemen, pencarian teks, ekspor <code>.xlsx</code>, dan cetak PDF A4 khusus PICA.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-07</strong></td>
+            <td>Executive Dashboard</td>
+            <td>Speedometer skor korporat, Traffic Light, kartu mini divisi, Heatmap 12 Bulan, Mode Fokus Merah, &amp; Laci Rincian 12 Bulan.</td>
+            <td>Klik indikator membuka Detail Drawer berisi tren 12 bulan, delta MoM, dan rincian mitigasi PICA.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-08</strong></td>
+            <td>Smart Excel (<code>.xlsx</code>)</td>
+            <td>Unduh template <code>.xlsx</code> per departemen, unggah untuk Dry-Run Validation, lalu Commit massal ke database.</td>
+            <td>Baris capaian <code>&lt; 85%</code> tanpa mitigasi langsung ditolak pada tahap Dry-Run sebelum Commit.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-09</strong></td>
+            <td>CPMD Hub &amp; Bobot 100%</td>
+            <td>Submission Tracker, tombol salin pengingat 1-klik (WA/Email), Kamus KPI, dan validator total bobot 100%.</td>
+            <td>Peringatan tampil otomatis bila jumlah bobot KPI aktif per departemen &ne; 100%.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-10</strong></td>
+            <td>Backup, Restore &amp; Audit</td>
+            <td>Ekspor snapshot <code>.json</code>, unggah Restore Backup <code>.json</code>, dan catat aksi krusial ke <code>audit_logs</code>.</td>
+            <td>Hanya <code>CPMD_ADMIN</code> yang dapat mengelola user, melakukan restore backup, dan melihat audit log.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-11</strong></td>
+            <td>Cetak Laporan A4</td>
+            <td>Cetak laporan eksekutif, divisi, dan PICA dalam format <strong>A4 Landscape</strong>.</td>
+            <td>Menggunakan <code>@media print</code> agar tiap bagian berpindah halaman utuh tanpa terpotong.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-12</strong></td>
+            <td>GSI Fleet Bridge (Fase 4)</td>
+            <td>Ingest <code>/api/v1/bridge/kpi-sync</code> (HMAC + idempotensi), SSO Handoff 60s, App Switcher, Continuity Hub, &amp; Lampiran PDF.</td>
+            <td>Terkunci otomatis (<code>HTTP 403</code>) selama <code>RAHMA_ROLLOUT_PHASE &lt; 4</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 3: SYSTEM FLOW & ARCHITECTURE DIAGRAMS -->
+    <section class="section-block page-break">
+      <div class="sec-header">
+        <span class="sec-badge">BAGIAN 03</span>
+        <h2 class="sec-title">Alur Sistem &amp; Diagram Arsitektur (Rendered Flows)</h2>
+      </div>
+
+      <!-- DIAGRAM 3.1: END-TO-END FLOWCHART -->
+      <div class="diagram-card">
+        <div class="diagram-bar">
+          <span>3.1 ALUR TATA KELOLA KPI BULANAN (END-TO-END FLOWCHART)</span>
+          <span>CPMD &bull; LEADER &bull; BOD</span>
+        </div>
+        <div class="diagram-body">
+          <svg viewBox="0 0 820 420" xmlns="http://www.w3.org/2000/svg" font-family="Figtree, Segoe UI, sans-serif">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#145b7f"/>
+              </marker>
+              <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+              </marker>
+            </defs>
+
+            <!-- Step A -->
+            <rect x="240" y="12" width="340" height="40" rx="12" fill="#145b7f"/>
+            <text x="410" y="36" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">CPMD Admin: Susun Kamus KPI &amp; Bobot 100%</text>
+            <line x1="410" y1="52" x2="410" y2="74" stroke="#145b7f" stroke-width="2" marker-end="url(#arr)"/>
+
+            <!-- Step B -->
+            <rect x="260" y="76" width="300" height="38" rx="12" fill="#0a82bf"/>
+            <text x="410" y="99" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Division Leader: Pilih Mode Input</text>
+
+            <!-- Split C1 & C2 -->
+            <path d="M 340 114 L 210 140" stroke="#145b7f" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+            <path d="M 480 114 L 610 140" stroke="#145b7f" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+
+            <rect x="70" y="142" width="280" height="38" rx="10" fill="#eef8ff" stroke="#0a82bf" stroke-width="1.5"/>
+            <text x="210" y="165" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="600">Input Langsung di Aplikasi (Tab / Enter)</text>
+
+            <rect x="470" y="142" width="280" height="38" rx="10" fill="#eef8ff" stroke="#0a82bf" stroke-width="1.5"/>
+            <text x="610" y="165" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="600">Unduh Template .XLSX &amp; Upload Dry-Run</text>
+
+            <!-- Merge to D -->
+            <path d="M 210 180 L 340 206" stroke="#145b7f" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+            <path d="M 610 180 L 480 206" stroke="#145b7f" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+
+            <rect x="215" y="208" width="390" height="38" rx="12" fill="#bae7ff" stroke="#0a82bf" stroke-width="1.5"/>
+            <text x="410" y="231" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">Engine Kalkulasi: Hitung Capaian (MAX/MIN, Cap 120%)</text>
+            <line x1="410" y1="246" x2="410" y2="268" stroke="#145b7f" stroke-width="2" marker-end="url(#arr)"/>
+
+            <!-- Decision E -->
+            <polygon points="410,270 505,302 410,334 315,302" fill="#ffca05" stroke="#b45309" stroke-width="1.5"/>
+            <text x="410" y="306" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="800">Capaian &lt; 85%?</text>
+
+            <!-- Yes -> Red Gate -->
+            <line x1="315" y1="302" x2="215" y2="302" stroke="#dc2626" stroke-width="2" marker-end="url(#arrRed)"/>
+            <text x="268" y="294" text-anchor="middle" fill="#dc2626" font-size="10" font-weight="700">Ya (Merah)</text>
+
+            <rect x="20" y="276" width="192" height="52" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+            <text x="116" y="298" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="700">Gerbang Mitigasi Wajib</text>
+            <text x="116" y="315" text-anchor="middle" fill="#7f1d1d" font-size="10">3 Kolom PICA + PIC/Due?</text>
+
+            <!-- Belum -> HTTP 422 -->
+            <line x1="116" y1="328" x2="116" y2="362" stroke="#dc2626" stroke-width="2" marker-end="url(#arrRed)"/>
+            <text x="142" y="350" fill="#dc2626" font-size="9.5" font-weight="700">Belum</text>
+            <rect x="14" y="364" width="204" height="42" rx="10" fill="#dc2626"/>
+            <text x="116" y="389" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">Tolak Final (HTTP 422) / Draft</text>
+
+            <!-- Sudah -> Save -->
+            <path d="M 212 316 L 340 375" stroke="#145b7f" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+            <text x="260" y="356" fill="#145b7f" font-size="9.5" font-weight="700">Sudah Lengkap</text>
+
+            <!-- No -> Save -->
+            <path d="M 505 302 L 605 302 L 605 364" stroke="#16a34a" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+            <text x="556" y="294" text-anchor="middle" fill="#15803d" font-size="10" font-weight="700">Tidak (&ge; 85%)</text>
+
+            <!-- Save Box -->
+            <rect x="342" y="364" width="460" height="42" rx="12" fill="#145b7f"/>
+            <text x="572" y="389" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">Simpan ke PostgreSQL + Tiket PICA &rarr; Tracker CPMD &amp; PDF A4 Direksi</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- DIAGRAM 3.2: SEQUENCE DIAGRAM -->
+      <div class="diagram-card">
+        <div class="diagram-bar">
+          <span>3.2 ALUR KEAMANAN SESI, RBAC, &amp; VERIFIKASI (SEQUENCE DIAGRAM)</span>
+          <span>HMAC-SHA256 &bull; SCRYPT &bull; CSRF GUARD</span>
+        </div>
+        <div class="diagram-body">
+          <svg viewBox="0 0 820 275" xmlns="http://www.w3.org/2000/svg" font-family="Figtree, Segoe UI, sans-serif">
+            <defs>
+              <marker id="seqArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0a82bf"/>
+              </marker>
+              <marker id="seqRet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#145b7f"/>
+              </marker>
+            </defs>
+
+            <!-- Lifelines Headers -->
+            <rect x="20" y="10" width="130" height="34" rx="10" fill="#145b7f"/>
+            <text x="85" y="31" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">Pengguna</text>
+            <line x1="85" y1="44" x2="85" y2="262" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5,4"/>
+
+            <rect x="220" y="10" width="160" height="34" rx="10" fill="#0a82bf"/>
+            <text x="300" y="31" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">Browser (/login &amp; /app)</text>
+            <line x1="300" y1="44" x2="300" y2="262" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5,4"/>
+
+            <rect x="440" y="10" width="160" height="34" rx="10" fill="#145b7f"/>
+            <text x="520" y="31" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">Next.js Route Handler</text>
+            <line x1="520" y1="44" x2="520" y2="262" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5,4"/>
+
+            <rect x="655" y="10" width="145" height="34" rx="10" fill="#0f172a"/>
+            <text x="727" y="31" text-anchor="middle" fill="#ffca05" font-size="11" font-weight="700">PostgreSQL (rahma_kpi)</text>
+            <line x1="727" y1="44" x2="727" y2="262" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5,4"/>
+
+            <!-- Messages -->
+            <line x1="85" y1="74" x2="298" y2="74" stroke="#0a82bf" stroke-width="2" marker-end="url(#seqArr)"/>
+            <text x="192" y="67" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="600">1. Email &amp; Kata Sandi</text>
+
+            <line x1="300" y1="104" x2="518" y2="104" stroke="#0a82bf" stroke-width="2" marker-end="url(#seqArr)"/>
+            <text x="410" y="97" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="600">2. POST /api/auth/login</text>
+
+            <line x1="520" y1="134" x2="725" y2="134" stroke="#0a82bf" stroke-width="2" marker-end="url(#seqArr)"/>
+            <text x="623" y="127" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="600">3. Cek user + scrypt (timingSafeEqual)</text>
+
+            <line x1="727" y1="164" x2="522" y2="164" stroke="#145b7f" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#seqRet)"/>
+            <text x="623" y="157" text-anchor="middle" fill="#334155" font-size="10">4. Data user + role + department_id</text>
+
+            <line x1="520" y1="194" x2="302" y2="194" stroke="#145b7f" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#seqRet)"/>
+            <text x="410" y="187" text-anchor="middle" fill="#145b7f" font-size="10" font-weight="700">5. Set-Cookie HMAC-SHA256 (jti + pwdSig, HttpOnly)</text>
+
+            <line x1="300" y1="224" x2="518" y2="224" stroke="#0a82bf" stroke-width="2" marker-end="url(#seqArr)"/>
+            <text x="410" y="217" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="600">6. API Request + Cek CSRF Origin &amp; Isolasi Divisi</text>
+
+            <line x1="520" y1="252" x2="302" y2="252" stroke="#145b7f" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#seqRet)"/>
+            <text x="410" y="245" text-anchor="middle" fill="#15803d" font-size="10" font-weight="700">7. 200 OK (atau HTTP 403 jika lintas divisi / read-only)</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- DIAGRAM 3.3: ERD -->
+      <div class="diagram-card">
+        <div class="diagram-bar">
+          <span>3.3 SKEMA ENTITAS DATABASE POSTGRESQL 18 (rahma_kpi ERD)</span>
+          <span>5 TABEL INTI + RELASI</span>
+        </div>
+        <div class="diagram-body">
+          <svg viewBox="0 0 820 315" xmlns="http://www.w3.org/2000/svg" font-family="Figtree, Segoe UI, sans-serif">
+            <!-- Connectors -->
+            <path d="M 210 75 L 285 75" stroke="#0a82bf" stroke-width="2"/>
+            <path d="M 115 135 L 115 170" stroke="#0a82bf" stroke-width="2"/>
+            <path d="M 210 230 L 285 230" stroke="#0a82bf" stroke-width="2"/>
+            <path d="M 520 230 L 580 230" stroke="#0a82bf" stroke-width="2"/>
+            <path d="M 520 75 L 580 75" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4,3"/>
+
+            <!-- Entity: departments -->
+            <rect x="20" y="18" width="190" height="118" rx="12" fill="#f8fafc" stroke="#145b7f" stroke-width="1.8"/>
+            <rect x="20" y="18" width="190" height="28" rx="12" fill="#145b7f"/>
+            <text x="115" y="36" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">departments</text>
+            <text x="32" y="64" fill="#0f172a" font-size="10">PK  id (text)</text>
+            <text x="32" y="81" fill="#334155" font-size="10">UK  code (text)</text>
+            <text x="32" y="98" fill="#334155" font-size="10">    name, leader_name</text>
+            <text x="32" y="115" fill="#334155" font-size="10">    is_active (integer)</text>
+
+            <!-- Entity: users -->
+            <rect x="285" y="18" width="235" height="118" rx="12" fill="#f8fafc" stroke="#0a82bf" stroke-width="1.8"/>
+            <rect x="285" y="18" width="235" height="28" rx="12" fill="#0a82bf"/>
+            <text x="402" y="36" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">users</text>
+            <text x="297" y="64" fill="#0f172a" font-size="10">PK  id (text)</text>
+            <text x="297" y="81" fill="#334155" font-size="10">FK  department_id &rarr; departments</text>
+            <text x="297" y="98" fill="#334155" font-size="10">UK  email, name, role</text>
+            <text x="297" y="115" fill="#334155" font-size="10">    password_hash (scrypt)</text>
+
+            <!-- Entity: audit_logs -->
+            <rect x="580" y="18" width="220" height="118" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="1.8"/>
+            <rect x="580" y="18" width="220" height="28" rx="12" fill="#0f172a"/>
+            <text x="690" y="36" text-anchor="middle" fill="#ffca05" font-size="11.5" font-weight="700">audit_logs</text>
+            <text x="592" y="64" fill="#0f172a" font-size="10">PK  id (text)</text>
+            <text x="592" y="81" fill="#334155" font-size="10">    actor_id, action</text>
+            <text x="592" y="98" fill="#334155" font-size="10">    entity_type, summary</text>
+            <text x="592" y="115" fill="#334155" font-size="10">    created_at (text)</text>
+
+            <!-- Entity: kpi_dictionary -->
+            <rect x="20" y="170" width="190" height="132" rx="12" fill="#f8fafc" stroke="#145b7f" stroke-width="1.8"/>
+            <rect x="20" y="170" width="190" height="28" rx="12" fill="#145b7f"/>
+            <text x="115" y="188" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">kpi_dictionary</text>
+            <text x="32" y="216" fill="#0f172a" font-size="10">PK  id (text)</text>
+            <text x="32" y="233" fill="#334155" font-size="10">FK  department_id</text>
+            <text x="32" y="250" fill="#334155" font-size="10">    code, title, polarity</text>
+            <text x="32" y="267" fill="#334155" font-size="10">    weight, ytd_method</text>
+            <text x="32" y="284" fill="#334155" font-size="10">    baseline_target, cap_score</text>
+
+            <!-- Entity: kpi_monthly_records -->
+            <rect x="285" y="170" width="235" height="132" rx="12" fill="#f8fafc" stroke="#0a82bf" stroke-width="1.8"/>
+            <rect x="285" y="170" width="235" height="28" rx="12" fill="#0a82bf"/>
+            <text x="402" y="188" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">kpi_monthly_records</text>
+            <text x="297" y="216" fill="#0f172a" font-size="10">PK  id (text)</text>
+            <text x="297" y="233" fill="#334155" font-size="10">FK  kpi_id &rarr; kpi_dictionary</text>
+            <text x="297" y="250" fill="#334155" font-size="10">    period_year, period_month</text>
+            <text x="297" y="267" fill="#334155" font-size="10">    target_value, actual_value</text>
+            <text x="297" y="284" fill="#334155" font-size="10">    achievement_pct, pica_code</text>
+
+            <!-- Entity: kpi_attributes -->
+            <rect x="580" y="170" width="220" height="132" rx="12" fill="#f8fafc" stroke="#145b7f" stroke-width="1.8"/>
+            <rect x="580" y="170" width="220" height="28" rx="12" fill="#145b7f"/>
+            <text x="690" y="188" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">kpi_attributes &amp; assignments</text>
+            <text x="592" y="216" fill="#0f172a" font-size="10">PK  id (text)</text>
+            <text x="592" y="233" fill="#334155" font-size="10">FK  kpi_id, attribute_id</text>
+            <text x="592" y="250" fill="#334155" font-size="10">    group_type (PERSPECTIVE..)</text>
+            <text x="592" y="267" fill="#334155" font-size="10">    label, color_hex</text>
+            <text x="592" y="284" fill="#334155" font-size="10">    sort_order</text>
+          </svg>
+        </div>
+      </div>
+
+      <footer class="doc-footer">
+        <span>RAHMA &mdash; Blueprint BRD, FRD, &amp; System Flow</span>
+        <span>PT Global Service Indonesia (GSI) &bull; Divisi CPMD &bull; 2026</span>
+      </footer>
+    </section>
+
+  </main>
+</body>
+</html>

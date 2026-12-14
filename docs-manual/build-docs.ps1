@@ -85,6 +85,12 @@ Write-Host "[PPT] Merender docs-manual/rahma-ppt.pdf..." -ForegroundColor Cyan
 & $nodeExe "docs-manual/generate-presentation-pdf.js"
 if ($LASTEXITCODE -ne 0) { throw "Gagal menjalankan docs-manual/generate-presentation-pdf.js" }
 
+# 6. Generate RAHMA-Blueprint-BRD-FRD-Flow.pdf (A4 Portrait + Rendered Flow Diagrams)
+Write-Host "[BLUEPRINT] Merender docs-manual/RAHMA-Blueprint-BRD-FRD-Flow.pdf..." -ForegroundColor Cyan
+& $nodeExe "docs-manual/generate-blueprint-pdf.js"
+if ($LASTEXITCODE -ne 0) { throw "Gagal menjalankan docs-manual/generate-blueprint-pdf.js" }
+
 Write-Host "`nSelesai! Output:" -ForegroundColor Green
 Write-Host " - docs-manual/User-Manual.pdf"
 Write-Host " - docs-manual/rahma-ppt.pdf"
+Write-Host " - docs-manual/RAHMA-Blueprint-BRD-FRD-Flow.pdf"
