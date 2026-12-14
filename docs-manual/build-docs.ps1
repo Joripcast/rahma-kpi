@@ -90,7 +90,13 @@ Write-Host "[BLUEPRINT] Merender docs-manual/RAHMA-Blueprint-BRD-FRD-Flow.pdf...
 & $nodeExe "docs-manual/generate-blueprint-pdf.js"
 if ($LASTEXITCODE -ne 0) { throw "Gagal menjalankan docs-manual/generate-blueprint-pdf.js" }
 
+# 7. Generate rahma-ppt.pptx (14 slide 16:9 presisi sama dengan rahma-ppt.pdf)
+Write-Host "[PPTX] Mengonversi ke docs-manual/rahma-ppt.pptx..." -ForegroundColor Cyan
+& $nodeExe "docs-manual/convert-to-pptx.js"
+if ($LASTEXITCODE -ne 0) { throw "Gagal menjalankan docs-manual/convert-to-pptx.js" }
+
 Write-Host "`nSelesai! Output:" -ForegroundColor Green
 Write-Host " - docs-manual/User-Manual.pdf"
 Write-Host " - docs-manual/rahma-ppt.pdf"
 Write-Host " - docs-manual/RAHMA-Blueprint-BRD-FRD-Flow.pdf"
+Write-Host " - docs-manual/rahma-ppt.pptx"
