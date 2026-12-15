@@ -3,12 +3,14 @@
  * PT Global Service Indonesia (GSI)
  */
 
+const CURRENT_DATE = new Date();
+
 const state = {
   currentUser: null,
   role: null,
   departmentId: null,
-  year: 2026,
-  month: 11,
+  year: CURRENT_DATE.getFullYear(),
+  month: CURRENT_DATE.getMonth() + 1,
   mode: 'MONTHLY', // 'MONTHLY' | 'YTD'
   redSpotlightOnly: false,
   activeTab: 'dashboard',
@@ -2722,10 +2724,20 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Month Selector
-  document.getElementById('monthSelect').addEventListener('change', async (e) => {
-    state.month = Number(e.target.value);
-    await refreshDashboardData();
-  });
+  const monthSelectEl = document.getElementById('monthSelect');
+  if (monthSelectEl) {
+    Array.from(monthSelectEl.options).forEach((opt) => {
+      const m = Number(opt.value);
+      if (m >= 1 && m <= 12) {
+        opt.textContent = `Periode: ${MONTH_NAMES[m - 1]} ${state.year}`;
+      }
+    });
+    monthSelectEl.value = String(state.month);
+    monthSelectEl.addEventListener('change', async (e) => {
+      state.month = Number(e.target.value);
+      await refreshDashboardData();
+    });
+  }
 
   // Monthly vs YTD Mode Toggle
   document.querySelectorAll('#calcModeToggle .seg-btn').forEach((btn) => {
@@ -5662,9 +5674,10 @@ let rahTapCount = 0;
 let rahTapTimer = null;
 let rahTypewriterTimer = null;
 
-document.addEventListener('DOMContentLoaded', () => {
+function bindAboutSecretTap() {
   const aboutLogo = document.getElementById('aboutRahmaLogo');
   const aboutVersion = document.getElementById('aboutVersionBadge');
+  if (!aboutLogo && !aboutVersion) return;
 
   function handleAboutSecretTap() {
     if (document.getElementById('rah-blackout-stage')) return;
@@ -5682,9 +5695,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  if (aboutLogo) aboutLogo.addEventListener('click', handleAboutSecretTap);
-  if (aboutVersion) aboutVersion.addEventListener('click', handleAboutSecretTap);
-});
+  if (aboutLogo && !aboutLogo.dataset.rahBound) {
+    aboutLogo.dataset.rahBound = '1';
+    aboutLogo.addEventListener('click', handleAboutSecretTap);
+  }
+  if (aboutVersion && !aboutVersion.dataset.rahBound) {
+    aboutVersion.dataset.rahBound = '1';
+    aboutVersion.addEventListener('click', handleAboutSecretTap);
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bindAboutSecretTap);
+} else {
+  bindAboutSecretTap();
+}
 
 function initRAHProtocol() {
   if (document.getElementById('rah-blackout-stage')) return;
@@ -5723,6 +5748,7 @@ function initRAHProtocol() {
       }
       #rah-blackout-stage.is-closing {
         opacity: 0;
+        pointer-events: none;
       }
       .rah-cli-boot {
         position: fixed;
@@ -5920,8 +5946,9 @@ function initRAHProtocol() {
             <div class="rah-crt-bezel">
               <div class="rah-crt-screen-16x9">
                 <iframe
-                  src="https://www.youtube.com/embed/rT62tHlAiGQ?autoplay=1&rel=0"
+                  src="https://www.youtube.com/embed/rT62tHlAiGQ?autoplay=1&playsinline=1&rel=0"
                   title="RAHMA Secret Developer Message"
+                  referrerpolicy="strict-origin-when-cross-origin"
                   allow="autoplay; encrypted-media; picture-in-picture"
                   allowfullscreen
                 ></iframe>

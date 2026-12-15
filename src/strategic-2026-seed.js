@@ -135,7 +135,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 42.0,
     attrs: ['attr-fin', 'attr-cla', 'attr-strat'],
     monthlyTargets: [40, 40, 42, 42, 42, 43, 43, 44, 44, 45, 45, 46],
-    monthlyActuals: [41.2, 40.5, 43.1, 41.8, 42.5, 43.4, 42.9, 44.6, 44.2, 45.8, 45.4, null]
+    monthlyActuals: [41.2, 40.5, 43.1, 41.8, 42.5, 43.4, 42.9, 44.6, 44.2, 45.8, 45.4, 47.2]
   },
   {
     id: 'kpi-fin-opm',
@@ -155,7 +155,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 14.5,
     attrs: ['attr-fin', 'attr-cla'],
     monthlyTargets: [14.5, 14.5, 14.5, 14.5, 14.5, 14.5, 14.5, 14.5, 14.5, 14.5, 14.5, 14.5],
-    monthlyActuals: [14.2, 14.6, 14.8, 14.1, 14.3, 14.7, 14.4, 14.0, 14.2, 14.6, 14.1, null]
+    monthlyActuals: [14.2, 14.6, 14.8, 14.1, 14.3, 14.7, 14.4, 14.0, 14.2, 14.6, 14.1, 14.9]
   },
   {
     id: 'kpi-fin-ar31',
@@ -175,7 +175,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 45,
     attrs: ['attr-fin', 'attr-core'],
     monthlyTargets: [45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45],
-    monthlyActuals: [44, 46, 48, 50, 52, 54, 56, 58, 59, 60, 62, null],
+    monthlyActuals: [44, 46, 48, 50, 52, 54, 56, 58, 59, 60, 62, 64],
     novMitigation: {
       problem: '[Butuh Keputusan / Capex BOD] 3 klien utama segmen tambang menunda verifikasi BAST karena revisi termin kontrak akhir tahun.',
       action: 'Kunjungan penagihan intensif bersama tim Commercial & pengiriman surat konfirmasi piutang sebelum 28 Nov 2026.',
@@ -204,7 +204,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 90,
     attrs: ['attr-ops', 'attr-compliance', 'attr-cla'],
     monthlyTargets: [90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90],
-    monthlyActuals: [89, 90, 90, 91, 91, 92, 91, 92, 92, 93, 93, null]
+    monthlyActuals: [89, 90, 90, 91, 91, 92, 91, 92, 92, 93, 93, 94]
   },
 
   // =========================================================================
@@ -228,7 +228,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 4.3,
     attrs: ['attr-cust', 'attr-cla'],
     monthlyTargets: [4.3, 4.3, 4.3, 4.3, 4.3, 4.3, 4.3, 4.3, 4.3, 4.3, 4.3, 4.3],
-    monthlyActuals: [4.3, 4.35, 4.4, 4.3, 4.25, 4.3, 4.35, 4.4, 4.38, 4.42, 4.45, null]
+    monthlyActuals: [4.3, 4.35, 4.4, 4.3, 4.25, 4.3, 4.35, 4.4, 4.38, 4.42, 4.45, 4.48]
   },
   {
     id: 'kpi-com-newcust',
@@ -248,7 +248,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 4,
     attrs: ['attr-cust', 'attr-cla', 'attr-strat'],
     monthlyTargets: [3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
-    monthlyActuals: [3, 4, 4, 3, 4, 5, 4, 3, 4, 4, 3, null],
+    monthlyActuals: [3, 4, 4, 3, 4, 5, 4, 3, 4, 4, 3, 4],
     novMitigation: {
       problem: '[Revisi Jadwal Klien / Cuaca] 2 prospek klien Non-AHEMCE menunda penandatanganan kontrak ke awal kuartal berikutnya.',
       action: 'Finalisasi proposal paket bundling SLA + maintenance untuk 3 prospek manufaktur prioritas.',
@@ -277,7 +277,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 2,
     attrs: ['attr-ops', 'attr-public'],
     monthlyTargets: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
-    monthlyActuals: [2, 2, 3, 2, 2, 2, 3, 2, 2, 2, 2, null]
+    monthlyActuals: [2, 2, 3, 2, 2, 2, 3, 2, 2, 2, 2, 3]
   },
   {
     id: 'kpi-com-kbk',
@@ -297,7 +297,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 2,
     attrs: ['attr-ops', 'attr-public'],
     monthlyTargets: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
-    monthlyActuals: [2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, null]
+    monthlyActuals: [2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2]
   },
 
   // =========================================================================
@@ -321,7 +321,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 0.5,
     attrs: ['attr-ops', 'attr-hse', 'attr-cla'],
     monthlyTargets: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
-    monthlyActuals: [0.3, 0.25, 0.2, 0.3, 0.2, 0.25, 0.2, 0.15, 0.2, 0.2, 0.18, null]
+    monthlyActuals: [0.3, 0.25, 0.2, 0.3, 0.2, 0.25, 0.2, 0.15, 0.2, 0.2, 0.18, 0.16]
   },
   {
     id: 'kpi-ops-prodasset',
@@ -341,7 +341,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 92,
     attrs: ['attr-ops', 'attr-core'],
     monthlyTargets: [92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92],
-    monthlyActuals: [91, 92, 90, 88, 86, 84, 82, 80, 79, 77, 75.5, null],
+    monthlyActuals: [91, 92, 90, 88, 86, 84, 82, 80, 79, 77, 75.5, 76.0],
     novMitigation: {
       problem: '[Kendala Vendor / Sparepart] Lead-time impor komponen hidrolik utama mundur 18 hari sehingga utilitas aset di site turun.',
       action: 'Realokasi 3 unit cadangan dari pool Balikpapan & kontrak konsinyasi suku cadang fast-moving sebelum 30 Nov 2026.',
@@ -370,7 +370,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 1.25,
     attrs: ['attr-ops', 'attr-core'],
     monthlyTargets: [1.25, 1.25, 1.25, 1.25, 1.25, 1.25, 1.25, 1.25, 1.25, 1.25, 1.25, 1.25],
-    monthlyActuals: [1.24, 1.26, 1.28, 1.25, 1.27, 1.29, 1.26, 1.28, 1.3, 1.29, 1.31, null]
+    monthlyActuals: [1.24, 1.26, 1.28, 1.25, 1.27, 1.29, 1.26, 1.28, 1.3, 1.29, 1.31, 1.32]
   },
   {
     id: 'kpi-ops-gov',
@@ -390,7 +390,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 95,
     attrs: ['attr-ops', 'attr-compliance'],
     monthlyTargets: [95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95],
-    monthlyActuals: [94, 95, 96, 95, 96, 97, 96, 97, 97, 98, 97, null]
+    monthlyActuals: [94, 95, 96, 95, 96, 97, 96, 97, 97, 98, 97, 98]
   },
   {
     id: 'kpi-ops-agc',
@@ -410,7 +410,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 85,
     attrs: ['attr-ops', 'attr-public', 'attr-cla'],
     monthlyTargets: [85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85],
-    monthlyActuals: [84, 85, 85, 86, 86, 87, 87, 88, 88, 89, 89, null]
+    monthlyActuals: [84, 85, 85, 86, 86, 87, 87, 88, 88, 89, 89, 90]
   },
   {
     id: 'kpi-ops-afc',
@@ -430,7 +430,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 85,
     attrs: ['attr-ops', 'attr-public', 'attr-cla'],
     monthlyTargets: [85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85],
-    monthlyActuals: [83, 84, 85, 85, 86, 86, 87, 87, 88, 88, 88, null]
+    monthlyActuals: [83, 84, 85, 85, 86, 86, 87, 87, 88, 88, 88, 89]
   },
   {
     id: 'kpi-ops-acms',
@@ -450,7 +450,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 85,
     attrs: ['attr-ops', 'attr-public'],
     monthlyTargets: [85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85],
-    monthlyActuals: [84, 84, 85, 85, 86, 86, 87, 87, 87, 88, 88, null]
+    monthlyActuals: [84, 84, 85, 85, 86, 86, 87, 87, 87, 88, 88, 89]
   },
 
   // =========================================================================
@@ -474,7 +474,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 95,
     attrs: ['attr-lg', 'attr-cla'],
     monthlyTargets: [95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95],
-    monthlyActuals: [92, 94, 95, 96, 95, 97, 96, 97, 98, 97, 98, null]
+    monthlyActuals: [92, 94, 95, 96, 95, 97, 96, 97, 98, 97, 98, 98]
   },
   {
     id: 'kpi-hc-devhrs',
@@ -494,7 +494,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 4,
     attrs: ['attr-lg', 'attr-cla'],
     monthlyTargets: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
-    monthlyActuals: [3.8, 4.1, 4.2, 4.0, 4.3, 4.1, 4.0, 4.2, 4.4, 4.1, 4.3, null]
+    monthlyActuals: [3.8, 4.1, 4.2, 4.0, 4.3, 4.1, 4.0, 4.2, 4.4, 4.1, 4.3, 4.4]
   },
   {
     id: 'kpi-hc-cert',
@@ -514,7 +514,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 90,
     attrs: ['attr-lg', 'attr-cla', 'attr-strat'],
     monthlyTargets: [90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90],
-    monthlyActuals: [88, 86, 85, 83, 81, 80, 78, 76, 75, 74, 72, null],
+    monthlyActuals: [88, 86, 85, 83, 81, 80, 78, 76, 75, 74, 72, 74],
     novMitigation: {
       problem: '[Keterbatasan Man-Power] Jadwal uji kompetensi BNSP mundur karena kuota asesor nasional penuh pada Q4.',
       action: 'Penjadwalan batch akselerasi sertifikasi in-house dengan LSP mitra pada minggu pertama Desember.',
@@ -543,7 +543,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 4.2,
     attrs: ['attr-lg', 'attr-cla'],
     monthlyTargets: [4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2],
-    monthlyActuals: [4.1, 4.15, 4.2, 4.22, 4.25, 4.24, 4.26, 4.28, 4.3, 4.32, 4.35, null]
+    monthlyActuals: [4.1, 4.15, 4.2, 4.22, 4.25, 4.24, 4.26, 4.28, 4.3, 4.32, 4.35, 4.36]
   },
   {
     id: 'kpi-hc-eng',
@@ -563,7 +563,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 4.2,
     attrs: ['attr-lg', 'attr-cla'],
     monthlyTargets: [4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2, 4.2],
-    monthlyActuals: [4.12, 4.18, 4.2, 4.21, 4.22, 4.25, 4.27, 4.26, 4.29, 4.3, 4.31, null]
+    monthlyActuals: [4.12, 4.18, 4.2, 4.21, 4.22, 4.25, 4.27, 4.26, 4.29, 4.3, 4.31, 4.34]
   },
   {
     id: 'kpi-hc-cult',
@@ -583,7 +583,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 85,
     attrs: ['attr-lg', 'attr-core'],
     monthlyTargets: [85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85],
-    monthlyActuals: [84, 85, 85, 86, 86, 87, 87, 88, 88, 89, 89, null]
+    monthlyActuals: [84, 85, 85, 86, 86, 87, 87, 88, 88, 89, 89, 90]
   },
 
   // =========================================================================
@@ -607,7 +607,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 5,
     attrs: ['attr-ops', 'attr-digital', 'attr-cla'],
     monthlyTargets: [4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
-    monthlyActuals: [4, 5, 5, 5, 6, 5, 5, 6, 5, 5, 5, null]
+    monthlyActuals: [4, 5, 5, 5, 6, 5, 5, 6, 5, 5, 5, 6]
   },
   {
     id: 'kpi-it-newprod',
@@ -627,7 +627,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 4,
     attrs: ['attr-cust', 'attr-digital', 'attr-cla', 'attr-strat'],
     monthlyTargets: [3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4],
-    monthlyActuals: [3, 3, 4, 3, 4, 3, 3, 3, 3, 2, 2, null],
+    monthlyActuals: [3, 3, 4, 3, 4, 3, 3, 3, 3, 2, 2, 2],
     novMitigation: {
       problem: '[Keterbatasan Man-Power] Integrasi modul billing produk digital baru tertunda karena bottleneck kapasitas QA & security testing.',
       action: 'Penambahan 2 engineer kontrak sementara & pemisahan rilis fase MVP sebelum 10 Des 2026.',
@@ -656,7 +656,7 @@ const STRATEGIC_2026_KPIS = [
     baseline_target: 6,
     attrs: ['attr-ops', 'attr-digital', 'attr-cla'],
     monthlyTargets: [5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6],
-    monthlyActuals: [5, 6, 6, 7, 6, 6, 7, 6, 6, 7, 6, null]
+    monthlyActuals: [5, 6, 6, 7, 6, 6, 7, 6, 6, 7, 6, 7]
   }
 ];
 

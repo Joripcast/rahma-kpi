@@ -13,11 +13,12 @@ export async function GET(req) {
     ]);
     const departments = rawDepartments.filter((d) => isDepartmentVisibleInActivePhase(d.code));
 
+    const now = new Date();
     return jsonOk({
       organization: 'PT Global Service Indonesia (GSI)',
       systemName: 'RAHMA — Real-time Analytical Hub for Management & Accountability',
-      defaultYear: 2026,
-      defaultMonth: 11,
+      defaultYear: now.getFullYear(),
+      defaultMonth: now.getMonth() + 1,
       currentUser: user,
       departments,
       attributes

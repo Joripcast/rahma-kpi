@@ -8,8 +8,9 @@ export async function GET(req) {
     if (errorResponse) return errorResponse;
 
     const { searchParams } = new URL(req.url);
-    const year = Number(searchParams.get('year') || 2026);
-    const month = Number(searchParams.get('month') || 11);
+    const now = new Date();
+    const year = Number(searchParams.get('year') || now.getFullYear());
+    const month = Number(searchParams.get('month') || (now.getMonth() + 1));
     const mode = (searchParams.get('mode') || 'MONTHLY').toUpperCase();
 
     const summary = await getDashboardSummary({ year, month, mode });

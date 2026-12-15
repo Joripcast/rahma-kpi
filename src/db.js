@@ -977,6 +977,21 @@ async function syncStrategic2026Catalog() {
 
       const isLocked = m < 11 ? 1 : 0;
 
+      const conflictClause =
+        m === 12 && hasActual
+          ? `ON CONFLICT (kpi_id, period_year, period_month) DO UPDATE SET
+               target_value = EXCLUDED.target_value,
+               actual_value = EXCLUDED.actual_value,
+               achievement_pct = EXCLUDED.achievement_pct,
+               weighted_score = EXCLUDED.weighted_score,
+               status_color = EXCLUDED.status_color,
+               problem_identification = CASE WHEN kpi_monthly_records.problem_identification = '' THEN EXCLUDED.problem_identification ELSE kpi_monthly_records.problem_identification END,
+               corrective_action = CASE WHEN kpi_monthly_records.corrective_action = '' THEN EXCLUDED.corrective_action ELSE kpi_monthly_records.corrective_action END,
+               need_support = CASE WHEN kpi_monthly_records.need_support = '' THEN EXCLUDED.need_support ELSE kpi_monthly_records.need_support END,
+               action_due_date = CASE WHEN kpi_monthly_records.action_due_date = '' THEN EXCLUDED.action_due_date ELSE kpi_monthly_records.action_due_date END
+             WHERE kpi_monthly_records.actual_value IS NULL`
+          : `ON CONFLICT (kpi_id, period_year, period_month) DO NOTHING`;
+
       await db.run(
         `INSERT INTO kpi_monthly_records (
            id, kpi_id, period_year, period_month, target_value, actual_value,
@@ -984,7 +999,7 @@ async function syncStrategic2026Catalog() {
            problem_identification, corrective_action, need_support, mitigation_tags,
            action_pic, action_due_date, action_status, is_draft, is_locked
          ) VALUES ($1, $2, 2026, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, 0, $16)
-         ON CONFLICT (kpi_id, period_year, period_month) DO NOTHING`,
+         ${conflictClause}`,
         `rec-${resolvedKpiId}-2026-${m}`,
         resolvedKpiId,
         m,
@@ -1150,8 +1165,8 @@ async function syncExtendedGsiDepartments() {
           attrRow.id
         );
       }
-      for (let m = 1; m <= 11; m++) {
-        const act = d.kpi.actuals[m - 1];
+      for (let m = 1; m <= 12; m++) {
+        const act = d.kpi.actuals[m - 1] ?? d.kpi.actuals[10];
         const ach = calculateAchievementPct(act, d.kpi.target, 'MAXIMIZE', 120);
         const wScore = calculateWeightedScore(ach, 100);
         const st = classifyStatusColor(ach, 85, 100);
@@ -1385,24 +1400,33 @@ function isDepartmentVisibleInActivePhase(deptCode) {
   return PHASE_1_DEPARTMENT_CODES.has(String(deptCode || '').trim().toUpperCase());
 }
 
-async function getEnrichedKpis({ departmentId = null, year = 2026, month = 11 } = {}) {
+function getCurrentPeriod() {
+  const now = new Date();
+  return { year: now.getFullYear(), month: now.getMonth() + 1 };
+}
+
+async function getEnrichedKpis({ departmentId = null, year = getCurrentPeriod().year, month = getCurrentPeriod().month } = {}) {
   const allAttrs = await getAllAttributes();
   const attrMap = new Map(allAttrs.map((a) => [a.id, a]));
 
-  let sql = `
-    SELECT k.*, d.code as department_code, d.name as department_name, d.leader_name
-    FROM kpi_dictionary k
-    JOIN departments d ON d.id = k.department_id
-    WHERE k.fiscal_year = $1 AND k.is_active = 1
-  `;
-  const params = [Number(year)];
-  if (departmentId && departmentId !== 'ALL') {
-    sql += ` AND k.department_id = $2`;
-    params.push(departmentId);
-  }
-  sql += ` ORDER BY d.code ASC, k.code ASC`;
+  const buildKpiQuery = (targetFiscalYear) => {
+    let q = `
+      SELECT k.*, d.code as department_code, d.name as department_name, d.leader_name
+      FROM kpi_dictionary k
+      JOIN departments d ON d.id = k.department_id
+      WHERE k.fiscal_year = $1 AND k.is_active = 1
+    `;
+    const p = [Number(targetFiscalYear)];
+    if (departmentId && departmentId !== 'ALL') {
+      q += ` AND k.department_id = $2`;
+      p.push(departmentId);
+    }
+    q += ` ORDER BY d.code ASC, k.code ASC`;
+    return { q, p };
+  };
 
-  const [rawKpis, assignRows, recordRows] = await Promise.all([
+  const { q: sql, p: params } = buildKpiQuery(year);
+  let [rawKpis, assignRows, recordRows] = await Promise.all([
     db.all(sql, params),
     db.all(`SELECT kpi_id, attribute_id FROM kpi_attribute_assignments`),
     db.all(
@@ -1410,6 +1434,16 @@ async function getEnrichedKpis({ departmentId = null, year = 2026, month = 11 } 
       Number(year)
     )
   ]);
+
+  // Jika memasuki tahun baru (misal Januari 2027) dan belum ada kamus KPI khusus tahun tsb,
+  // gunakan kamus KPI aktif terbaru (misal 2026) agar dasbor & input tetap terisi.
+  if (rawKpis.length === 0) {
+    const latestFiscal = await db.get(`SELECT MAX(fiscal_year) AS max_year FROM kpi_dictionary WHERE is_active = 1`);
+    if (latestFiscal && latestFiscal.max_year && Number(latestFiscal.max_year) !== Number(year)) {
+      const fallback = buildKpiQuery(latestFiscal.max_year);
+      rawKpis = await db.all(fallback.q, fallback.p);
+    }
+  }
   const kpis = rawKpis.filter((k) => isDepartmentVisibleInActivePhase(k.department_code));
 
   const assignByKpi = new Map();
@@ -1592,7 +1626,7 @@ async function getEnrichedKpis({ departmentId = null, year = 2026, month = 11 } 
   });
 }
 
-async function getDashboardSummary({ year = 2026, month = 11, mode = 'MONTHLY' } = {}) {
+async function getDashboardSummary({ year = getCurrentPeriod().year, month = getCurrentPeriod().month, mode = 'MONTHLY' } = {}) {
   const [rawDepartments, attributes, kpis] = await Promise.all([
     db.all(`SELECT * FROM departments WHERE is_active = 1 ORDER BY code ASC`),
     getAllAttributes(),
