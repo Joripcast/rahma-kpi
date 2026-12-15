@@ -982,18 +982,25 @@ function renderExecutiveDashboard() {
   }
 
   const corpPill = document.getElementById('corpStatusPill');
-  corpPill.className = `status-pill status-${corp.statusColor}`;
+  const corpUnreported = corp.unreportedCount || 0;
+  const corpTotalKpis = (corp.greenCount || 0) + (corp.yellowCount || 0) + (corp.redCount || 0) + corpUnreported;
+  const isCorpUnreported = corp.statusColor === 'UNREPORTED' || (corpTotalKpis > 0 && corpUnreported === corpTotalKpis);
+  corpPill.className = `status-pill status-${isCorpUnreported ? 'UNREPORTED' : corp.statusColor}`;
   corpPill.textContent =
-    corp.statusColor === 'GREEN'
+    isCorpUnreported
+      ? 'Belum terisi'
+      : corp.statusColor === 'GREEN'
       ? `On Track • ${corp.activeScore}%`
       : corp.statusColor === 'YELLOW'
       ? `Warning • ${corp.activeScore}%`
       : `Critical • ${corp.activeScore}%`;
 
-  document.getElementById('activeModeLabel').textContent =
+  const modeBaseLabel =
     state.mode === 'YTD'
       ? `Mode: Akumulasi YTD (Jan–${SHORT_MONTHS[state.month - 1]})`
       : `Mode: Bulan ${MONTH_NAMES[state.month - 1]} ${state.year}`;
+  document.getElementById('activeModeLabel').textContent =
+    corpUnreported > 0 ? `${modeBaseLabel} • ${corpUnreported} Belum terisi` : modeBaseLabel;
 
   // Traffic Light Stats (Section 9 Row 1 Right Card Top)
   document.getElementById('statGreenCount').textContent = `${corp.greenCount} Indikator`;
@@ -1004,24 +1011,34 @@ function renderExecutiveDashboard() {
   const miniContainer = document.getElementById('deptMiniGauges');
   miniContainer.innerHTML = d.departments
     .map((dept) => {
+      const deptUnreported = dept.counts?.unreported ?? 0;
+      const deptReported = (dept.counts?.green || 0) + (dept.counts?.yellow || 0) + (dept.counts?.red || 0);
+      const isDeptEmpty = dept.statusColor === 'UNREPORTED' || (deptReported === 0 && deptUnreported > 0);
       const color =
-        dept.statusColor === 'GREEN'
+        isDeptEmpty
+          ? '#94A3B8'
+          : dept.statusColor === 'GREEN'
           ? '#16A34A'
           : dept.statusColor === 'YELLOW'
           ? '#F68400'
           : '#DC2626';
-      const pctWidth = Math.min(100, Math.max(8, dept.activeScore));
+      const pctWidth = isDeptEmpty ? 8 : Math.min(100, Math.max(8, dept.activeScore));
+      const badgeStatus = isDeptEmpty ? 'UNREPORTED' : dept.statusColor;
       const badgeLabel =
-        dept.counts.red > 0
+        isDeptEmpty
+          ? 'Belum terisi'
+          : dept.counts.red > 0
           ? `${dept.counts.red} Merah`
           : dept.counts.yellow > 0
           ? `${dept.counts.yellow} Warning`
+          : deptUnreported > 0
+          ? `${deptUnreported} Belum terisi`
           : 'Aman';
       return `
         <button type="button" class="mini-dept-card is-clickable" data-detail-dept="${escapeHtml(dept.id)}" title="Klik untuk membuka perincian, speedometer, grafik bulanan interaktif &amp; cetak laporan Divisi ${escapeHtml(dept.code)}">
           <div class="mini-dept-top">
             <span style="color:var(--text-h1)">Divisi ${escapeHtml(dept.code)} — ${dept.activeScore}%</span>
-            <span class="status-pill status-${dept.statusColor}" style="min-height:24px;padding:2px 8px;font-size:10.5px">
+            <span class="status-pill status-${badgeStatus}" style="min-height:24px;padding:2px 8px;font-size:10.5px">
               ${badgeLabel}
             </span>
           </div>
@@ -1236,7 +1253,7 @@ function renderExecutiveDashboard() {
               ? 'Warning • Yellow'
               : activeStatus === 'RED'
               ? 'Red • Mitigasi'
-              : 'Belum Input';
+              : 'Belum terisi';
 
           return `
             <div class="kpi-standard-card ${isRedCard ? 'is-red-card' : ''}" data-detail-kpi="${k.id}" title="Klik untuk melihat perincian penuh indikator ${escapeHtml(k.code)}">
@@ -1318,6 +1335,11 @@ function renderExecutiveDashboard() {
       }
     });
   });
+}
+
+function formatStatusLabel(status) {
+  if (!status || status === 'UNREPORTED') return 'Belum terisi';
+  return status;
 }
 
 function classifyClientStatus(score, red = 85, yellow = 100) {
@@ -1433,7 +1455,7 @@ function renderSpreadsheetInputView() {
               <span class="micro-label">Status &amp; Perincian</span>
               <div class="kpi-status-top">
                 <span class="status-pill status-${k.current.status_color}" id="live-status-${k.id}">
-                  ${k.current.status_color}
+                  ${formatStatusLabel(k.current.status_color)}
                 </span>
                 ${k.current.is_draft ? `<span style="font-size:11px;color:var(--warning-text);font-weight:700;margin-left:4px">Draft</span>` : ''}
               </div>
@@ -1672,7 +1694,7 @@ function bindSpreadsheetInputEvents() {
 
       const statusBadge = document.getElementById(`live-status-${kpiId}`);
       statusBadge.className = `status-pill status-${status}`;
-      statusBadge.textContent = status;
+      statusBadge.textContent = formatStatusLabel(status);
 
       // Toggle Mandatory Mitigation Logic Gate Drawer
       const drawer = document.getElementById(`gate-drawer-${kpiId}`);
@@ -4346,13 +4368,18 @@ function renderDeptMonthDrilldownHtml(dept, deptKpis, selectedMonth) {
   const redItems = monthKpiItems.filter((item) => item.rec.status_color === 'RED');
   const yellowItems = monthKpiItems.filter((item) => item.rec.status_color === 'YELLOW');
   const greenItems = monthKpiItems.filter((item) => item.rec.status_color === 'GREEN');
+  const unreportedItems = monthKpiItems.filter((item) => !item.rec.status_color || item.rec.status_color === 'UNREPORTED');
   const alertItems = [...redItems, ...yellowItems];
 
   const alertCardsHtml =
     alertItems.length === 0
-      ? `<div style="padding:14px 16px;background:var(--success-bg);color:var(--success-text);border:1px solid var(--success-border);border-radius:var(--radius-ui);font-weight:700;display:flex;align-items:center;gap:8px">
-          ${phIcon('check-circle')} Seluruh indikator KPI Divisi ${escapeHtml(dept.code)} pada bulan ${mName} ${state.year} berstatus Hijau (On Track) atau belum ada indikator Warning/Merah.
-        </div>`
+      ? unreportedItems.length === monthKpiItems.length && monthKpiItems.length > 0
+        ? `<div style="padding:14px 16px;background:var(--bg-subtle);color:var(--text-caption);border:1px solid var(--border-color);border-radius:var(--radius-ui);font-weight:700;display:flex;align-items:center;gap:8px">
+            ${phIcon('clock')} Seluruh indikator KPI Divisi ${escapeHtml(dept.code)} pada bulan ${mName} ${state.year} masih berstatus <strong>Belum terisi</strong>.
+          </div>`
+        : `<div style="padding:14px 16px;background:var(--success-bg);color:var(--success-text);border:1px solid var(--success-border);border-radius:var(--radius-ui);font-weight:700;display:flex;align-items:center;gap:8px">
+            ${phIcon('check-circle')} Seluruh indikator KPI Divisi ${escapeHtml(dept.code)} pada bulan ${mName} ${state.year} berstatus Hijau (On Track)${unreportedItems.length > 0 ? ` (${unreportedItems.length} Belum terisi)` : ''}.
+          </div>`
       : `<div style="display:flex;flex-direction:column;gap:12px">
           ${alertItems
             .map(({ kpi, rec }) => {
@@ -4457,10 +4484,15 @@ function openDeptDetailModal(deptId, initialMonth = state.month) {
   document.getElementById('modalDeptLeader').textContent =
     `Division Leader (PIC): ${dept.leader_name} | Status Pelaporan ${MONTH_NAMES[state.month - 1]} ${state.year}: ${dept.submittedFinalCount}/${dept.kpiCount} KPI Final (${dept.submissionStatus})`;
 
+  const deptUnreported = dept.counts?.unreported ?? 0;
+  const deptReported = (dept.counts?.green || 0) + (dept.counts?.yellow || 0) + (dept.counts?.red || 0);
+  const isDeptEmpty = dept.statusColor === 'UNREPORTED' || (deptReported === 0 && deptUnreported > 0);
   const statusPill = document.getElementById('modalDeptStatusPill');
-  statusPill.className = `status-pill status-${dept.statusColor}`;
+  statusPill.className = `status-pill status-${isDeptEmpty ? 'UNREPORTED' : dept.statusColor}`;
   statusPill.textContent =
-    dept.statusColor === 'GREEN'
+    isDeptEmpty
+      ? 'Belum terisi'
+      : dept.statusColor === 'GREEN'
       ? `On Track • ${dept.activeScore}%`
       : dept.statusColor === 'YELLOW'
       ? `Warning • ${dept.activeScore}%`
@@ -4753,7 +4785,7 @@ function openDeptDetailModal(deptId, initialMonth = state.month) {
                   </div>
                   <div class="dept-scorecard-metric" style="align-items:flex-end;">
                     <span class="m-lbl">Status</span>
-                    <span class="status-pill status-${st}" style="min-height:26px;padding:2px 10px;font-size:11px">${st}</span>
+                    <span class="status-pill status-${st}" style="min-height:26px;padding:2px 10px;font-size:11px">${formatStatusLabel(st)}</span>
                   </div>
                 </div>
               </div>
@@ -4809,8 +4841,7 @@ function openDeptDetailModal(deptId, initialMonth = state.month) {
   }
   bindDetailTriggerButtons(bodyEl);
 
-  overlay.classList.add('open');
-  overlay.setAttribute('aria-hidden', 'false');
+  openModalById(overlay);
 }
 
 function render12MonthChartSvg(kpi) {
@@ -4903,7 +4934,7 @@ function openKpiDetailModal(kpiId) {
     state.mode === 'YTD' ? kpi.ytd.ytdStatusColor : kpi.current.status_color;
   const statusPill = document.getElementById('modalKpiStatusPill');
   statusPill.className = `status-pill status-${activeStatus}`;
-  statusPill.textContent = `${activeStatus} (${state.mode})`;
+  statusPill.textContent = `${formatStatusLabel(activeStatus)} (${state.mode})`;
 
   // Jump to Input button handler (hidden for EXECUTIVE & cross-department DIV_LEADER)
   const jumpBtn = document.getElementById('btnModalJumpInput');
@@ -5099,7 +5130,7 @@ function openKpiDetailModal(kpiId) {
       <h4>
         <span style="display:inline-flex;align-items:center;gap:6px">${phIcon(kpi.current.status_color === 'RED' ? 'shield-warning' : 'shield-check')} Dokumen Mitigasi Risiko &amp; Eskalasi Manajemen (Periode ${MONTH_NAMES[state.month - 1]} ${state.year})</span>
         <span class="status-pill status-${kpi.current.status_color}">
-          ${kpi.current.status_color === 'RED' ? 'WAJIB MITIGASI AKTIF' : 'OPSIONAL / AMAN'}
+          ${kpi.current.status_color === 'RED' ? 'WAJIB MITIGASI AKTIF' : kpi.current.status_color === 'UNREPORTED' ? 'BELUM TERISI' : 'OPSIONAL / AMAN'}
         </span>
       </h4>
 
@@ -5193,8 +5224,7 @@ function openKpiDetailModal(kpiId) {
     });
   });
 
-  overlay.classList.add('open');
-  overlay.setAttribute('aria-hidden', 'false');
+  openModalById(overlay);
 }
 
 function renderBodContinuityPanel(d) {
@@ -5371,19 +5401,24 @@ function renderPrintFleetAnnex() {
   `;
 }
 
+let modalStackTopZ = 200;
+
 function openModalById(overlayId) {
-  const overlay = document.getElementById(overlayId);
+  const overlay = typeof overlayId === 'string' ? document.getElementById(overlayId) : overlayId;
   if (overlay) {
+    modalStackTopZ += 2;
+    overlay.style.zIndex = String(modalStackTopZ);
     overlay.classList.add('open');
     overlay.setAttribute('aria-hidden', 'false');
   }
 }
 
 function closeModalById(overlayId) {
-  const overlay = document.getElementById(overlayId);
+  const overlay = typeof overlayId === 'string' ? document.getElementById(overlayId) : overlayId;
   if (overlay) {
     overlay.classList.remove('open');
     overlay.setAttribute('aria-hidden', 'true');
+    overlay.style.zIndex = '';
   }
 }
 
@@ -5391,6 +5426,7 @@ function closeAllModals() {
   document.querySelectorAll('.kpi-modal-overlay.open').forEach((overlay) => {
     overlay.classList.remove('open');
     overlay.setAttribute('aria-hidden', 'true');
+    overlay.style.zIndex = '';
   });
 }
 
