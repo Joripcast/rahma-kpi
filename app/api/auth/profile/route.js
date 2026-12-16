@@ -8,6 +8,15 @@ export async function PUT(req) {
     if (errorResponse) return errorResponse;
 
     const body = await parseJsonBody(req);
+    if (body.clearAvatar === true) {
+      await db.run(`UPDATE users SET avatar_url = NULL WHERE id = ?`, user.id);
+      const updatedUser = await getAuthenticatedUser(req);
+      return jsonOk({
+        message: 'Foto avatar akun direset.',
+        user: updatedUser
+      });
+    }
+
     const nextName = String(body.name || '').trim();
     const nextTitle = String(body.title || '').trim();
     if (nextName.length < 2) {

@@ -154,7 +154,8 @@ async function initSchema() {
       email TEXT UNIQUE NOT NULL,
       role TEXT NOT NULL,
       title TEXT,
-      password_hash TEXT
+      password_hash TEXT,
+      avatar_url TEXT
     );
 
     CREATE TABLE IF NOT EXISTS kpi_attributes (
@@ -258,6 +259,7 @@ async function initSchema() {
 
 async function ensureUserPasswordColumn() {
   await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT;`);
+  await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT;`);
   const usersWithoutPwd = await db.all(
     `SELECT id FROM users WHERE password_hash IS NULL OR password_hash = ''`
   );

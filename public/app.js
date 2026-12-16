@@ -3641,16 +3641,40 @@ function initAccountSettingsModal() {
 
   if (uploadBtn && fileInput) {
     uploadBtn.addEventListener('click', () => fileInput.click());
-    fileInput.addEventListener('change', (e) => {
+    fileInput.addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
+      try {
+        const res = await fetch(`/api/avatar/upload?filename=${encodeURIComponent(file.name)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': file.type || 'image/png' },
+          body: file
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.viewUrl) {
+          if (state.currentUser) state.currentUser.avatar_url = data.viewUrl;
+          localStorage.removeItem(getAvatarStorageKey());
+          renderUserAvatar();
+          showToast('Foto avatar akun berhasil disimpan ke Vercel Blob.');
+          fileInput.value = '';
+          return;
+        }
+        if (res.status !== 503) {
+          showToast(data.error || 'Gagal mengunggah foto avatar.', true);
+          fileInput.value = '';
+          return;
+        }
+      } catch {
+        // Fallback ke penyimpanan lokal browser jika offline / belum ada token Vercel Blob
+      }
+
       const reader = new FileReader();
       reader.onload = async () => {
         const avatarUrl = await compressAvatarImage(reader.result);
         try {
           localStorage.setItem(getAvatarStorageKey(), avatarUrl);
           renderUserAvatar();
-          showToast('Foto avatar akun berhasil diperbarui.');
+          showToast('Foto avatar akun berhasil diperbarui (lokal).');
         } catch {
           showToast('Ukuran foto avatar terlalu besar untuk disimpan di browser.', true);
         }
@@ -3661,8 +3685,18 @@ function initAccountSettingsModal() {
   }
 
   if (resetBtn) {
-    resetBtn.addEventListener('click', () => {
+    resetBtn.addEventListener('click', async () => {
       localStorage.removeItem(getAvatarStorageKey());
+      if (state.currentUser) state.currentUser.avatar_url = null;
+      try {
+        await fetch('/api/auth/profile', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clearAvatar: true })
+        });
+      } catch {
+        // Abaikan jika offline
+      }
       renderUserAvatar();
       showToast('Avatar dikembalikan ke inisial nama akun.');
     });
