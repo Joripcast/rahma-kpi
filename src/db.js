@@ -1046,11 +1046,11 @@ async function initDatabase() {
         const fastCheck = await pool.query(`
           SELECT
             (SELECT 1 FROM users WHERE password_hash IS NOT NULL AND (avatar_url IS NULL OR avatar_url IS NOT NULL) LIMIT 1) AS has_user,
-            (SELECT 1 FROM kpi_monthly_records WHERE period_year = 2026 AND period_month = 12 AND actual_value IS NOT NULL LIMIT 1) AS has_dec,
+            (SELECT 1 FROM kpi_dictionary LIMIT 1) AS has_kpi,
             (SELECT 1 FROM processed_bridge_events LIMIT 0) AS bridge_ok
         `);
         const row = fastCheck.rows[0];
-        if (row && row.has_user === 1 && row.has_dec === 1) {
+        if (row && row.has_user === 1 && row.has_kpi === 1) {
           return;
         }
       } catch {
