@@ -903,6 +903,12 @@
             showLoginError(data.error || 'Email atau kata sandi salah.');
             return;
           }
+          try {
+            if (data.user?.id) {
+              localStorage.setItem('rahma_active_user_id', data.user.id);
+              localStorage.setItem('rahma_last_offline_user', JSON.stringify(data.user));
+            }
+          } catch (_e) {}
           window.location.replace('/app');
         } catch (_err) {
           showLoginError('Gagal menghubungi server autentikasi.');

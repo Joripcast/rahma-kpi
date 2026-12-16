@@ -352,35 +352,69 @@ function renderSpeedometerSvg(score = 0, composition = null) {
 // ============================================================================
 // API FETCH & STATE SYNC
 // ============================================================================
+function tryInstantPaintFromCache() {
+  try {
+    const activeId = localStorage.getItem('rahma_active_user_id');
+    const rawUser = localStorage.getItem('rahma_last_offline_user');
+    if (!rawUser) return false;
+    const cachedUser = JSON.parse(rawUser);
+    if (!cachedUser || (activeId && cachedUser.id !== activeId)) return false;
+
+    state.currentUser = cachedUser;
+    const rawSnap = localStorage.getItem(getOfflineStorageKey('snapshot'));
+    if (!rawSnap) return false;
+    const snap = JSON.parse(rawSnap);
+    if (!snap || !snap.dashboard) return false;
+    if (Number(snap.year) !== Number(state.year) || Number(snap.month) !== Number(state.month)) {
+      return false;
+    }
+
+    setAuthenticatedUser(cachedUser);
+    state.dashboard = snap.dashboard;
+    state.departments = snap.departments || snap.dashboard.departments || [];
+    state.attributes = snap.attributes || snap.dashboard.attributes || [];
+    populateDepartmentSelects();
+    populateAttributeSelects();
+    applyPhasedRolloutUi();
+    renderAllViews();
+    updateOfflineStatusUi();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function loadBootstrapAndDashboard() {
+  const mainEl = document.getElementById('mainContent');
+  const didInstantPaint = tryInstantPaintFromCache();
+  if (!didInstantPaint && mainEl) {
+    mainEl.classList.add('is-loading-soft');
+  }
   try {
     state.fullAccessOverride = localStorage.getItem('rahma_full_access_override') === 'true';
-    const url = `/api/dashboard?year=${state.year}&month=${state.month}&mode=${state.mode}`;
-    const [bootRes, dashRes, cfgRes] = await Promise.all([
-      fetch('/api/bootstrap'),
-      fetch(url),
-      fetch('/api/auth/config').catch(() => null)
-    ]);
-    if (bootRes.status === 401 || dashRes.status === 401) {
+    const url = `/api/dashboard?year=${state.year}&month=${state.month}&mode=${state.mode}&includeBootstrap=1`;
+    const dashRes = await fetch(url);
+    if (dashRes.status === 401) {
       showLoginOverlay();
       return;
     }
-    const [bootData, dashData] = await Promise.all([bootRes.json(), dashRes.json()]);
-    if (cfgRes && cfgRes.ok) {
-      try {
-        const cfg = await cfgRes.json();
-        state.rolloutPhase = Number(cfg.rolloutPhase || 1);
-        state.rolloutFeatures = cfg.features || {};
-        state.fleetUrls = cfg.fleetUrls || null;
-        if (typeof updateFleetSwitcherUi === 'function') updateFleetSwitcherUi();
-      } catch (_e) {}
+    const dashData = await dashRes.json();
+    const cfg = dashData.config;
+    if (cfg) {
+      state.rolloutPhase = Number(cfg.rolloutPhase || 1);
+      state.rolloutFeatures = cfg.features || {};
+      state.fleetUrls = cfg.fleetUrls || null;
+      if (typeof updateFleetSwitcherUi === 'function') updateFleetSwitcherUi();
     }
-    if (bootData.currentUser) {
-      setAuthenticatedUser(bootData.currentUser);
+    if (dashData.currentUser) {
+      try {
+        localStorage.setItem('rahma_active_user_id', dashData.currentUser.id || '');
+      } catch (_e) {}
+      setAuthenticatedUser(dashData.currentUser);
     }
     state.dashboard = dashData;
-    state.departments = dashData.departments || bootData.departments || [];
-    state.attributes = dashData.attributes || bootData.attributes || [];
+    state.departments = dashData.departments || [];
+    state.attributes = dashData.attributes || [];
 
     populateDepartmentSelects();
     populateAttributeSelects();
@@ -389,20 +423,24 @@ async function loadBootstrapAndDashboard() {
     state.hasUnsavedInputChanges = false;
     applyPhasedRolloutUi();
     renderAllViews();
-    await syncOfflineQueue(true);
+    syncOfflineQueue(true).catch(() => {});
     maybeStartFirstTimeTutorial();
   } catch (err) {
     if (!navigator.onLine || err instanceof TypeError) {
-      if (restoreFromOfflineSnapshot()) {
+      if (didInstantPaint || restoreFromOfflineSnapshot()) {
         showToast('Koneksi terputus: menampilkan cadangan snapshot offline terakhir.');
         return;
       }
     }
     throw err;
+  } finally {
+    if (mainEl) mainEl.classList.remove('is-loading-soft');
   }
 }
 
 async function refreshDashboardData() {
+  const mainEl = document.getElementById('mainContent');
+  if (mainEl) mainEl.classList.add('is-loading-soft');
   try {
     const url = `/api/dashboard?year=${state.year}&month=${state.month}&mode=${state.mode}`;
     const res = await fetch(url);
@@ -440,6 +478,8 @@ async function refreshDashboardData() {
       }
     }
     throw err;
+  } finally {
+    if (mainEl) mainEl.classList.remove('is-loading-soft');
   }
 }
 

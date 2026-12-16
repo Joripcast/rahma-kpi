@@ -3350,7 +3350,9 @@ html[data-theme="dark"] .kpi-row-main>div:first-child {
 }
 
 @media (max-width: 900px) {
-  .admin-user-form {
+  .admin-user-form,
+  .pica-cards-grid,
+  .pica-card-body {
     grid-template-columns: 1fr;
   }
 }
@@ -4893,7 +4895,10 @@ html[data-theme="dark"] .dept-scorecard-item {
     padding: 16px;
   }
 
-  .side-nav,
+  .side-nav {
+    grid-template-columns: 1fr !important;
+  }
+
   .kpi-standard-card {
     grid-template-columns: auto 1fr auto auto !important;
     gap: 8px 14px !important;
@@ -4907,6 +4912,15 @@ html[data-theme="dark"] .dept-scorecard-item {
   .escalation-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.main-content {
+  transition: opacity 0.16s ease;
+}
+
+.main-content.is-loading-soft {
+  opacity: 0.72;
+  pointer-events: progress;
 }
 
 @media (prefers-reduced-motion: reduce) {

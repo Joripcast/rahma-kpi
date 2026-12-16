@@ -1436,8 +1436,8 @@ function getCurrentPeriod() {
   return { year: now.getFullYear(), month: now.getMonth() + 1 };
 }
 
-async function getEnrichedKpis({ departmentId = null, year = getCurrentPeriod().year, month = getCurrentPeriod().month } = {}) {
-  const allAttrs = await getAllAttributes();
+async function getEnrichedKpis({ departmentId = null, year = getCurrentPeriod().year, month = getCurrentPeriod().month, preloadedAttributes = null } = {}) {
+  const allAttrs = Array.isArray(preloadedAttributes) ? preloadedAttributes : await getAllAttributes();
   const attrMap = new Map(allAttrs.map((a) => [a.id, a]));
 
   const buildKpiQuery = (targetFiscalYear) => {
@@ -1658,11 +1658,11 @@ async function getEnrichedKpis({ departmentId = null, year = getCurrentPeriod().
 }
 
 async function getDashboardSummary({ year = getCurrentPeriod().year, month = getCurrentPeriod().month, mode = 'MONTHLY' } = {}) {
-  const [rawDepartments, attributes, kpis] = await Promise.all([
+  const [rawDepartments, attributes] = await Promise.all([
     db.all(`SELECT * FROM departments WHERE is_active = 1 ORDER BY code ASC`),
-    getAllAttributes(),
-    getEnrichedKpis({ year, month })
+    getAllAttributes()
   ]);
+  const kpis = await getEnrichedKpis({ year, month, preloadedAttributes: attributes });
   const departments = rawDepartments.filter((d) => isDepartmentVisibleInActivePhase(d.code));
 
   const departmentSummaries = departments.map((dept) => {
