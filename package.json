@@ -17,6 +17,7 @@
   "author": "PT Global Service Indonesia (CPMD)",
   "license": "PROPRIETARY",
   "dependencies": {
+    "@vercel/blob": "^2.4.0",
     "next": "^16.4.6",
     "pg": "^8.23.1",
     "react": "^19.3.1",
@@ -25,6 +26,9 @@
   "devDependencies": {
     "ffmpeg-static": "^5.3.0",
     "playwright-core": "^1.65.1",
-    "pptxgenjs": "^4.0.1"
+    "pptxgenjs": "^4.0.0"
+  },
+  "overrides": {
+    "image-size": "^2.3.0"
   }
 }
