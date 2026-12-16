@@ -28,8 +28,22 @@ STRATEGIC_KPI_ORDER.forEach((id, idx) => {
 types.setTypeParser(20, (val) => (val === null ? null : Number(val)));
 types.setTypeParser(1700, (val) => (val === null ? null : Number(val)));
 
-const PG_CONFIG = process.env.DATABASE_URL
-  ? { connectionString: process.env.DATABASE_URL }
+const DB_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const IS_LOCAL_DB_URL =
+  !DB_URL || /localhost|127\.0\.0\.1|::1/i.test(DB_URL);
+
+const PG_CONFIG = DB_URL
+  ? {
+      connectionString: DB_URL,
+      ssl:
+        process.env.PGSSLMODE === 'disable' || IS_LOCAL_DB_URL
+          ? false
+          : { rejectUnauthorized: false },
+      max: IS_VERCEL ? 5 : 15,
+      idleTimeoutMillis: IS_VERCEL ? 10000 : 30000,
+      connectionTimeoutMillis: 10000
+    }
   : {
       host: process.env.PGHOST || '127.0.0.1',
       port: Number(process.env.PGPORT || 5432),
@@ -39,8 +53,9 @@ const PG_CONFIG = process.env.DATABASE_URL
           ? process.env.PGPASSWORD
           : undefined,
       database: process.env.PGDATABASE || 'rahma_kpi',
-      max: 15,
-      idleTimeoutMillis: 30000
+      max: IS_VERCEL ? 5 : 15,
+      idleTimeoutMillis: IS_VERCEL ? 10000 : 30000,
+      connectionTimeoutMillis: 10000
     };
 
 const pool = new Pool(PG_CONFIG);
@@ -97,7 +112,7 @@ function verifyPassword(plainPassword, storedHash) {
 }
 
 async function ensureDatabaseExists() {
-  if (process.env.DATABASE_URL) return;
+  if (DB_URL || IS_VERCEL) return;
   const dbName = String(PG_CONFIG.database || 'rahma_kpi');
   if (!/^[a-zA-Z0-9_]{1,63}$/.test(dbName)) {
     throw new Error('Invalid PostgreSQL database identifier.');

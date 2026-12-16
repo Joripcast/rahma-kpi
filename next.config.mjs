@@ -2,10 +2,12 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const readlinkShimPath = path.resolve(process.cwd(), 'scripts', 'fix-exfat-readlink.cjs');
-require(readlinkShimPath);
-if (!String(process.env.NODE_OPTIONS || '').includes('fix-exfat-readlink.cjs')) {
-  process.env.NODE_OPTIONS = `${process.env.NODE_OPTIONS || ''} --require ${readlinkShimPath}`.trim();
+if (process.platform === 'win32' && !process.env.VERCEL) {
+  const readlinkShimPath = path.resolve(process.cwd(), 'scripts', 'fix-exfat-readlink.cjs');
+  require(readlinkShimPath);
+  if (!String(process.env.NODE_OPTIONS || '').includes('fix-exfat-readlink.cjs')) {
+    process.env.NODE_OPTIONS = `${process.env.NODE_OPTIONS || ''} --require ${readlinkShimPath}`.trim();
+  }
 }
 
 /** @type {import('next').NextConfig} */

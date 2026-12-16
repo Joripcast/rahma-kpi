@@ -16,3 +16,5 @@ dist/
 !marketing-video/out/*.mp4
 *.mov
 *.zip
+.vercel
+.env*
