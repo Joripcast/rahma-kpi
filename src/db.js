@@ -1042,6 +1042,20 @@ let initPromise = null;
 async function initDatabase() {
   if (!initPromise) {
     initPromise = (async () => {
+      try {
+        const fastCheck = await pool.query(`
+          SELECT
+            (SELECT 1 FROM users WHERE password_hash IS NOT NULL AND (avatar_url IS NULL OR avatar_url IS NOT NULL) LIMIT 1) AS has_user,
+            (SELECT 1 FROM kpi_monthly_records WHERE period_year = 2026 AND period_month = 12 AND actual_value IS NOT NULL LIMIT 1) AS has_dec,
+            (SELECT 1 FROM processed_bridge_events LIMIT 0) AS bridge_ok
+        `);
+        const row = fastCheck.rows[0];
+        if (row && row.has_user === 1 && row.has_dec === 1) {
+          return;
+        }
+      } catch {
+        // Skema belum siap, lanjutkan inisialisasi penuh
+      }
       await ensureDatabaseExists();
       await initSchema();
       await seedInitialDataIfEmpty();
@@ -1344,7 +1358,7 @@ async function syncExtendedGsiDepartments() {
 async function authenticateUser(email, password) {
   if (!email || !password) return null;
   const user = await db.get(
-    `SELECT u.id, u.department_id, u.name, u.email, u.role, u.title, u.password_hash,
+    `SELECT u.id, u.department_id, u.name, u.email, u.role, u.title, u.avatar_url, u.password_hash,
             d.code as department_code, d.name as department_name
      FROM users u
      LEFT JOIN departments d ON d.id = u.department_id

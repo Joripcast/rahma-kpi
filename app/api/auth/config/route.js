@@ -27,11 +27,15 @@ export async function GET() {
     jsonBackup: rolloutPhase >= 3
   };
 
-  return jsonOk({
-    isProduction,
-    allowPublicSignup,
-    showDemoCredentials,
-    rolloutPhase,
-    features
-  });
+  return jsonOk(
+    {
+      isProduction,
+      allowPublicSignup,
+      showDemoCredentials,
+      rolloutPhase,
+      features
+    },
+    200,
+    { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' }
+  );
 }

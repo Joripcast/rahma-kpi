@@ -573,7 +573,7 @@
           </button>
         </form>
 
-        <div class="uat-quick-creds">
+        <div class="uat-quick-creds" style="display:none;">
           <div class="uat-creds-header">
             <span class="micro-label" style="margin-bottom:0;">Masuk Cepat Akun Demo</span>
             <span class="pill-badge neutral uat-pass-pill">Pass: <code>rahma2026</code></span>
@@ -706,17 +706,15 @@
   </main>
 
   <script>
-    (async () => {
-      try {
-        const meRes = await fetch('/api/auth/me');
-        if (meRes.ok) {
-          const meData = await meRes.json();
+    (() => {
+      fetch('/api/auth/me')
+        .then((meRes) => (meRes.ok ? meRes.json() : null))
+        .then((meData) => {
           if (meData && meData.authenticated && meData.user) {
             window.location.replace('/app');
-            return;
           }
-        }
-      } catch (_err) { }
+        })
+        .catch(() => {});
 
       const params = new URLSearchParams(window.location.search);
       const errEl = document.getElementById('loginErrorMsg');
@@ -872,26 +870,6 @@
       const submitBtn = document.getElementById('btnLoginSubmit');
       const staffordBtn = document.getElementById('btnStaffordSso');
 
-      fetch('/api/auth/config')
-        .then((r) => r.json())
-        .then((cfg) => {
-          if (staffordBtn && Number(cfg?.rolloutPhase || 1) >= 4) {
-            const base = String(cfg?.fleetUrls?.STAFFORD || 'http://localhost:3002').replace(/\/+$/, '');
-            const cb = `${window.location.origin}/api/auth/sso-callback`;
-            staffordBtn.href = `${base}/api/sso/authorize?client_id=RAHMA&redirect_uri=${encodeURIComponent(cb)}`;
-            staffordBtn.hidden = false;
-            staffordBtn.style.display = 'inline-flex';
-            const ssoNotice = document.getElementById('staffordSsoNotice');
-            if (ssoNotice) {
-              ssoNotice.hidden = false;
-              ssoNotice.style.display = 'flex';
-            }
-            const signupLink = document.querySelector('a[href="/signup.html"]');
-            if (signupLink) signupLink.style.display = 'none';
-          }
-        })
-        .catch(() => {});
-
       function showLoginError(msg) {
         errEl.textContent = msg;
         errEl.style.display = 'block';
@@ -948,14 +926,26 @@
         .then((r) => (r.ok ? r.json() : null))
         .then((cfg) => {
           if (!cfg) return;
+          if (staffordBtn && Number(cfg.rolloutPhase || 1) >= 4) {
+            const base = String(cfg?.fleetUrls?.STAFFORD || 'http://localhost:3002').replace(/\/+$/, '');
+            const cb = `${window.location.origin}/api/auth/sso-callback`;
+            staffordBtn.href = `${base}/api/sso/authorize?client_id=RAHMA&redirect_uri=${encodeURIComponent(cb)}`;
+            staffordBtn.hidden = false;
+            staffordBtn.style.display = 'inline-flex';
+            const ssoNotice = document.getElementById('staffordSsoNotice');
+            if (ssoNotice) {
+              ssoNotice.hidden = false;
+              ssoNotice.style.display = 'flex';
+            }
+          }
           if (Number(cfg.rolloutPhase || 1) >= 2 || localStorage.getItem('rahma_preview_phase2') === 'true') {
             document.documentElement.classList.add('phase2-preview-active');
           }
-          if (!cfg.showDemoCredentials) {
-            const demoBox = document.querySelector('.uat-quick-creds');
-            if (demoBox) demoBox.style.display = 'none';
+          const demoBox = document.querySelector('.uat-quick-creds');
+          if (demoBox) {
+            demoBox.style.display = cfg.showDemoCredentials ? '' : 'none';
           }
-          if (!cfg.allowPublicSignup) {
+          if (!cfg.allowPublicSignup || Number(cfg.rolloutPhase || 1) >= 4) {
             const signupLink = document.querySelector('a[href="/signup.html"]');
             if (signupLink) signupLink.style.display = 'none';
           }

@@ -38,15 +38,23 @@ export async function POST(request) {
       );
     }
 
-    if (!request.body) {
+    const bodyBuf = Buffer.from(await request.arrayBuffer());
+    if (bodyBuf.length === 0) {
       return NextResponse.json({ error: 'File gambar tidak ditemukan pada request.' }, { status: 400 });
+    }
+    if (bodyBuf.length > MAX_AVATAR_BYTES) {
+      return NextResponse.json(
+        { error: 'Ukuran foto avatar maksimal 5 MB.' },
+        { status: 413 }
+      );
     }
 
     const pathname = `avatars/${user.id}/${Date.now()}-${safeFilename}`;
-    const blob = await put(pathname, request.body, {
+    const blob = await put(pathname, bodyBuf, {
       access: 'private',
       contentType,
-      addRandomSuffix: true
+      addRandomSuffix: true,
+      token: process.env.BLOB_READ_WRITE_TOKEN
     });
 
     const viewUrl = `/api/avatar/view?pathname=${encodeURIComponent(blob.pathname)}`;

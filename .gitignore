@@ -18,3 +18,4 @@ dist/
 *.zip
 .vercel
 .env*
+.neon

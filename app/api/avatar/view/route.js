@@ -24,7 +24,10 @@ export async function GET(request) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
-  const result = await get(pathname, { access: 'private' });
+  const result = await get(pathname, {
+    access: 'private',
+    token: process.env.BLOB_READ_WRITE_TOKEN
+  });
   if (result?.statusCode !== 200) {
     return new NextResponse('Not found', { status: 404 });
   }

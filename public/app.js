@@ -3547,12 +3547,26 @@ function renderUserAvatar() {
     if (!el) return;
     if (savedAvatar) {
       el.style.backgroundImage = `url("${savedAvatar}")`;
+      el.style.backgroundSize = 'cover';
+      el.style.backgroundPosition = 'center';
       el.textContent = '';
     } else {
       el.style.backgroundImage = '';
       el.textContent = initials;
     }
   });
+
+  if (savedAvatar && !savedAvatar.startsWith('data:')) {
+    const probe = new Image();
+    probe.onerror = () => {
+      [miniEl, modalEl].forEach((el) => {
+        if (!el) return;
+        el.style.backgroundImage = '';
+        el.textContent = initials;
+      });
+    };
+    probe.src = savedAvatar;
+  }
 
   if (resetBtn) {
     resetBtn.style.display = savedAvatar ? '' : 'none';

@@ -17,6 +17,8 @@
   "author": "PT Global Service Indonesia (CPMD)",
   "license": "PROPRIETARY",
   "dependencies": {
+    "@neon/config": "^1.16.0",
+    "@neon/env": "^2.1.27",
     "@vercel/blob": "^2.4.0",
     "next": "^16.4.6",
     "pg": "^8.23.1",
