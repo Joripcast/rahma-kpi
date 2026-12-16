@@ -415,6 +415,7 @@ async function loadBootstrapAndDashboard() {
     state.dashboard = dashData;
     state.departments = dashData.departments || [];
     state.attributes = dashData.attributes || [];
+    setPeriodDashboardCache(state.year, state.month, state.mode, dashData);
 
     populateDepartmentSelects();
     populateAttributeSelects();
@@ -438,7 +439,315 @@ async function loadBootstrapAndDashboard() {
   }
 }
 
+const periodDashboardCache = new Map();
+let dashboardFetchController = null;
+
+function getPeriodCacheKey(year = state.year, month = state.month, mode = state.mode) {
+  return `${Number(year)}:${Number(month)}:${String(mode || 'MONTHLY').toUpperCase()}`;
+}
+
+function setPeriodDashboardCache(year, month, mode, data) {
+  if (!data) return;
+  periodDashboardCache.set(getPeriodCacheKey(year, month, mode), {
+    data,
+    fetchedAt: Date.now()
+  });
+}
+
+function invalidatePeriodDashboardCache() {
+  periodDashboardCache.clear();
+}
+
+function classifyClientStatus(pct) {
+  if (pct === null || pct === undefined || Number.isNaN(Number(pct))) return 'UNREPORTED';
+  const n = Number(pct);
+  if (n >= 100) return 'GREEN';
+  if (n >= 85) return 'YELLOW';
+  return 'RED';
+}
+
+function projectDashboardForPeriod(baseDash, targetYear, targetMonth, targetMode) {
+  if (!baseDash || Number(baseDash.year) !== Number(targetYear) || !Array.isArray(baseDash.kpis)) {
+    return null;
+  }
+  const mTarget = Number(targetMonth);
+  const modeUpper = String(targetMode || 'MONTHLY').toUpperCase();
+
+  const projectedKpis = baseDash.kpis.map((kpi) => {
+    const history = Array.isArray(kpi.monthlyHistory) ? kpi.monthlyHistory : [];
+    const h = history.find((item) => Number(item.month) === mTarget);
+    const prevH = mTarget > 1 ? history.find((item) => Number(item.month) === mTarget - 1) : null;
+
+    const current = h
+      ? {
+          ...(kpi.current || {}),
+          kpi_id: kpi.id,
+          period_year: Number(targetYear),
+          period_month: mTarget,
+          target_value: h.target_value,
+          actual_value: h.actual_value,
+          achievement_pct: h.achievement_pct,
+          weighted_score: h.weighted_score,
+          status_color: h.status_color,
+          is_draft: Boolean(h.is_draft),
+          problem_identification: h.problem_identification || '',
+          corrective_action: h.corrective_action || '',
+          need_support: h.need_support || '',
+          mitigationTagIds: h.mitigationTagIds || [],
+          mitigationTagObjects: h.mitigationTagObjects || []
+        }
+      : {
+          kpi_id: kpi.id,
+          period_year: Number(targetYear),
+          period_month: mTarget,
+          target_value: kpi.baseline_target,
+          actual_value: null,
+          achievement_pct: null,
+          weighted_score: null,
+          status_color: 'UNREPORTED',
+          problem_identification: '',
+          corrective_action: '',
+          need_support: '',
+          mitigationTagIds: [],
+          mitigationTagObjects: [],
+          action_pic: '',
+          action_due_date: '',
+          action_status: 'OPEN',
+          is_draft: false,
+          is_locked: false
+        };
+
+    let momDeltaPct = null;
+    if (
+      current.achievement_pct !== null &&
+      current.achievement_pct !== undefined &&
+      prevH &&
+      prevH.achievement_pct !== null &&
+      prevH.achievement_pct !== undefined
+    ) {
+      momDeltaPct = Number((Number(current.achievement_pct) - Number(prevH.achievement_pct)).toFixed(2));
+    }
+
+    const startSpark = Math.max(1, mTarget - 5);
+    const sparkline = [];
+    for (let m = startSpark; m <= mTarget; m++) {
+      const r = history.find((item) => Number(item.month) === m);
+      sparkline.push({
+        month: m,
+        achievement_pct: r && r.achievement_pct !== null ? Number(r.achievement_pct) : null,
+        status_color: r ? r.status_color : 'UNREPORTED'
+      });
+    }
+
+    const reportedUpTo = history.filter(
+      (r) => Number(r.month) <= mTarget && r.actual_value !== null && r.actual_value !== undefined
+    );
+    let ytdAchPct = null;
+    let ytdWeighted = 0;
+    let ytdTarget = null;
+    let ytdActual = null;
+    if (reportedUpTo.length > 0) {
+      const agg = String(kpi.ytd_aggregation || 'AVG').toUpperCase();
+      if (agg === 'SUM') {
+        ytdTarget = reportedUpTo.reduce((s, r) => s + Number(r.target_value || 0), 0);
+        ytdActual = reportedUpTo.reduce((s, r) => s + Number(r.actual_value || 0), 0);
+      } else if (agg === 'LAST_VALUE') {
+        const last = reportedUpTo[reportedUpTo.length - 1];
+        ytdTarget = Number(last.target_value || 0);
+        ytdActual = Number(last.actual_value || 0);
+      } else {
+        ytdTarget = reportedUpTo.reduce((s, r) => s + Number(r.target_value || 0), 0) / reportedUpTo.length;
+        ytdActual = reportedUpTo.reduce((s, r) => s + Number(r.actual_value || 0), 0) / reportedUpTo.length;
+      }
+      const isMin = String(kpi.polarity || 'MAXIMIZE').toUpperCase() === 'MINIMIZE';
+      if (ytdTarget > 0 && ytdActual !== null) {
+        const rawPct = isMin
+          ? ytdActual <= 0
+            ? 120
+            : (ytdTarget / ytdActual) * 100
+          : (ytdActual / ytdTarget) * 100;
+        ytdAchPct = Number(Math.min(120, Math.max(0, rawPct)).toFixed(2));
+        ytdWeighted = Number(((ytdAchPct * Number(kpi.weight || 0)) / 100).toFixed(2));
+      } else {
+        const avgPct = reportedUpTo.reduce((s, r) => s + Number(r.achievement_pct || 0), 0) / reportedUpTo.length;
+        ytdAchPct = Number(avgPct.toFixed(2));
+        ytdWeighted = Number(((ytdAchPct * Number(kpi.weight || 0)) / 100).toFixed(2));
+      }
+    }
+
+    return {
+      ...kpi,
+      current,
+      momDeltaPct,
+      sparkline,
+      ytd: {
+        ...(kpi.ytd || {}),
+        ytdTarget: ytdTarget !== null ? Number(ytdTarget.toFixed(2)) : null,
+        ytdActual: ytdActual !== null ? Number(ytdActual.toFixed(2)) : null,
+        ytdAchievementPct: ytdAchPct,
+        ytdWeightedScore: ytdWeighted,
+        ytdStatusColor: classifyClientStatus(ytdAchPct),
+        reportedMonthsCount: reportedUpTo.length
+      }
+    };
+  });
+
+  const projectedDepts = (baseDash.departments || []).map((dept) => {
+    const deptKpis = projectedKpis.filter((k) => k.department_id === dept.id);
+    let mSum = 0;
+    let ySum = 0;
+    let reportedCount = 0;
+    let submittedFinalCount = 0;
+    let redCount = 0;
+    let yellowCount = 0;
+    let greenCount = 0;
+
+    for (const k of deptKpis) {
+      const hasActual = k.current.actual_value !== null && k.current.actual_value !== undefined;
+      if (hasActual) {
+        reportedCount++;
+        if (!k.current.is_draft) submittedFinalCount++;
+      }
+      const st = modeUpper === 'YTD' ? k.ytd.ytdStatusColor : k.current.status_color;
+      if (st === 'RED') redCount++;
+      else if (st === 'YELLOW') yellowCount++;
+      else if (st === 'GREEN') greenCount++;
+      mSum += Number(k.current.weighted_score || 0);
+      ySum += Number(k.ytd.ytdWeightedScore || 0);
+    }
+
+    const monthlyScore = Number(mSum.toFixed(2));
+    const ytdScore = Number(ySum.toFixed(2));
+    const activeScore = modeUpper === 'YTD' ? ytdScore : monthlyScore;
+    let submissionStatus = 'NOT_STARTED';
+    if (deptKpis.length > 0 && submittedFinalCount === deptKpis.length) submissionStatus = 'SUBMITTED';
+    else if (reportedCount > 0) submissionStatus = 'DRAFT';
+
+    return {
+      ...dept,
+      reportedCount,
+      submittedFinalCount,
+      submissionStatus,
+      monthlyScore,
+      ytdScore,
+      activeScore,
+      statusColor: classifyClientStatus(activeScore),
+      counts: { green: greenCount, yellow: yellowCount, red: redCount }
+    };
+  });
+
+  const activeDepts = projectedDepts.filter((d) => d.kpiCount > 0);
+  const corpMonthly =
+    activeDepts.length > 0
+      ? Number((activeDepts.reduce((a, d) => a + d.monthlyScore, 0) / activeDepts.length).toFixed(2))
+      : 0;
+  const corpYtd =
+    activeDepts.length > 0
+      ? Number((activeDepts.reduce((a, d) => a + d.ytdScore, 0) / activeDepts.length).toFixed(2))
+      : 0;
+  const corpActive = modeUpper === 'YTD' ? corpYtd : corpMonthly;
+  const redEscalations = projectedKpis.filter((k) => {
+    const st = modeUpper === 'YTD' ? k.ytd.ytdStatusColor : k.current.status_color;
+    return st === 'RED' || k.current.status_color === 'RED';
+  });
+
+  return {
+    ...baseDash,
+    year: Number(targetYear),
+    month: mTarget,
+    mode: modeUpper,
+    corporate: {
+      ...(baseDash.corporate || {}),
+      monthlyScore: corpMonthly,
+      ytdScore: corpYtd,
+      activeScore: corpActive,
+      statusColor: classifyClientStatus(corpActive),
+      redCount: redEscalations.length
+    },
+    departments: projectedDepts,
+    kpis: projectedKpis,
+    redEscalations
+  };
+}
+
+function applyDashboardData(dashData) {
+  state.dashboard = dashData;
+  if (Array.isArray(dashData.departments)) {
+    state.departments = dashData.departments;
+    populateDepartmentSelects();
+  }
+  if (Array.isArray(dashData.attributes)) {
+    state.attributes = dashData.attributes;
+  }
+  populateAttributeSelects();
+  saveOfflineSnapshot();
+  updateOfflineStatusUi();
+  state.hasUnsavedInputChanges = false;
+  renderAllViews();
+}
+
+async function switchPeriodView() {
+  const targetYear = Number(state.year);
+  const targetMonth = Number(state.month);
+  const targetMode = String(state.mode || 'MONTHLY').toUpperCase();
+  const key = getPeriodCacheKey(targetYear, targetMonth, targetMode);
+
+  const cached = periodDashboardCache.get(key);
+  if (cached && cached.data) {
+    applyDashboardData(cached.data);
+    // If cached recently (< 60s), zero network needed
+    if (Date.now() - cached.fetchedAt < 60000) {
+      return;
+    }
+  } else {
+    const projected = projectDashboardForPeriod(state.dashboard, targetYear, targetMonth, targetMode);
+    if (projected) {
+      state.dashboard = projected;
+      if (Array.isArray(projected.departments)) {
+        state.departments = projected.departments;
+      }
+      renderAllViews();
+    }
+  }
+
+  if (dashboardFetchController) {
+    dashboardFetchController.abort();
+  }
+  dashboardFetchController = new AbortController();
+  const controller = dashboardFetchController;
+  const mainEl = document.getElementById('mainContent');
+  if (!cached && mainEl) mainEl.classList.add('is-loading-soft');
+
+  try {
+    const url = `/api/dashboard?year=${targetYear}&month=${targetMonth}&mode=${targetMode}`;
+    const res = await fetch(url, { signal: controller.signal });
+    if (res.status === 401) {
+      showLoginOverlay();
+      return;
+    }
+    const freshData = await res.json();
+    setPeriodDashboardCache(targetYear, targetMonth, targetMode, freshData);
+    if (
+      Number(state.year) === targetYear &&
+      Number(state.month) === targetMonth &&
+      String(state.mode || 'MONTHLY').toUpperCase() === targetMode
+    ) {
+      applyDashboardData(freshData);
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    if (!navigator.onLine || err instanceof TypeError) {
+      if (!cached && restoreFromOfflineSnapshot()) {
+        showToast('Mode Offline aktif: data dimuat dari cadangan otomatis lokal.');
+      }
+    }
+  } finally {
+    if (mainEl) mainEl.classList.remove('is-loading-soft');
+  }
+}
+
 async function refreshDashboardData() {
+  invalidatePeriodDashboardCache();
   const mainEl = document.getElementById('mainContent');
   if (mainEl) mainEl.classList.add('is-loading-soft');
   try {
@@ -448,28 +757,18 @@ async function refreshDashboardData() {
       showLoginOverlay();
       return;
     }
-    state.dashboard = await res.json();
-    if (Array.isArray(state.dashboard.departments)) {
-      state.departments = state.dashboard.departments;
-      populateDepartmentSelects();
-    }
-    if (Array.isArray(state.dashboard.attributes)) {
-      state.attributes = state.dashboard.attributes;
-    } else {
+    const dashData = await res.json();
+    if (!Array.isArray(dashData.attributes)) {
       const attrRes = await fetch('/api/attributes');
       if (attrRes.status === 401) {
         showLoginOverlay();
         return;
       }
       const attrData = await attrRes.json();
-      state.attributes = attrData.attributes || [];
+      dashData.attributes = attrData.attributes || [];
     }
-
-    populateAttributeSelects();
-    saveOfflineSnapshot();
-    updateOfflineStatusUi();
-    state.hasUnsavedInputChanges = false;
-    renderAllViews();
+    setPeriodDashboardCache(state.year, state.month, state.mode, dashData);
+    applyDashboardData(dashData);
   } catch (err) {
     if (!navigator.onLine || err instanceof TypeError) {
       if (restoreFromOfflineSnapshot()) {
@@ -2797,7 +3096,7 @@ document.addEventListener('DOMContentLoaded', () => {
     monthSelectEl.value = String(state.month);
     monthSelectEl.addEventListener('change', async (e) => {
       state.month = Number(e.target.value);
-      await refreshDashboardData();
+      await switchPeriodView();
     });
   }
 
@@ -2807,7 +3106,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('#calcModeToggle .seg-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       state.mode = btn.dataset.mode;
-      await refreshDashboardData();
+      await switchPeriodView();
     });
   });
 

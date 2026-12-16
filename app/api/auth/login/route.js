@@ -1,4 +1,4 @@
-import { db, initDatabase, authenticateUser } from '../../../../src/db.js';
+import { initDatabase, authenticateUser } from '../../../../src/db.js';
 import {
   getClientIp,
   checkRateLimit,
@@ -14,7 +14,6 @@ export async function POST(req) {
   try {
     const csrfErr = checkCsrfOrigin(req);
     if (csrfErr) return csrfErr;
-    await initDatabase();
 
     const body = await parseJsonBody(req);
     const clientIp = getClientIp(req);
@@ -30,8 +29,19 @@ export async function POST(req) {
       );
     }
 
-    const user = await authenticateUser(body.email, body.password);
-    if (!user) {
+    let authResult;
+    try {
+      authResult = await authenticateUser(body.email, body.password, { includePwdSig: true });
+    } catch (err) {
+      if (err && err.code === '42P01') {
+        await initDatabase();
+        authResult = await authenticateUser(body.email, body.password, { includePwdSig: true });
+      } else {
+        throw err;
+      }
+    }
+
+    if (!authResult) {
       return jsonError(
         'Email atau kata sandi tidak valid. Silakan periksa kembali kredensial Anda.',
         401
@@ -39,8 +49,8 @@ export async function POST(req) {
     }
 
     resetRateLimit(limitKey);
-    const pwdRow = await db.get(`SELECT password_hash FROM users WHERE id = ?`, user.id);
-    const token = createSessionToken(user, pwdRow ? pwdRow.password_hash : '');
+    const { user, passwordHash } = authResult;
+    const token = createSessionToken(user, passwordHash || '');
 
     return jsonOk(
       { message: `Selamat datang, ${user.name}`, user },

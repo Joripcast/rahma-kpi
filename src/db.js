@@ -1355,7 +1355,7 @@ async function syncExtendedGsiDepartments() {
   }
 }
 
-async function authenticateUser(email, password) {
+async function authenticateUser(email, password, { includePwdSig = false } = {}) {
   if (!email || !password) return null;
   const user = await db.get(
     `SELECT u.id, u.department_id, u.name, u.email, u.role, u.title, u.avatar_url, u.password_hash,
@@ -1369,6 +1369,9 @@ async function authenticateUser(email, password) {
     return null;
   }
   const { password_hash, ...safeUser } = user;
+  if (includePwdSig) {
+    return { user: safeUser, passwordHash: password_hash };
+  }
   return safeUser;
 }
 
@@ -1437,9 +1440,6 @@ function getCurrentPeriod() {
 }
 
 async function getEnrichedKpis({ departmentId = null, year = getCurrentPeriod().year, month = getCurrentPeriod().month, preloadedAttributes = null } = {}) {
-  const allAttrs = Array.isArray(preloadedAttributes) ? preloadedAttributes : await getAllAttributes();
-  const attrMap = new Map(allAttrs.map((a) => [a.id, a]));
-
   const buildKpiQuery = (targetFiscalYear) => {
     let q = `
       SELECT k.*, d.code as department_code, d.name as department_name, d.leader_name
@@ -1457,7 +1457,11 @@ async function getEnrichedKpis({ departmentId = null, year = getCurrentPeriod().
   };
 
   const { q: sql, p: params } = buildKpiQuery(year);
-  let [rawKpis, assignRows, recordRows] = await Promise.all([
+  const attrPromise = preloadedAttributes
+    ? Promise.resolve(preloadedAttributes)
+    : getAllAttributes();
+  let [allAttrs, rawKpis, assignRows, recordRows] = await Promise.all([
+    attrPromise,
     db.all(sql, params),
     db.all(`SELECT kpi_id, attribute_id FROM kpi_attribute_assignments`),
     db.all(
@@ -1465,6 +1469,7 @@ async function getEnrichedKpis({ departmentId = null, year = getCurrentPeriod().
       Number(year)
     )
   ]);
+  const attrMap = new Map(allAttrs.map((a) => [a.id, a]));
 
   // Jika memasuki tahun baru (misal Januari 2027) dan belum ada kamus KPI khusus tahun tsb,
   // gunakan kamus KPI aktif terbaru (misal 2026) agar dasbor & input tetap terisi.
@@ -1658,11 +1663,12 @@ async function getEnrichedKpis({ departmentId = null, year = getCurrentPeriod().
 }
 
 async function getDashboardSummary({ year = getCurrentPeriod().year, month = getCurrentPeriod().month, mode = 'MONTHLY' } = {}) {
-  const [rawDepartments, attributes] = await Promise.all([
+  const attrPromise = getAllAttributes();
+  const [rawDepartments, attributes, kpis] = await Promise.all([
     db.all(`SELECT * FROM departments WHERE is_active = 1 ORDER BY code ASC`),
-    getAllAttributes()
+    attrPromise,
+    getEnrichedKpis({ year, month, preloadedAttributes: attrPromise })
   ]);
-  const kpis = await getEnrichedKpis({ year, month, preloadedAttributes: attributes });
   const departments = rawDepartments.filter((d) => isDepartmentVisibleInActivePhase(d.code));
 
   const departmentSummaries = departments.map((dept) => {

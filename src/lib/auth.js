@@ -140,7 +140,6 @@ function revokeSessionTokenFromRequest(req) {
 }
 
 async function getAuthenticatedUser(req) {
-  await initDatabase();
   const token = extractSessionToken(req);
   if (!token || !token.includes('.')) return null;
 
@@ -157,14 +156,27 @@ async function getAuthenticatedUser(req) {
     if (!parsed.id || Date.now() > Number(parsed.exp)) return null;
     if (parsed.jti && revokedSessionJtis.has(parsed.jti)) return null;
 
-    const dbUser = await db.get(
-      `SELECT u.id, u.department_id, u.name, u.email, u.role, u.title, u.avatar_url, u.password_hash,
-              d.code as department_code, d.name as department_name
-       FROM users u
-       LEFT JOIN departments d ON d.id = u.department_id
-       WHERE u.id = ?`,
-      parsed.id
-    );
+    const queryUser = () =>
+      db.get(
+        `SELECT u.id, u.department_id, u.name, u.email, u.role, u.title, u.avatar_url, u.password_hash,
+                d.code as department_code, d.name as department_name
+         FROM users u
+         LEFT JOIN departments d ON d.id = u.department_id
+         WHERE u.id = ?`,
+        parsed.id
+      );
+
+    let dbUser;
+    try {
+      dbUser = await queryUser();
+    } catch (err) {
+      if (err && err.code === '42P01') {
+        await initDatabase();
+        dbUser = await queryUser();
+      } else {
+        throw err;
+      }
+    }
     if (!dbUser) return null;
 
     if (parsed.pwdSig && dbUser.password_hash) {

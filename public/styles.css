@@ -402,7 +402,7 @@ body.sidebar-collapsed .sidebar .brand-box {
   width: 100%;
 }
 
-body.sidebar-collapsed .sidebar .brand-text > div:first-child {
+body.sidebar-collapsed .sidebar .brand-text>div:first-child {
   justify-content: center;
   margin-bottom: 0 !important;
 }
@@ -3350,6 +3350,7 @@ html[data-theme="dark"] .kpi-row-main>div:first-child {
 }
 
 @media (max-width: 900px) {
+
   .admin-user-form,
   .pica-cards-grid,
   .pica-card-body {
@@ -4258,6 +4259,11 @@ html[data-theme="dark"] .dept-scorecard-item {
 /* ========================================================================= */
 /* ONE-CLICK EXECUTIVE REPORT (@media print PPT-Ready 16:9 Landscape)        */
 /* ========================================================================= */
+@page {
+  size: A4 landscape;
+  margin: 10mm 12mm;
+}
+
 @media print {
   @page {
     size: A4 landscape;
@@ -4269,15 +4275,28 @@ html[data-theme="dark"] .dept-scorecard-item {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     text-shadow: none !important;
+    box-sizing: border-box !important;
   }
 
+  html,
   body {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
     background: #ffffff !important;
     color: #0f172a !important;
-    font-size: 11.5px;
+    font-size: 11px;
     line-height: 1.4;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  img,
+  svg {
+    max-width: 100% !important;
   }
 
   .wallpaper-backdrop,
@@ -4296,18 +4315,31 @@ html[data-theme="dark"] .dept-scorecard-item {
   .print-hide-hint,
   .tutorial-overlay,
   .phase-soon-pill,
-  #btnQuickTutorial {
+  #btnQuickTutorial,
+  .offline-banner,
+  .unsaved-batch-bar,
+  .pica-filter-bar,
+  .dept-filter-pills,
+  .btn-evidence-drawer,
+  .modal-close-btn,
+  #deptModalPrintBtn,
+  #btnPrintPicaReport {
     display: none !important;
   }
 
   .app-shell {
     display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
   }
 
-  .main-area {
+  .main-area,
+  .main-content {
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
   }
 
   .print-executive-header {
@@ -4476,19 +4508,26 @@ html[data-theme="dark"] .dept-scorecard-item {
     max-height: none !important;
   }
 
+  table.data-table,
   .tab-panel.active table.data-table {
     width: 100% !important;
+    max-width: 100% !important;
     min-width: 0 !important;
     font-size: 9.5px !important;
     border-collapse: collapse !important;
+    table-layout: auto !important;
   }
 
+  table.data-table th,
+  table.data-table td,
   .tab-panel.active table.data-table th,
   .tab-panel.active table.data-table td {
     padding: 5px 4px !important;
     background: #ffffff !important;
     color: #0f172a !important;
     border-bottom: 1px solid #e2e8f0 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
   }
 
   .tab-panel.active table.data-table tr {
@@ -4611,7 +4650,8 @@ html[data-theme="dark"] .dept-scorecard-item {
     color: #0f172a !important;
     border-bottom: 1px solid #e2e8f0 !important;
     vertical-align: middle !important;
-    white-space: nowrap !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
   }
 
   body.printing-dept-modal table.data-table td:first-child {
@@ -6377,6 +6417,7 @@ html[data-theme="dark"] #aboutRahmaLogo {
 }
 
 @media print {
+
   .fleet-switcher,
   .fleet-switcher-menu {
     display: none !important;
