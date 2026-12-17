@@ -906,7 +906,8 @@ html[data-theme="dark"] .rahma-wordmark-svg path {
   justify-content: space-between;
   gap: 12px;
   position: sticky;
-  top: 16px;
+  top: 0;
+  margin-top: 12px;
   z-index: 30;
   flex-wrap: wrap;
 }
@@ -3260,7 +3261,7 @@ html[data-theme="dark"] .kpi-row-main>div:first-child {
   border: 1.5px solid rgba(245, 158, 11, 0.55);
   box-shadow: var(--shadow-sm);
   position: sticky;
-  top: 136px;
+  top: var(--topbar-sticky-bottom, 148px);
   z-index: 25;
 }
 
@@ -3493,7 +3494,7 @@ html[data-theme="dark"] .kpi-row-main>div:first-child {
     border: 1.5px solid rgba(245, 158, 11, 0.55);
     box-shadow: var(--shadow-sm);
     position: sticky;
-    top: 136px;
+    top: var(--topbar-sticky-bottom, 148px);
     z-index: 25;
   }
 

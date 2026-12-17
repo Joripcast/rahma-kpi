@@ -3022,6 +3022,20 @@ async function loadAdminUsersAndAudit() {
 // GLOBAL EVENT LISTENERS & INITIALIZATION
 // ============================================================================
 document.addEventListener('DOMContentLoaded', () => {
+  const topbarEl = document.querySelector('.topbar');
+  if (topbarEl) {
+    const syncTopbarOffset = () => {
+      const h = Math.ceil(topbarEl.getBoundingClientRect().height);
+      if (h > 0) {
+        document.documentElement.style.setProperty('--topbar-sticky-bottom', `${h + 10}px`);
+      }
+    };
+    syncTopbarOffset();
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(syncTopbarOffset).observe(topbarEl);
+    }
+    window.addEventListener('resize', syncTopbarOffset);
+  }
   // Sidebar Tab Switching (with Unsaved Changes Guard)
   function switchToTab(tab) {
     document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
