@@ -55,15 +55,12 @@
     }
 
     .auth-form-panel {
-      background: rgba(255, 255, 255, 0.78);
+      background: var(--glass-bg-strong);
       backdrop-filter: var(--glass-blur);
       -webkit-backdrop-filter: var(--glass-blur);
-      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--glass-bevel-border);
       border-radius: var(--radius-board);
-      box-shadow:
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
-        inset 0 -1px 0 rgba(15, 23, 42, 0.06),
-        0 24px 64px rgba(15, 23, 42, 0.14);
+      box-shadow: var(--glass-bevel-shadow);
       padding: clamp(24px, 3vw, 32px);
       display: flex;
       flex-direction: column;
@@ -75,10 +72,10 @@
     }
 
     .auth-showcase-panel {
-      background: rgba(255, 255, 255, 0.46);
+      background: var(--glass-bg);
       backdrop-filter: var(--glass-blur);
       -webkit-backdrop-filter: var(--glass-blur);
-      border: 1.5px solid rgba(255, 255, 255, 0.82);
+      border: 1px solid var(--glass-bevel-border);
       border-radius: var(--radius-board);
       box-shadow: var(--glass-bevel-shadow);
       padding: clamp(24px, 3vw, 34px);

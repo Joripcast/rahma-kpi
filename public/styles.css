@@ -65,15 +65,17 @@
   --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.06);
   --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.11);
 
-  /* Lighter Frosted Glass System (Airy Bento Clarity + RAHMA Cerulean Identity) */
+  /* Unified Soft Glassmorphism System (Airy Bento Clarity + RAHMA Cerulean Identity) */
   --glass-bg: rgba(255, 255, 255, 0.78);
   --glass-bg-strong: rgba(255, 255, 255, 0.88);
   --glass-sidebar: rgba(255, 255, 255, 0.76);
   --glass-subtle: rgba(248, 250, 252, 0.72);
-  --glass-blur: blur(14px) saturate(145%);
+  --glass-blur: blur(16px) saturate(150%);
+  --glass-blur-sm: blur(10px) saturate(140%);
+  --glass-overlay-blur: blur(6px);
   --glass-bevel-border: rgba(226, 232, 240, 0.88);
   --glass-bevel-shadow:
-    0 4px 20px rgba(15, 23, 42, 0.045),
+    0 6px 24px rgba(15, 23, 42, 0.055),
     inset 0 1px 0 rgba(255, 255, 255, 0.94);
 }
 
@@ -502,8 +504,8 @@ body.sidebar-collapsed .sidebar .sidebar-sync-btn svg {
   border-radius: var(--radius-ui);
   border: 1px solid var(--glass-bevel-border);
   background: rgba(255, 255, 255, 0.54);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
   box-shadow: var(--glass-bevel-shadow);
   color: var(--text-h1);
   font-size: 18px;
@@ -1074,8 +1076,8 @@ html[data-theme="dark"] .role-context-btn.primary {
 .segmented-toggle {
   display: inline-flex;
   background: rgba(226, 232, 240, 0.48);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
   border: 1px solid rgba(255, 255, 255, 0.72);
   box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
   padding: 4px;
@@ -1122,8 +1124,8 @@ html[data-theme="dark"] .role-context-btn.primary {
   font-size: 14px;
   font-weight: 500;
   background: rgba(255, 255, 255, 0.56);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 8px rgba(15, 23, 42, 0.04);
   color: var(--text-h1);
   width: 100%;
@@ -1273,8 +1275,8 @@ select option:checked {
 .btn-primary-pdf,
 .nav-btn.active {
   background: linear-gradient(135deg, rgba(0, 123, 200, 0.86) 0%, rgba(0, 101, 168, 0.78) 100%);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid rgba(147, 197, 253, 0.72);
   color: #ffffff;
   box-shadow:
@@ -1297,8 +1299,8 @@ select option:checked {
 .btn-ghost,
 .btn-boardroom {
   background: rgba(255, 255, 255, 0.50);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
   color: var(--text-h1);
   border: 1px solid rgba(255, 255, 255, 0.76);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px rgba(15, 23, 42, 0.05);
@@ -1321,8 +1323,8 @@ select option:checked {
 .btn-outline,
 .btn-detail-trigger {
   background: rgba(0, 123, 200, 0.08);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
   border: 1.5px solid rgba(0, 123, 200, 0.62);
   box-shadow: 0 4px 14px rgba(0, 123, 200, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.75);
   color: var(--primary);
@@ -1349,8 +1351,8 @@ button:disabled,
 /* Spotlight & Lock Special Colored Illuminated Glass Variants */
 .btn-spotlight {
   background: rgba(220, 38, 38, 0.14);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
   color: var(--danger-text);
   border: 1.5px solid rgba(252, 165, 165, 0.78);
   box-shadow: 0 4px 16px rgba(220, 38, 38, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.75);
@@ -1365,8 +1367,8 @@ button:disabled,
 
 .btn-outline-lock {
   background: rgba(246, 132, 0, 0.16);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
   color: #9a3412;
   border: 1.5px solid rgba(253, 186, 116, 0.85);
   box-shadow: 0 4px 16px rgba(246, 132, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.78);
@@ -1375,8 +1377,8 @@ button:disabled,
 .btn-ghost-sm {
   height: 40px;
   background: rgba(255, 255, 255, 0.52);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
   border: 1px solid rgba(255, 255, 255, 0.78);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 8px rgba(15, 23, 42, 0.04);
   color: var(--text-h1);
@@ -1982,8 +1984,8 @@ html[data-theme="dark"] .dept-month-alert-card.is-yellow {
   font-size: 12px;
   font-weight: 600;
   line-height: 1.3;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
 }
 
 .status-GREEN {
@@ -2260,8 +2262,8 @@ html[data-theme="dark"] .phase-soon-pill {
   position: fixed;
   inset: 0;
   background: rgba(15, 23, 42, 0.56);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: var(--glass-overlay-blur);
+  -webkit-backdrop-filter: var(--glass-overlay-blur);
   pointer-events: auto;
   z-index: 201;
   transition: clip-path 0.22s cubic-bezier(0.22, 1, 0.36, 1);
@@ -2408,8 +2410,8 @@ html[data-theme="dark"] .tutorial-progress-pill {
 
 .kpi-standard-card {
   background: rgba(255, 255, 255, 0.46);
-  backdrop-filter: blur(18px) saturate(170%);
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-bevel-border);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 14px rgba(15, 23, 42, 0.06);
   border-radius: var(--radius-ui);
@@ -2692,8 +2694,8 @@ table.data-table td {
 
 .escalation-item {
   background: rgba(254, 242, 242, 0.48);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1.5px solid rgba(252, 165, 165, 0.82);
   box-shadow: 0 8px 24px rgba(220, 38, 38, 0.12), inset 0 1.5px 0 rgba(255, 255, 255, 0.82);
   border-radius: var(--radius-ui);
@@ -3037,8 +3039,8 @@ html[data-theme="dark"] .kpi-row-main>div:first-child {
   border-radius: var(--radius-ui);
   text-align: right;
   background: rgba(255, 255, 255, 0.58);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 8px rgba(15, 23, 42, 0.05);
   color: var(--text-h1);
 }
@@ -3053,8 +3055,8 @@ html[data-theme="dark"] .kpi-row-main>div:first-child {
 .mitigation-gate-drawer {
   margin-top: 16px;
   background: rgba(254, 242, 242, 0.56);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
   border: 1.5px solid rgba(252, 165, 165, 0.82);
   box-shadow: 0 8px 24px rgba(220, 38, 38, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
   padding: 16px;
@@ -3104,8 +3106,8 @@ html[data-theme="dark"] .kpi-row-main>div:first-child {
   background: var(--tag-soft, rgba(255, 255, 255, 0.45));
   color: var(--text-h1);
   border: 1.5px solid var(--tag-border, rgba(148, 163, 184, 0.45));
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
   opacity: 0.82;
   display: inline-flex;
@@ -3254,7 +3256,7 @@ html[data-theme="dark"] .kpi-row-main>div:first-child {
   border-radius: var(--radius-board);
   background: rgba(254, 243, 199, 0.85);
   backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1.5px solid rgba(245, 158, 11, 0.55);
   box-shadow: var(--shadow-sm);
   position: sticky;
@@ -3369,8 +3371,8 @@ html[data-theme="dark"] .kpi-row-main>div:first-child {
   border-radius: var(--radius-ui);
   padding: 14px 16px 14px 22px;
   background: rgba(255, 255, 255, 0.56);
-  backdrop-filter: blur(18px) saturate(170%);
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-bevel-border);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 4px 14px rgba(15, 23, 42, 0.06);
   display: flex;
@@ -3487,7 +3489,7 @@ html[data-theme="dark"] .kpi-row-main>div:first-child {
     border-radius: var(--radius-board);
     background: rgba(254, 243, 199, 0.85);
     backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    -webkit-backdrop-filter: var(--glass-blur);
     border: 1.5px solid rgba(245, 158, 11, 0.55);
     box-shadow: var(--shadow-sm);
     position: sticky;
@@ -3664,8 +3666,8 @@ html[data-theme="dark"] .carryover-ticket-item {
   border-radius: var(--radius-ui);
   padding: 16px;
   background: rgba(255, 255, 255, 0.46);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
   box-shadow: var(--glass-bevel-shadow);
 }
 
@@ -3886,8 +3888,8 @@ label.attr-check-pill,
   border-radius: var(--radius-ui);
   padding: 18px;
   background: rgba(255, 255, 255, 0.50);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-bevel-shadow);
   display: flex;
   flex-direction: column;
@@ -3947,8 +3949,8 @@ tr.kpi-clickable-row:hover {
   position: fixed;
   inset: 0;
   background: rgba(15, 23, 42, 0.44);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: var(--glass-overlay-blur);
+  -webkit-backdrop-filter: var(--glass-overlay-blur);
   z-index: 90;
   display: none;
   align-items: center;
@@ -3964,8 +3966,8 @@ tr.kpi-clickable-row:hover {
   width: min(960px, 95vw);
   max-height: 90vh;
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.94) 100%);
-  backdrop-filter: blur(32px) saturate(180%);
-  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid rgba(226, 232, 240, 0.95);
   border-radius: var(--radius-board);
   box-shadow:
@@ -5294,8 +5296,8 @@ html[data-theme="dark"] .settings-section-block {
     radial-gradient(circle at 20% 20%, rgba(0, 123, 200, 0.22), transparent 46%),
     radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.16), transparent 46%),
     rgba(15, 23, 42, 0.44);
-  backdrop-filter: blur(26px) saturate(175%);
-  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   animation: fadeInModal 0.22s ease-out;
 }
 
@@ -5793,8 +5795,8 @@ body.sidebar-collapsed .topbar-collapsed-brand .topbar-brand-gsi {
   justify-content: center;
   gap: 8px;
   background: rgba(255, 255, 255, 0.56);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
   color: var(--text-h1);
   border: 1px solid rgba(255, 255, 255, 0.82);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px rgba(15, 23, 42, 0.06);
@@ -5846,11 +5848,14 @@ html[data-theme="dark"] {
   --border-color: rgba(148, 163, 184, 0.20);
   --input-border: rgba(148, 163, 184, 0.28);
 
-  --glass-bg: rgba(15, 23, 42, 0.78);
+  --glass-bg: rgba(15, 23, 42, 0.76);
   --glass-bg-strong: rgba(15, 23, 42, 0.88);
-  --glass-sidebar: rgba(15, 23, 42, 0.84);
+  --glass-sidebar: rgba(15, 23, 42, 0.82);
   --glass-subtle: rgba(30, 41, 59, 0.64);
-  --glass-bevel-border: rgba(148, 163, 184, 0.18);
+  --glass-blur: blur(16px) saturate(150%);
+  --glass-blur-sm: blur(10px) saturate(140%);
+  --glass-overlay-blur: blur(6px);
+  --glass-bevel-border: rgba(148, 163, 184, 0.20);
   --glass-bevel-shadow:
     0 8px 28px rgba(2, 6, 23, 0.36),
     inset 0 1px 0 rgba(255, 255, 255, 0.07);
@@ -6316,8 +6321,8 @@ html[data-theme="dark"] #aboutRahmaLogo {
   padding: 10px;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.98);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid rgba(203, 213, 225, 0.9);
   box-shadow: 0 18px 42px rgba(15, 23, 42, 0.16);
   z-index: 1200;
@@ -6595,4 +6600,55 @@ html[data-theme="dark"] .fleet-active-pill {
 html[data-theme="dark"] .continuity-card {
   background: rgba(127, 29, 29, 0.22);
   border-color: rgba(248, 113, 113, 0.32);
+}
+
+/* ========================================================================= */
+/* UNIFIED SOFT GLASSMORPHISM & QUIET MICRO-INTERACTIONS (GLOBAL PARITY)     */
+/* ========================================================================= */
+.kpi-modal-drawer,
+.dept-modal-drawer,
+.account-modal-drawer,
+.evidence-drawer,
+.tutorial-card {
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-bevel-border);
+  box-shadow: var(--glass-bevel-shadow);
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-primary-pdf,
+.btn-theme-toggle,
+.btn-spotlight,
+.nav-btn,
+.seg-btn {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.btn-primary:active,
+.btn-secondary:active,
+.btn-primary-pdf:active,
+.btn-theme-toggle:active,
+.btn-spotlight:active,
+.nav-btn:active,
+.seg-btn:active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary,
+  .btn-secondary,
+  .btn-primary-pdf,
+  .btn-theme-toggle,
+  .btn-spotlight,
+  .nav-btn,
+  .seg-btn,
+  .mini-dept-card,
+  .pica-item-card,
+  .kpi-standard-card {
+    transition: none !important;
+    transform: none !important;
+  }
 }
