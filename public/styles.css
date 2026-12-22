@@ -444,8 +444,27 @@ body.sidebar-collapsed .sidebar .nav-btn {
 }
 
 body.sidebar-collapsed .sidebar .nav-label-wrap,
-body.sidebar-collapsed .sidebar .phase-soon-pill,
+body.sidebar-collapsed .sidebar .phase-soon-pill {
+  display: none !important;
+}
+
 body.sidebar-collapsed .sidebar .nav-pill-alert {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+}
+
+body.sidebar-collapsed .sidebar .nav-pill-alert-suffix {
   display: none !important;
 }
 
@@ -3929,15 +3948,46 @@ label.attr-check-pill,
 }
 
 .toast {
-  background: #0a0a0a;
+  background: #0f172a;
   color: #ffffff;
-  padding: 14px 18px;
+  padding: 12px 16px;
   border-radius: var(--radius-ui);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.34);
   font-size: 13px;
   font-weight: 600;
-  max-width: 440px;
+  max-width: 460px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.toast-msg {
+  flex: 1;
+  line-height: 1.4;
+}
+
+.toast-action-btn {
+  flex-shrink: 0;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.toast-action-btn:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.toast-action-btn:active {
+  transform: scale(0.97);
 }
 
 .toast.error {
@@ -3945,6 +3995,93 @@ label.attr-check-pill,
   color: #ffffff;
   border-color: rgba(255, 255, 255, 0.24);
   box-shadow: 0 12px 28px rgba(220, 38, 38, 0.42);
+}
+
+/* Initial Skeleton Loader (Heuristik #1: Visibility of System Status) */
+@keyframes skeletonShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton-box {
+  border-radius: var(--radius-track);
+  background: linear-gradient(90deg, rgba(226, 232, 240, 0.55) 25%, rgba(248, 250, 252, 0.9) 50%, rgba(226, 232, 240, 0.55) 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.35s ease-in-out infinite;
+}
+
+html[data-theme="dark"] .skeleton-box {
+  background: linear-gradient(90deg, rgba(30, 41, 59, 0.7) 25%, rgba(51, 65, 85, 0.85) 50%, rgba(30, 41, 59, 0.7) 75%);
+  background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-box {
+    animation: none;
+  }
+}
+
+/* Keyboard Shortcuts Modal List */
+.shortcut-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0;
+}
+
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius-ui);
+  background: var(--glass-subtle);
+  border: 1px solid var(--glass-bevel-border);
+}
+
+.shortcut-desc {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.shortcut-desc strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-h1);
+}
+
+.shortcut-desc span {
+  font-size: 12px;
+  color: var(--text-caption);
+  line-height: 1.4;
+}
+
+.shortcut-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--text-caption);
+  font-weight: 600;
+}
+
+.shortcut-kbd {
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-bevel-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 6px rgba(15, 23, 42, 0.06);
+  color: var(--primary);
+}
+
+html[data-theme="dark"] .shortcut-kbd {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 6px rgba(2, 6, 23, 0.35);
 }
 
 /* ========================================================================= */
@@ -5733,6 +5870,32 @@ body.sidebar-collapsed .topbar-collapsed-brand {
 body.sidebar-collapsed .topbar-collapsed-brand .topbar-brand-sep,
 body.sidebar-collapsed .topbar-collapsed-brand .topbar-brand-gsi {
   display: none !important;
+}
+
+/* Retracted View: Topbar action buttons icon-only while preserving topbar bar layout */
+body.sidebar-collapsed .topbar-controls .topbar-btn-label,
+body.sidebar-collapsed .topbar-controls #themeToggleLabel,
+body.sidebar-collapsed .topbar-controls #spotlightCountBadge,
+body.sidebar-collapsed .topbar-controls .fleet-kbd {
+  display: none;
+}
+
+body.sidebar-collapsed .topbar-controls .btn-primary-pdf,
+body.sidebar-collapsed .topbar-controls .btn-theme-toggle,
+body.sidebar-collapsed .topbar-controls .btn-spotlight {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+  gap: 0;
+}
+
+body.sidebar-collapsed .topbar-controls .seg-btn {
+  width: 38px;
+  padding: 0;
+  justify-content: center;
+  gap: 0;
 }
 
 .topbar-brand-rahma {

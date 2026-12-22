@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261222" />
+  <link rel="stylesheet" href="/styles.css?v=20261222-8" />
   <script>
     (function () {
       try {
@@ -102,7 +102,7 @@
             <span class="nav-title">Input Capaian KPI</span>
             <span class="nav-desc">Isi Realisasi &amp; Solusi</span>
           </div>
-          <span class="nav-pill-alert" id="navRedBadge">4 Merah</span>
+          <span class="nav-pill-alert" id="navRedBadge">4<span class="nav-pill-alert-suffix"> Merah</span></span>
         </button>
 
         <button class="nav-btn" data-tab="cpmd" title="Kelola KPI &amp; Divisi">
@@ -196,7 +196,7 @@
               <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><rect x="40" y="40" width="176" height="176" rx="8"/><line x1="176" y1="24" x2="176" y2="56"/><line x1="80" y1="24" x2="80" y2="56"/><line x1="40" y1="88" x2="216" y2="88"/></svg>
               <span class="topbar-btn-label">Bulan Ini</span>
             </button>
-            <button type="button" class="seg-btn" data-mode="YTD" title="Mode Akumulasi YTD" aria-label="Mode Akumulasi YTD">
+            <button type="button" class="seg-btn" data-mode="YTD" title="Year-to-Date: akumulasi capaian sejak Januari hingga bulan terpilih" aria-label="Mode Akumulasi YTD">
               <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><polyline points="224 208 32 208 32 48"/><polyline points="200 72 128 144 96 112 32 176"/><polyline points="200 112 200 72 160 72"/></svg>
               <span class="topbar-btn-label">YTD</span>
             </button>
@@ -231,6 +231,13 @@
             title="Buka Panduan Cepat Interaktif sesuai peran Anda" aria-label="Buka Panduan">
             <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><circle cx="128" cy="128" r="96"/><path d="M104,104a24,24,0,1,1,33.6,22c-6.4,3.1-9.6,7.4-9.6,14v4"/><circle cx="128" cy="178" r="6"/></svg>
             <span class="topbar-btn-label">Panduan</span>
+          </button>
+
+          <!-- Keyboard Shortcuts Trigger -->
+          <button type="button" class="btn-theme-toggle" id="btnShortcutsModal"
+            title="Daftar Pintasan Papan Ketik (Shift+?)" aria-label="Daftar Pintasan">
+            <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><rect x="24" y="56" width="208" height="144" rx="12"/><line x1="56" y1="96" x2="72" y2="96"/><line x1="96" y1="96" x2="112" y2="96"/><line x1="136" y1="96" x2="152" y2="96"/><line x1="176" y1="96" x2="200" y2="96"/><line x1="56" y1="128" x2="88" y2="128"/><line x1="112" y1="128" x2="144" y2="128"/><line x1="168" y1="128" x2="200" y2="128"/><line x1="64" y1="160" x2="192" y2="160"/></svg>
+            <span class="topbar-btn-label">Pintasan</span>
           </button>
 
           <!-- GSI Fleet App Switcher (Phase 4) -->
@@ -330,7 +337,7 @@
               <div class="traffic-stat green">
                 <div class="ts-top">
                   <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><circle cx="128" cy="128" r="96"/><polyline points="88 136 112 160 168 104"/></svg>
-                  <span class="ts-title">On Track (Hijau)</span>
+                  <span class="ts-title">On Track</span>
                 </div>
                 <div class="ts-number" id="statGreenCount">0 Indikator</div>
                 <div class="ts-sub">Capaian &ge; Target (100%)</div>
@@ -339,7 +346,7 @@
               <div class="traffic-stat yellow">
                 <div class="ts-top">
                   <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><path d="M114.15,39.8l-88,152A16,16,0,0,0,40,216H216a16,16,0,0,0,13.85-24.2l-88-152A16,16,0,0,0,114.15,39.8Z"/><line x1="128" y1="104" x2="128" y2="144"/><circle cx="128" cy="180" r="4"/></svg>
-                  <span class="ts-title">Warning (Oranye)</span>
+                  <span class="ts-title">Warning</span>
                 </div>
                 <div class="ts-number" id="statYellowCount">0 Indikator</div>
                 <div class="ts-sub">Capaian 85% &ndash; 99.9%</div>
@@ -348,7 +355,7 @@
               <div class="traffic-stat red">
                 <div class="ts-top">
                   <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><path d="M164.45,32H91.55a8,8,0,0,0-5.66,2.34L34.34,85.89A8,8,0,0,0,32,91.55v72.9a8,8,0,0,0,2.34,5.66l51.55,51.55A8,8,0,0,0,91.55,224h72.9a8,8,0,0,0,5.66-2.34l51.55-51.55a8,8,0,0,0,2.34-5.66V91.55a8,8,0,0,0-2.34-5.66L170.11,34.34A8,8,0,0,0,164.45,32Z"/><line x1="128" y1="80" x2="128" y2="136"/><circle cx="128" cy="172" r="4"/></svg>
-                  <span class="ts-title">Critical (Merah)</span>
+                  <span class="ts-title">Critical</span>
                 </div>
                 <div class="ts-number" id="statRedCount">0 Indikator</div>
                 <div class="ts-sub">Wajib Mitigasi &amp; Need Support</div>
@@ -394,7 +401,7 @@
               </p>
             </div>
             <div class="filter-bar-inline">
-              <input type="search" id="dashSearchInput" class="select-compact search-compact" placeholder="Cari kode, nama KPI, atau inisiatif..." aria-label="Cari KPI" />
+              <input type="search" id="dashSearchInput" class="select-compact search-compact" placeholder="Cari kode atau nama KPI... (Shift+F)" aria-label="Cari KPI (tekan Shift+F untuk fokus)" />
               <select id="dashDeptFilter" class="select-compact">
                 <option value="ALL">Semua Departemen</option>
               </select>
@@ -1595,6 +1602,74 @@
   </div>
 
   <!-- ========================================================= -->
+  <!-- KEYBOARD SHORTCUTS DIRECTORY MODAL                        -->
+  <!-- ========================================================= -->
+  <div class="kpi-modal-overlay" id="shortcutsModalOverlay" role="dialog" aria-modal="true"
+    aria-labelledby="shortcutsModalTitle" aria-hidden="true">
+    <div class="kpi-modal-drawer crud-modal-dialog" style="max-width:560px;">
+      <div class="kpi-modal-header">
+        <div class="kpi-modal-title-group">
+          <div class="kpi-modal-eyebrow">Navigasi Cepat &bull; Bebas Bentrok Peramban</div>
+          <h2 class="kpi-modal-title" id="shortcutsModalTitle">
+            <svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><rect x="24" y="56" width="208" height="144" rx="12"/><line x1="56" y1="96" x2="72" y2="96"/><line x1="96" y1="96" x2="112" y2="96"/><line x1="136" y1="96" x2="152" y2="96"/><line x1="176" y1="96" x2="200" y2="96"/><line x1="56" y1="128" x2="88" y2="128"/><line x1="112" y1="128" x2="144" y2="128"/><line x1="168" y1="128" x2="200" y2="128"/><line x1="64" y1="160" x2="192" y2="160"/></svg>
+            Daftar Pintasan Papan Ketik
+          </h2>
+          <div class="kpi-modal-subtitle">
+            Dirancang agar tidak bentrok dengan pintasan bawaan Firefox, Edge, Chrome, maupun Brave.
+          </div>
+        </div>
+        <div class="kpi-modal-actions">
+          <button type="button" class="btn-secondary" data-close-modal="shortcutsModalOverlay">Tutup</button>
+        </div>
+      </div>
+
+      <div class="kpi-modal-body" style="padding:22px 26px 26px;">
+        <div class="shortcut-list">
+        <div class="shortcut-row">
+          <div class="shortcut-desc">
+            <strong>Fokus Pencarian KPI</strong>
+            <span>Pindah langsung ke kolom pencarian indikator KPI di Dasbor</span>
+          </div>
+          <div class="shortcut-keys"><kbd class="shortcut-kbd">Shift</kbd><span>+</span><kbd class="shortcut-kbd">F</kbd></div>
+        </div>
+
+        <div class="shortcut-row">
+          <div class="shortcut-desc">
+            <strong>Daftar Pintasan</strong>
+            <span>Membuka atau menutup jendela daftar pintasan ini</span>
+          </div>
+          <div class="shortcut-keys"><kbd class="shortcut-kbd">Shift</kbd><span>+</span><kbd class="shortcut-kbd">?</kbd></div>
+        </div>
+
+        <div class="shortcut-row">
+          <div class="shortcut-desc">
+            <strong>Tutup Modal / Keluar Fokus</strong>
+            <span>Menutup jendela modal aktif atau melepaskan fokus dari kolom cari</span>
+          </div>
+          <div class="shortcut-keys"><kbd class="shortcut-kbd">Esc</kbd></div>
+        </div>
+
+        <div class="shortcut-row">
+          <div class="shortcut-desc">
+            <strong>Pindah Baris Cepat (Input KPI)</strong>
+            <span>Berpindah ke baris indikator berikutnya saat mengisi realisasi bulanan</span>
+          </div>
+          <div class="shortcut-keys"><kbd class="shortcut-kbd">Tab</kbd><span>/</span><kbd class="shortcut-kbd">Enter</kbd></div>
+        </div>
+
+        <div class="shortcut-row">
+          <div class="shortcut-desc">
+            <strong>Navigasi Panduan Cepat</strong>
+            <span>Berpindah ke langkah sebelumnya atau berikutnya saat tur panduan aktif</span>
+          </div>
+          <div class="shortcut-keys"><kbd class="shortcut-kbd">&larr;</kbd><span>/</span><kbd class="shortcut-kbd">&rarr;</kbd></div>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- FIRST-TIME INTERACTIVE QUICK TUTORIAL OVERLAY             -->
   <!-- ========================================================= -->
   <div class="tutorial-overlay" id="tutorialOverlay" role="dialog" aria-modal="true" aria-labelledby="tutorialStepTitle" aria-hidden="true">
@@ -1620,7 +1695,7 @@
     </div>
   </div>
 
-  <script src="/app.js?v=20261203"></script>
+  <script src="/app.js?v=20261222-7"></script>
 </body>
 
 </html>

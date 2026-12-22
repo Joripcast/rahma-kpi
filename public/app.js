@@ -82,15 +82,40 @@ function phIcon(name, extraClass = '') {
   return `<svg class="ph-icon ${extraClass}" viewBox="0 0 256 256" aria-hidden="true">${inner}</svg>`;
 }
 
-function showToast(message, isError = false) {
+function showToast(message, isErrorOrOpts = false) {
+  const opts =
+    typeof isErrorOrOpts === 'object' && isErrorOrOpts !== null
+      ? isErrorOrOpts
+      : { isError: Boolean(isErrorOrOpts) };
+  const isError = Boolean(opts.isError);
+  const duration = Number(opts.duration || (opts.actionLabel ? 6500 : 4200));
+
   const container = document.getElementById('toastContainer');
+  if (!container) return;
   const el = document.createElement('div');
   el.className = `toast ${isError ? 'error' : ''}`;
-  el.textContent = message;
+
+  const msgSpan = document.createElement('span');
+  msgSpan.className = 'toast-msg';
+  msgSpan.textContent = message;
+  el.appendChild(msgSpan);
+
+  if (opts.actionLabel && typeof opts.onAction === 'function') {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-action-btn';
+    btn.textContent = opts.actionLabel;
+    btn.addEventListener('click', () => {
+      el.remove();
+      opts.onAction();
+    });
+    el.appendChild(btn);
+  }
+
   container.appendChild(el);
   setTimeout(() => {
-    el.remove();
-  }, 4200);
+    if (el.isConnected) el.remove();
+  }, duration);
 }
 
 function escapeHtml(str) {
@@ -384,11 +409,35 @@ function tryInstantPaintFromCache() {
   }
 }
 
+function renderDashboardSkeleton() {
+  const gaugeEl = document.getElementById('corporateGaugeContainer');
+  if (gaugeEl) {
+    gaugeEl.innerHTML = `<div class="skeleton-box" style="width:210px;height:128px;margin:8px auto;"></div>`;
+  }
+  const miniEl = document.getElementById('deptMiniCards');
+  if (miniEl) {
+    miniEl.innerHTML = [1, 2, 3]
+      .map(() => `<div class="skeleton-box" style="height:82px;border-radius:15px;"></div>`)
+      .join('');
+  }
+  const heatEl = document.getElementById('heatmapContainer');
+  if (heatEl) {
+    heatEl.innerHTML = `<div class="skeleton-box" style="height:170px;width:100%;"></div>`;
+  }
+  const tableEl = document.getElementById('execKpiTableContainer');
+  if (tableEl) {
+    tableEl.innerHTML = [1, 2, 3, 4]
+      .map(() => `<div class="skeleton-box" style="height:64px;margin-bottom:10px;border-radius:15px;"></div>`)
+      .join('');
+  }
+}
+
 async function loadBootstrapAndDashboard() {
   const mainEl = document.getElementById('mainContent');
   const didInstantPaint = tryInstantPaintFromCache();
-  if (!didInstantPaint && mainEl) {
-    mainEl.classList.add('is-loading-soft');
+  if (!didInstantPaint) {
+    renderDashboardSkeleton();
+    if (mainEl) mainEl.classList.add('is-loading-soft');
   }
   try {
     state.fullAccessOverride = localStorage.getItem('rahma_full_access_override') === 'true';
@@ -429,10 +478,15 @@ async function loadBootstrapAndDashboard() {
   } catch (err) {
     if (!navigator.onLine || err instanceof TypeError) {
       if (didInstantPaint || restoreFromOfflineSnapshot()) {
-        showToast('Koneksi terputus: menampilkan cadangan snapshot offline terakhir.');
+        showToast('Koneksi terputus: menampilkan salinan luring terakhir.');
         return;
       }
     }
+    showToast('Gagal memuat data dasbor dari server.', {
+      isError: true,
+      actionLabel: 'Coba Lagi',
+      onAction: () => loadBootstrapAndDashboard()
+    });
     throw err;
   } finally {
     if (mainEl) mainEl.classList.remove('is-loading-soft');
@@ -772,10 +826,15 @@ async function refreshDashboardData() {
   } catch (err) {
     if (!navigator.onLine || err instanceof TypeError) {
       if (restoreFromOfflineSnapshot()) {
-        showToast('Mode Offline aktif: data dimuat dari cadangan otomatis lokal.');
+        showToast('Mode Luring aktif: data dimuat dari salinan otomatis lokal.');
         return;
       }
     }
+    showToast('Gagal memperbarui data dasbor.', {
+      isError: true,
+      actionLabel: 'Coba Lagi',
+      onAction: () => refreshDashboardData()
+    });
     throw err;
   } finally {
     if (mainEl) mainEl.classList.remove('is-loading-soft');
@@ -851,7 +910,8 @@ function renderAllViews() {
 
   // Update Red counters & BOD Support badge
   const redTotal = d.corporate.redCount;
-  document.getElementById('navRedBadge').textContent = `${redTotal} Merah`;
+  const navRedEl = document.getElementById('navRedBadge');
+  if (navRedEl) navRedEl.innerHTML = `${redTotal}<span class="nav-pill-alert-suffix"> Merah</span>`;
   document.getElementById('spotlightCountBadge').textContent = `(${redTotal})`;
 
   const bodReqs = d.bodSupportRequests || [];
@@ -1367,7 +1427,7 @@ function renderExecutiveDashboard() {
         isDeptEmpty
           ? 'Belum terisi'
           : dept.counts.red > 0
-          ? `${dept.counts.red} Merah`
+          ? `${dept.counts.red} Critical`
           : dept.counts.yellow > 0
           ? `${dept.counts.yellow} Warning`
           : deptUnreported > 0
@@ -1587,11 +1647,11 @@ function renderExecutiveDashboard() {
 
           const statusText =
             activeStatus === 'GREEN'
-              ? 'On Track • Green'
+              ? 'On Track'
               : activeStatus === 'YELLOW'
-              ? 'Warning • Yellow'
+              ? 'Warning'
               : activeStatus === 'RED'
-              ? 'Red • Mitigasi'
+              ? 'Critical'
               : 'Belum terisi';
 
           return `
@@ -1678,6 +1738,9 @@ function renderExecutiveDashboard() {
 
 function formatStatusLabel(status) {
   if (!status || status === 'UNREPORTED') return 'Belum terisi';
+  if (status === 'GREEN') return 'On Track';
+  if (status === 'YELLOW') return 'Warning';
+  if (status === 'RED') return 'Critical';
   return status;
 }
 
@@ -2299,6 +2362,25 @@ async function saveAllDirtyKpis(isDraft = false) {
 }
 
 async function saveKpiRecord(kpiId, isDraft = false, opts = {}) {
+  const existingKpi = state.dashboard?.kpis?.find((k) => k.id === kpiId);
+  const prevSnapshot = existingKpi?.current
+    ? {
+        target_value: existingKpi.current.target_value,
+        actual_value: existingKpi.current.actual_value,
+        problem_identification: existingKpi.current.problem_identification || '',
+        corrective_action: existingKpi.current.corrective_action || '',
+        need_support: existingKpi.current.need_support || '',
+        pica_code: existingKpi.current.pica_code || '',
+        action_pic: existingKpi.current.action_pic || '',
+        action_due_date: existingKpi.current.action_due_date || '',
+        action_status: existingKpi.current.action_status || 'OPEN',
+        mitigationTagIds: Array.isArray(existingKpi.current.mitigationTagIds)
+          ? existingKpi.current.mitigationTagIds.slice()
+          : [],
+        is_draft: Boolean(existingKpi.current.is_draft)
+      }
+    : null;
+
   const card = document.getElementById(`row-card-${kpiId}`);
   const targetValue = card.querySelector('.target-input').value;
   const actualValue = card.querySelector('.actual-input').value;
@@ -2401,7 +2483,46 @@ async function saveKpiRecord(kpiId, isDraft = false, opts = {}) {
   }
 
   clearKpiDirty(kpiId);
-  if (!opts.silent) showToast(data.message, false);
+  if (!opts.silent) {
+    const canUndo =
+      prevSnapshot &&
+      prevSnapshot.actual_value !== null &&
+      prevSnapshot.actual_value !== undefined &&
+      Number(prevSnapshot.actual_value) !== Number(actualValue);
+    showToast(
+      data.message,
+      canUndo
+        ? {
+            actionLabel: 'Urungkan',
+            onAction: async () => {
+              await fetch('/api/records/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  kpiId,
+                  year: state.year,
+                  month: state.month,
+                  targetValue: prevSnapshot.target_value,
+                  actualValue: prevSnapshot.actual_value,
+                  problemIdentification: prevSnapshot.problem_identification,
+                  correctiveAction: prevSnapshot.corrective_action,
+                  needSupport: prevSnapshot.need_support,
+                  picaCode: prevSnapshot.pica_code,
+                  actionPic: prevSnapshot.action_pic,
+                  actionDueDate: prevSnapshot.action_due_date,
+                  actionStatus: prevSnapshot.action_status,
+                  mitigationTagIds: prevSnapshot.mitigationTagIds,
+                  isDraft: prevSnapshot.is_draft,
+                  updatedBy: state.role
+                })
+              });
+              await refreshDashboardData();
+              showToast('Perubahan KPI berhasil diurungkan.');
+            }
+          }
+        : false
+    );
+  }
   if (!opts.skipRefresh) await refreshDashboardData();
   return true;
 }
@@ -3568,6 +3689,17 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('[data-close-modal]').forEach((btn) => {
     btn.addEventListener('click', () => closeModalById(btn.dataset.closeModal));
   });
+  const btnShortcuts = document.getElementById('btnShortcutsModal');
+  if (btnShortcuts) {
+    btnShortcuts.addEventListener('click', () => {
+      const modal = document.getElementById('shortcutsModalOverlay');
+      if (modal) {
+        closeAllModals();
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+      }
+    });
+  }
   document.getElementById('btnCloseKpiModal').addEventListener('click', closeKpiDetailModal);
   document.querySelectorAll('.kpi-modal-overlay').forEach((overlay) => {
     overlay.addEventListener('click', (e) => {
@@ -3578,7 +3710,50 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      const activeEl = document.activeElement;
+      if (activeEl && (activeEl.id === 'dashSearchInput' || activeEl.id === 'picaSearchInput')) {
+        activeEl.blur();
+      }
       closeAllModals();
+      return;
+    }
+    if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === '?' || e.key === '/')) {
+      const tag = (e.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) {
+        return;
+      }
+      e.preventDefault();
+      const modal = document.getElementById('shortcutsModalOverlay');
+      if (modal) {
+        const isOpen = modal.classList.contains('open');
+        if (isOpen) {
+          closeModalById('shortcutsModalOverlay');
+        } else {
+          closeAllModals();
+          modal.classList.add('open');
+          modal.setAttribute('aria-hidden', 'false');
+        }
+      }
+      return;
+    }
+    if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'F' || e.key === 'f')) {
+      const tag = (e.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) {
+        return;
+      }
+      const anyModalOpen = document.querySelector('.kpi-modal-overlay.open, .tutorial-overlay.open');
+      if (anyModalOpen) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (state.activeTab !== 'dashboard') {
+        switchToTab('dashboard');
+      }
+      const searchEl = document.getElementById('dashSearchInput');
+      if (searchEl) {
+        searchEl.focus();
+        searchEl.select();
+        searchEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
     }
   });
 
@@ -3624,8 +3799,8 @@ function applyThemeMode(theme) {
   const toggleBtn = document.getElementById('btnThemeToggle');
   if (toggleBtn) {
     toggleBtn.innerHTML = isDark
-      ? `${phIcon('sun', 'ph-icon-sm')} <span id="themeToggleLabel">Mode Terang</span>`
-      : `${phIcon('moon', 'ph-icon-sm')} <span id="themeToggleLabel">Mode Malam</span>`;
+      ? `${phIcon('sun', 'ph-icon-sm')} <span class="topbar-btn-label" id="themeToggleLabel">Mode Terang</span>`
+      : `${phIcon('moon', 'ph-icon-sm')} <span class="topbar-btn-label" id="themeToggleLabel">Mode Malam</span>`;
     toggleBtn.setAttribute('aria-pressed', String(isDark));
   }
 
@@ -4786,8 +4961,8 @@ function renderDeptMonthDrilldownHtml(dept, deptKpis, selectedMonth) {
             .map(({ kpi, rec }) => {
               const isRed = rec.status_color === 'RED';
               const pillLabel = isRed
-                ? `${phIcon('warning-octagon', 'ph-icon-sm')} Critical (Merah) • ${rec.achievement_pct ?? 0}%`
-                : `${phIcon('warning', 'ph-icon-sm')} Warning (Kuning) • ${rec.achievement_pct ?? 0}%`;
+                ? `${phIcon('warning-octagon', 'ph-icon-sm')} Critical • ${rec.achievement_pct ?? 0}%`
+                : `${phIcon('warning', 'ph-icon-sm')} Warning • ${rec.achievement_pct ?? 0}%`;
               return `
                 <div class="dept-month-alert-card ${isRed ? 'is-red' : 'is-yellow'}" style="border-left:5px solid ${isRed ? '#dc2626' : '#f68400'}">
                   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
@@ -4992,7 +5167,7 @@ function openDeptDetailModal(deptId, initialMonth = state.month) {
 
           <div class="traffic-cards-row" style="margin-bottom:0">
             <div class="traffic-stat green">
-              <div class="ts-label">${phIcon('check-circle', 'ph-icon-sm')} On Track (Hijau)</div>
+              <div class="ts-label">${phIcon('check-circle', 'ph-icon-sm')} On Track</div>
               <div class="ts-number">${dept.counts.green} KPI</div>
               <div class="ts-sub">Capaian &ge; 100%</div>
             </div>
@@ -5002,7 +5177,7 @@ function openDeptDetailModal(deptId, initialMonth = state.month) {
               <div class="ts-sub">Capaian 85% &ndash; 99.9%</div>
             </div>
             <div class="traffic-stat red">
-              <div class="ts-label">${phIcon('warning-octagon', 'ph-icon-sm')} Critical (Merah)</div>
+              <div class="ts-label">${phIcon('warning-octagon', 'ph-icon-sm')} Critical</div>
               <div class="ts-number">${dept.counts.red} KPI</div>
               <div class="ts-sub">Capaian &lt; 85% (Wajib Mitigasi)</div>
             </div>
@@ -5062,7 +5237,7 @@ function openDeptDetailModal(deptId, initialMonth = state.month) {
       ${
         warningRedKpis.length === 0
           ? `<div style="padding:14px 16px;background:var(--success-bg);color:var(--success-text);border-radius:var(--radius-ui);font-weight:700;display:flex;align-items:center;gap:8px">
-              ${phIcon('check-circle')} Seluruh KPI Divisi ${escapeHtml(dept.code)} berada dalam kondisi On Track (Hijau) pada periode ini.
+              ${phIcon('check-circle')} Seluruh KPI Divisi ${escapeHtml(dept.code)} berada dalam kondisi On Track pada periode ini.
             </div>`
           : `<div style="display:flex;flex-direction:column;gap:12px">
               ${warningRedKpis
@@ -5082,7 +5257,7 @@ function openDeptDetailModal(deptId, initialMonth = state.month) {
                         </div>
                         <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:8px">
                           <span class="status-pill status-${isRed ? 'RED' : 'YELLOW'}">
-                            ${isRed ? phIcon('warning-octagon', 'ph-icon-sm') : phIcon('warning', 'ph-icon-sm')} ${isRed ? 'Critical (Merah)' : 'Warning (Kuning)'} • Bulan: ${k.current.achievement_pct ?? 0}% | YTD: ${k.ytd.ytdAchievementPct ?? 0}%
+                            ${isRed ? phIcon('warning-octagon', 'ph-icon-sm') : phIcon('warning', 'ph-icon-sm')} ${isRed ? 'Critical' : 'Warning'} • Bulan: ${k.current.achievement_pct ?? 0}% | YTD: ${k.ytd.ytdAchievementPct ?? 0}%
                           </span>
                           <button type="button" class="btn-detail-trigger" data-detail-kpi="${k.id}">
                             ${phIcon('magnifying-glass')} Rincian KPI 12 Bulan
