@@ -1,6 +1,6 @@
 # Backlog Fitur & Riwayat Perubahan RAHMA (Sejak 2 Desember 2026)
 
-Dokumen ini merangkum seluruh fitur baru, penyempurnaan produk, pembaruan dokumentasi, serta perangkat *marketing video* yang ditambahkan pada repositori `rahma-kpi` sejak **2 Desember 2026** hingga **6 Desember 2026** (berdasarkan riwayat commit Git dan status workspace terkini).
+Dokumen ini merangkum seluruh fitur baru, penyempurnaan produk, pembaruan dokumentasi, optimasi produksi, serta perangkat *marketing video* yang ditambahkan pada repositori `rahma-kpi` sejak **2 Desember 2026** hingga **22 Desember 2026** (berdasarkan riwayat commit Git dan status workspace terkini).
 
 ---
 
@@ -12,6 +12,8 @@ Dokumen ini merangkum seluruh fitur baru, penyempurnaan produk, pembaruan dokume
 | **3 Des 2026** | Re-sorting 24 KPI & 4 Perspektif, *Target Lock & Revisi Darurat*, *BOD Support Hub*, Visualisasi Komposisi Speedometer & Heatmap Divisi, serta Pembaruan *User Manual PDF* | `src/db.js`, `src/strategic-2026-seed.js`, `app/api/kpis/[id]/target-lock/route.js`, `app/api/records/save/route.js`, `public/*`, `tests/engine.test.js`, `README.md`, `docs-manual/*` |
 | **4 Des 2026** | Pembuatan **RAHMA Brand & Marketing Video Studio** (`16:9` & `9:16`), 4 Mode Persona, Micro-UI Animasi, Web Audio BGM & SFX, Interface *Recording/Processing* `.MP4`/`.WebM`, & *CLI Deterministic Renderer* (`ffmpeg-static`) | `marketing-video/index.html`, `marketing-video/render.mjs`, `marketing-video/assets/*`, `marketing-video/out/*`, `package.json` |
 | **5–6 Des 2026** | Penyelarasan Landing Page 5 warna & wordmark vektor, Refinement UI Workspace per Role (**Role Context Strip**, topbar 1 baris, standardisasi *roundedness*), Cetak **A4 Landscape** universal anti-terpotong, **Dynamic Venn Background (36s / 0.5x 72s)** & rantai 4 warna Video Marketing, serta **Input Kode PICA**, **Kartu KPI (Plan/Actual/Ach/Bobot + PICA Report)**, & **Laporan Monitoring Progres PICA** berbasis kartu | `public/home.html`, `public/index.html`, `public/app.js`, `public/styles.css`, `src/db.js`, `app/api/records/save/route.js`, `marketing-video/*`, `docs-manual/*`, `README.md` |
+| **9–16 Des 2026** | Restrukturisasi departemen (`HCGA`, `MKT`, `SCS`, `DS`, `PS`, `MS`), **GSI Fleet Bridge** (`specs/002-gsi-fleet-bridge`, `/api/v1/bridge/kpi-sync`, SSO Handoff, Evidence Drawer, Fleet Annex PDF), migrasi **Neon PostgreSQL** + **Vercel Blob** avatar privat, skrip sinkronisasi `scripts/sync-local-to-neon.js`, serta optimasi latensi **Vercel `sin1`** (`4.167 ms` → `156–169 ms`), *Instant-Paint SWR*, dan proyeksi perpindahan bulan instan | `src/db.js`, `src/lib/auth.js`, `src/lib/bridge.js`, `src/lib/rollout-config.js`, `app/api/*`, `vercel.json`, `scripts/sync-local-to-neon.js`, `public/*`, `tests/engine.test.js` |
+| **17–22 Des 2026** | Standardisasi warna utama **Biru RAHMA (`#007BC8`)**, **Light Glassmorphism** + *bevel* & *padding* tombol seragam, diksi **KBBI** (formal/semi-formal) & status bebas redundansi (`On Track`, `Warning`, `Critical`), perbaikan sticky `.topbar` + mode *icon-only* saat sidebar dikecilkan, implementasi **Audit Nielsen's 10 Usability Heuristics** (*Skeleton Loader*, toast `Coba Lagi`/`Urungkan`, pintasan `Shift + F` & modal daftar pintasan `Shift + ?`), pengisian data MS lengkap, serta regenerasi **Blueprint PDF**, **User-Manual PDF**, dan **rahma-ppt.pdf/.pptx** dengan tangkapan layar terbaru | `public/styles.css`, `public/index.html`, `public/app.js`, `public/home.html`, `public/login.html`, `public/signup.html`, `docs/*`, `docs-manual/*` |
 
 ---
 
@@ -95,3 +97,26 @@ Dokumen ini merangkum seluruh fitur baru, penyempurnaan produk, pembaruan dokume
 - **Tata Letak Form PICA Rapat & Garis Pemisah:** Menambahkan garis pemisah antara **Quick-Tag Akar Masalah** dan form input PICA, merapatkan jarak label ke kotak kolom agar sejajar sempurna, serta memindahkan chip target **Need Support** ke bawah textarea.
 - **Kartu KPI Terurut + Tautan PICA:** Memperbarui `.kpi-standard-card` agar menampilkan **Plan → Actual → Ach → Bobot** secara berurutan beserta tombol **`PICA Report`** untuk melompat dan menyorot item PICA terkait.
 - **Laporan Monitoring Progres PICA Berbasis Kartu & Bulan Berjalan:** Menambahkan `#picaMonitoringSection` dalam format grid 2 kolom kartu *frosted-glass* (`.pica-cards-grid` & `.pica-item-card`) lengkap dengan filter status, ringkasan jumlah, tombol **Cetak PICA (A4)**, serta mengganti label menjadi **PICA yang Belum Selesai** yang mencakup bulan-bulan sebelumnya maupun **bulan berjalan** yang belum `Closed`.
+
+---
+
+## 5. Integrasi GSI Fleet, Hosting Vercel + Neon, Optimasi Kecepatan & Audit Nielsen (9–22 Desember 2026)
+
+### A. Restrukturisasi Departemen & Data Fase 1 (`src/db.js`)
+- Penggabungan `HC` + `GA` menjadi `HCGA`, `COM` menjadi `MKT`, penghapusan `OPS`, serta penambahan `SCS`, `PS`, dan `MS`.
+- Cakupan **Fase 1** (`RAHMA_ROLLOUT_PHASE=1`) difokuskan pada 3 divisi inti (`DS`, `PS`, `MS`), termasuk pelengkapan data dummy 12 bulan untuk `KPI-MS-01` dan `KPI-OPS-03` di database lokal maupun Neon.
+
+### B. GSI Fleet Bridge & Ekosistem Fase 4 (`specs/002-gsi-fleet-bridge/`, `src/lib/bridge.js`, `app/api/v1/bridge/kpi-sync/route.js`)
+- Endpoint `POST /api/v1/bridge/kpi-sync` dengan verifikasi tanda tangan `HMAC-SHA256` (`crypto.timingSafeEqual`) serta idempotensi `processed_bridge_events`.
+- Alur SSO lintas aplikasi (`/api/auth/sso-handoff` & `/api/auth/sso-consume`), *GSI Fleet App Switcher*, *Evidence Drill-Down Drawer*, *pre-filled* PICA, *Talent & Knowledge Continuity* di BOD Support Hub, serta opsi lampiran Fleet otomatis pada cetak PDF A4.
+
+### C. Hosting Produksi Vercel + Neon PostgreSQL + Vercel Blob (`https://rahma-kpi.vercel.app`)
+- **Avatar Privat Terautentikasi:** `POST /api/avatar/upload` dan `GET /api/avatar/view` menggunakan `@vercel/blob` (`access: 'private'`).
+- **Sinkronisasi Database Lokal ↔ Neon:** Menambahkan `scripts/sync-local-to-neon.js` untuk menyelaraskan seluruh tabel dari PostgreSQL lokal ke Neon secara atomik sambil mempertahankan `avatar_url` yang sudah diunggah.
+- **Optimasi Latensi (`4.167 ms` → `156–169 ms`):** Menyelaraskan region eksekusi Vercel ke Singapura (`"regions": ["sin1"]` di `vercel.json`) sejajar dengan Neon `ap-southeast-1`, memperbaiki *fast-check* `initDatabase()`, memparalelkan seluruh kueri `getDashboardSummary()` + konsolidasi `?includeBootstrap=1`, serta menambahkan *Instant-Paint SWR* (`localStorage`) dan proyeksi perpindahan bulan instan (`periodDashboardCache` + `projectDashboardForPeriod()` + `AbortController`).
+
+### D. Standardisasi UI Biru + Light Glassmorphism, KBBI & Audit Nielsen Heuristics
+- **Identitas Visual & Layout:** Menetapkan warna utama **Biru RAHMA (`#007BC8`)**, **Light Glassmorphism** + *bevel* seragam, tinggi & *padding* tombol standar (`44px`/`40px`/`36px`), bilah atas `top: 16px` dengan *top-gutter shield*, offset `.unsaved-batch-bar` dinamis via `ResizeObserver`, serta mode *icon-only* di bilah atas saat sidebar dikecilkan (lencana sidebar tetap tampil sebagai angka ringkas).
+- **Diksi KBBI & Status Bebas Redundansi:** Menyelaraskan diksi formal (dasbor/formulir) dan semi-formal (beranda) sesuai KBBI, serta menyeragamkan label status menjadi `On Track`, `Warning`, `Critical`, dan `Belum terisi`.
+- **Peningkatan Nielsen's 10 Usability Heuristics:** Menambahkan *Skeleton Loader* awal, tombol aksi toast **`Coba Lagi`** (error) dan **`Urungkan`** (*Undo* input KPI), pintasan bebas bentrok peramban **`Shift + F`** (fokus pencarian KPI) dan **`Shift + ?`** (modal daftar pintasan `#btnShortcutsModal`), serta *tooltip* penjelas `YTD`.
+- **Dokumentasi Terpadu:** Memperbarui `docs/BLUEPRINT-BRD-FRD-FLOW.md`, `docs/USER-MANUAL-RAHMA.md`, `docs-manual/User-Manual.pdf`, `docs-manual/RAHMA-Blueprint-BRD-FRD-Flow.pdf`, `docs-manual/rahma-ppt.pdf`, dan `docs-manual/rahma-ppt.pptx` melalui `docs-manual/build-docs.ps1` dengan 10 tangkapan layar terbaru dari `https://rahma-kpi.vercel.app`.

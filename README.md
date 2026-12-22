@@ -2,17 +2,17 @@
 
 ![Welcome to Rahma](public/images/rahma-banner.png)
 
-**RAHMA** (*Real-time Analytical Hub for Management & Accountability*) adalah sistem manajemen dan pemantauan *Key Performance Indicator* (KPI) korporasi berbasis **Next.js 16 (App Router)** dan **PostgreSQL 18** yang dirancang mandiri (*standalone*) dengan fokus pada **akurasi skoring otomatis**, **gerbang mitigasi risiko wajib**, **tata kelola akses berbasis peran (RBAC)** yang ketat, **keamanan *defense-in-depth***, serta **kenyamanan visual (*Light & Night-Comfort Dark Mode*)**.
+**RAHMA** (*Real-time Analytical Hub for Management & Accountability*) adalah sistem manajemen dan pemantauan *Key Performance Indicator* (KPI) korporasi berbasis **Next.js 16 (App Router)** dan **PostgreSQL 18 / Neon** yang berjalan di produksi pada **`https://rahma-kpi.vercel.app`** dengan fokus pada **akurasi skoring otomatis**, **gerbang mitigasi risiko wajib**, **tata kelola akses berbasis peran (RBAC)** yang ketat, **keamanan *defense-in-depth***, serta **kenyamanan visual (*Light Glassmorphism & Night-Comfort Dark Mode*)**.
 
-1. **Katalog KPI Company (`*CLA GSI 2026`), Departemen, & Campuran:** Mendukung penuh 4 Perspektif prioritas utama (**1. `Finance`**, **2. `Customer`**, **3. `Internal Process`**, **4. `Learning & Growth`**), *Strategic Initiatives*, penandaan eksplisit (`★ Company`, `★ Campuran (Co & Dept)`, `Departemen`, dan `*CLA GSI 2026`), skor agregat **Company / CLA (`*`)**, serta **Tab Scope Interaktif** di Executive Dashboard (`Semua KPI`, `★ KPI Company (+Campuran)`, `KPI Departemen (+Campuran)`, `★ Khusus Campuran`, dan `*CLA GSI 2026`) sehingga indikator bertipe **Campuran** otomatis masuk ke tampilan Company maupun Departemen. Ke-4 atribut perspektif tersebut selalu menjadi urutan pertama, menentukan warna aksen masing-masing KPI, serta mengurutkan 24 KPI secara default sesuai urutan tabel **2026 Strategic Direction Achievement**.
+1. **Katalog KPI Company (`*CLA GSI 2026`), Departemen, & Campuran:** Mendukung penuh 4 Perspektif prioritas utama (**1. `Finance`**, **2. `Customer`**, **3. `Internal Process`**, **4. `Learning & Growth`**), *Strategic Initiatives*, penandaan eksplisit (`★ Company`, `★ Campuran (Co & Dept)`, `Departemen`, dan `*CLA GSI 2026`), skor agregat **Company / CLA (`*`)**, serta **Tab Scope Interaktif** di Dasbor Eksekutif (`Semua KPI`, `★ KPI Company (+Campuran)`, `KPI Departemen (+Campuran)`, `★ Khusus Campuran`, dan `*CLA GSI 2026`). Pada **Fase 1**, dasbor menyoroti 3 divisi inti (**`DS`**, **`PS`**, **`MS`**), dengan status terstandar bebas redundansi: **`On Track`** ($\ge 100\%$), **`Warning`** ($85\%\text{–}99{,}9\%$), **`Critical`** ($< 85\%$), dan **`Belum terisi`**.
 2. **Mesin Kalkulasi Polaritas & YTD Terstandarisasi:** Mendukung indikator bertipe **Maximize** maupun **Minimize**, batas atas skor otomatis (**Cap Score 120%**), perubahan *Month-over-Month* (**MoM Delta**), serta agregasi **Year-to-Date (YTD)** dengan mode `SUM`, `AVG`, dan `LAST_VALUE`.
 3. **Gerbang Logika Mitigasi Wajib (`< 85%`), Kode PICA & Laporan Monitoring PICA:** Indikator dengan capaian di bawah ambang merah otomatis membuka panel PICA dengan **Quick-Tag Chips** (dipisahkan garis pembatas dari input PICA), kolom **0. Kode PICA** (`pica_code`), **Problem Identification**, **Corrective Action**, **Need Support** (**BOD / Direksi**, **Departemen / Divisi**, **PIC Langsung**), **PIC Tindak Lanjut**, dan **Due Date** (*hard validation* HTTP `422` saat simpan final). Daftar **PICA yang Belum Selesai** menampilkan seluruh tiket yang belum `Closed` termasuk bulan berjalan, dan terhubung ke **Laporan Monitoring Progres PICA** berbasis kartu (*card grid*) di Dashboard.
 4. **Target Lock Tahunan & Revisi Target Darurat s/d Desember:** Pada menu **Input KPI & Mitigasi**, nilai Target dapat dikunci untuk tahun berjalan (`LOCK`/`UNLOCK` via `/api/kpis/[id]/target-lock`) agar tidak berubah saat input *Actual* bulanan. Jika diperlukan penyesuaian darurat, buka kunci target lalu gunakan tombol **Revisi Darurat (s/d Des)** untuk menerapkan target baru mulai bulan berjalan hingga Desember sekaligus menghitung ulang capaian pada bulan terkait.
 5. **BOD / Support Hub (`EXECUTIVE` & `CPMD_ADMIN`):** Tab khusus bagi Direksi & Manajemen untuk meninjau seluruh eskalasi **Need Support (BOD / Divisi / PIC)** dari semua departemen (termasuk tiket *carry-over*) dalam satu layar terpusat.
 6. **Smart Excel Import (`.xlsx`) dengan Dry-Run Validation:** Fitur *Download Template* (`.xlsx` 2-sheet murni Node.js tanpa library eksternal) dan *Upload Excel* yang menjalankan validasi *dry-run* (cek tipe data numerik, kesesuaian polaritas, isolasi RBAC, dan gerbang `< 85%`) sebelum commit transaksional (`BEGIN`/`COMMIT`) ke PostgreSQL.
-7. **Backend Next.js 16 + PostgreSQL 18 Bebas Experimental Warning:** Berjalan di atas Next.js App Router (`next start`) dan `pg.Pool` (database `rahma_kpi`), mudah dijalankan bersamaan dengan server/aplikasi lain pada port berbeda (`-p`), serta dilengkapi *Offline Auto-Backup* dan ekspor snapshot `.json`.
+7. **Backend Next.js 16 + Neon PostgreSQL (`sin1`) & Vercel Blob:** Berjalan di atas Next.js App Router dan `pg.Pool` (lokal `rahma_kpi` maupun **Neon PostgreSQL** `ap-southeast-1` yang sejajar dengan region Vercel `sin1`), dilengkapi konsolidasi `?includeBootstrap=1`, *Instant-Paint SWR*, proyeksi perpindahan bulan instan (`periodDashboardCache`), penyimpanan avatar privat via `@vercel/blob` (`/api/avatar/upload` & `/api/avatar/view`), serta pencadangan luring otomatis dan ekspor `.json`.
 8. **RBAC Sungguhan, Isolasi Departemen & Hardening Produksi:** Autentikasi sesi berbasis cookie `HttpOnly` bertanda tangan `HMAC-SHA256` dengan flag `Secure` otomatis di HTTPS, revokasi sesi instan (`jti` & `pwdSig`), hashing kata sandi `scryptSync`, *sliding-window rate limiter*, proteksi CSRF `Origin`, serta penonaktifan *self-signup*, *quick-login demo*, dan `devOtpPreview` otomatis saat `NODE_ENV=production`.
-9. **Visualisasi Eksekutif, Kartu KPI Terurut, Role Context Strip & Cetak A4 Universal Anti-Terpotong:** Dilengkapi *Speedometer Semicircle Arc* dan *Gauge Bar Horizontal*, **Role Context Strip** (`#roleContextStrip`) dengan pintasan 1-klik sesuai peran, topbar 1 baris ringkas (**PDF Eksekutif**, **Panduan**), *12-Month Performance Heatmap Matrix*, kartu KPI eksekutif yang menampilkan **Plan $\rightarrow$ Actual $\rightarrow$ Ach $\rightarrow$ Bobot** secara berurutan beserta tautan langsung ke **PICA Report**, **Laporan Monitoring Progres PICA** berbasis kartu + tombol **Cetak PICA (A4)**, serta format cetak **A4 Landscape** terstandar untuk seluruh laporan dengan pemisahan halaman per bagian (`break-before: page` & `break-inside: avoid`).
+9. **Visualisasi Eksekutif, Light Glassmorphism Biru, Pintasan & Cetak A4 Universal:** Menggunakan palet utama **Biru RAHMA (`#007BC8`)** dengan **Light Glassmorphism** dan *bevel* seragam, *Speedometer Semicircle Arc*, **Role Context Strip**, navbar atas adaptif (*icon-only* saat sidebar dikecilkan dengan lencana angka ringkas), *Skeleton Loader*, tombol aksi toast **`Coba Lagi`** & **`Urungkan`**, modal **Daftar Pintasan** (`Shift + ?`, `Shift + F` untuk cari KPI, `Esc`), kartu KPI **Plan $\rightarrow$ Actual $\rightarrow$ Ach $\rightarrow$ Bobot**, **Laporan Monitoring Progres PICA**, serta format cetak **A4 Landscape** seragam untuk seluruh laporan.
 10. **Phased Rollout, Panduan Cepat & Marketing Video Studio:** Dikendalikan melalui `RAHMA_ROLLOUT_PHASE` (`1`, `2`, atau `3`), dilengkapi **Panduan Cepat** (*First-Time Interactive Quick Tutorial*) per peran (`/app?reset=1`), Landing Page dengan latar diagram Venn 5 warna *frosted-glass*, serta **RAHMA Brand & Marketing Video Studio** (`marketing-video/index.html` & `marketing-video/render.mjs`) yang mendukung mode `Full (29.8s)`, `User`, `CPMD`, `BOD`, serta **Dynamic Venn Background (36s)** (12 siklus berantai kombinasi 4 warna dengan *geometric color-inversion wipe* dan ekspor deterministik `--speed=0.5` untuk wallpaper laptop).
 
 ---
@@ -42,16 +42,15 @@ RAHMA menerapkan perlindungan keamanan berlapis di sisi server ([src/lib/auth.js
 
 | Komponen | Lokasi | Fungsi Utama |
 |---|---|---|
-| **Konfigurasi Next.js & Security Headers** | [next.config.mjs](next.config.mjs) | Rewrites rute halaman (`/`, `/app`, `/login`, `/signup`), HTTP Security Headers/CSP, `poweredByHeader: false`, & konfigurasi `pg` |
-| **API Route Handlers (App Router)** | [app/api/](app/api/) | Seluruh endpoint REST `/api/auth/*`, `/api/bootstrap`, `/api/dashboard`, `/api/kpis/*`, `/api/departments/*`, `/api/attributes/*`, `/api/records/*`, `/api/excel/*`, `/api/export/backup` |
-| **Auth, RBAC & Session Singleton** | [src/lib/auth.js](src/lib/auth.js), [src/lib/api-utils.js](src/lib/api-utils.js) | Cookie `HMAC-SHA256`, revokasi `jti`/`pwdSig`, rate limiter, CSRF `Origin` guard, OTP 6-digit, & helper JSON |
-| **Layer Database & Seed 2026** | [src/db.js](src/db.js), [src/strategic-2026-seed.js](src/strategic-2026-seed.js) | Koneksi `pg.Pool` PostgreSQL 18 (`rahma_kpi`), migrasi kolom otomatis, 24 KPI Strategic Direction 2026 (`*CLA GSI 2026`), & agregasi dashboard |
-| **Mesin Kalkulasi & Smart Excel** | [src/engine.js](src/engine.js), [src/xlsx.js](src/xlsx.js), [src/excel-import.js](src/excel-import.js) | Kalkulasi polaritas/YTD, validasi gerbang mitigasi + tiket, generator & parser `.xlsx` murni Node.js, & Dry-Run Validation |
-| **Frontend Workspace & Halaman** | [public/home.html](public/home.html), [public/index.html](public/index.html), [public/app.js](public/app.js), [public/styles.css](public/styles.css), [public/login.html](public/login.html), [public/signup.html](public/signup.html) | Landing Page, Portal Login/Sign Up, Executive Dashboard, BOD Support Hub, Input KPI + Carry-Over + Smart Excel, CPMD Hub, & Studio Atribut HEX |
+| **Konfigurasi Next.js, Vercel & Rollout** | [next.config.mjs](next.config.mjs), [vercel.json](vercel.json), [src/lib/rollout-config.js](src/lib/rollout-config.js) | Rewrites rute, region eksekusi `sin1` sejajar Neon, HTTP Security Headers/CSP, & konfigurasi fase rollout |
+| **API Route Handlers (App Router)** | [app/api/](app/api/) | Seluruh endpoint REST `/api/auth/*`, `/api/dashboard`, `/api/kpis/*`, `/api/departments/*`, `/api/attributes/*`, `/api/records/*`, `/api/excel/*`, `/api/avatar/*`, `/api/v1/bridge/kpi-sync`, `/api/export/backup` |
+| **Auth, RBAC & Session Singleton** | [src/lib/auth.js](src/lib/auth.js), [src/lib/bridge.js](src/lib/bridge.js), [src/lib/api-utils.js](src/lib/api-utils.js) | Cookie `HMAC-SHA256`, revokasi `jti`/`pwdSig`, rate limiter, CSRF `Origin` guard, verifikasi GSI Fleet Bridge, & helper JSON |
+| **Layer Database & Sinkronisasi Neon** | [src/db.js](src/db.js), [src/strategic-2026-seed.js](src/strategic-2026-seed.js), [scripts/sync-local-to-neon.js](scripts/sync-local-to-neon.js) | Koneksi `pg.Pool` (lokal & Neon), kueri paralel dasbor, seed 2026, & skrip sinkronisasi atomik lokal → Neon |
+| **Mesin Kalkulasi & Smart Excel** | [src/engine.js](src/engine.js), [src/xlsx.js](src/xlsx.js), [src/excel-import.js](src/excel-import.js) | Kalkulasi polaritas/YTD, validasi gerbang mitigasi + tiket, generator & parser `.xlsx` murni Node.js, & Uji Validasi |
+| **Frontend Workspace & Halaman** | [public/home.html](public/home.html), [public/index.html](public/index.html), [public/app.js](public/app.js), [public/styles.css](public/styles.css), [public/login.html](public/login.html), [public/signup.html](public/signup.html) | Beranda, Masuk/Daftar Akun, Dasbor Eksekutif, Dukungan Direksi, Input Capaian KPI, Kelola KPI & Divisi, & Label Warna |
 | **Server HTTP Legacy (Cadangan)** | [server.js](server.js) | Server Node.js standalone versi awal (`npm run start:legacy`) |
-| **Blueprint (BRD, FRD, & System Flow)** | [docs/BLUEPRINT-BRD-FRD-FLOW.md](docs/BLUEPRINT-BRD-FRD-FLOW.md) | Dokumen kebutuhan bisnis (BRD), kebutuhan fungsional (FRD), strategi rollout Fase 1–4, serta diagram alur & skema database |
-| **User Manual Book (Panduan & Screenshot)** | [docs/USER-MANUAL-RAHMA.md](docs/USER-MANUAL-RAHMA.md), [docs/screenshots/](docs/screenshots/) | Panduan pengguna langkah demi langkah untuk seluruh peran (Admin, Division Leader, Direksi) lengkap dengan tangkapan layar aplikasi |
-| **Buku Panduan Pengguna (PDF)** | [docs-manual/User-Manual.pdf](docs-manual/User-Manual.pdf), [docs-manual/manual.html](docs-manual/manual.html), [docs-manual/generate-pdf.js](docs-manual/generate-pdf.js) | Buku Panduan Pengguna resmi berbahasa Indonesia (A4 PDF) |
+| **Blueprint (BRD, FRD, & System Flow)** | [docs/BLUEPRINT-BRD-FRD-FLOW.md](docs/BLUEPRINT-BRD-FRD-FLOW.md), [docs-manual/RAHMA-Blueprint-BRD-FRD-Flow.pdf](docs-manual/RAHMA-Blueprint-BRD-FRD-Flow.pdf) | Dokumen kebutuhan bisnis (BRD), fungsional (FRD), strategi rollout Fase 1–4, serta diagram alur & skema database |
+| **User Manual Book & Presentasi** | [docs/USER-MANUAL-RAHMA.md](docs/USER-MANUAL-RAHMA.md), [docs-manual/User-Manual.pdf](docs-manual/User-Manual.pdf), [docs-manual/rahma-ppt.pdf](docs-manual/rahma-ppt.pdf), [docs-manual/rahma-ppt.pptx](docs-manual/rahma-ppt.pptx), [docs/screenshots/](docs/screenshots/) | Panduan pengguna lengkap, dek presentasi 14 slide (PDF & PPTX), skrip `docs-manual/build-docs.ps1`, & 10 tangkapan layar terbaru |
 | **Marketing Video Studio & CLI** | [marketing-video/index.html](marketing-video/index.html), [marketing-video/render.mjs](marketing-video/render.mjs), [marketing-video/assets/](marketing-video/assets/) | Studio animasi brand 5 warna (`16:9` & `9:16`), mode **Dynamic Venn Background (36s)**, BGM/SFX, & ekspor MP4/WebM deterministik (`--speed`) |
 | **Pengujian Engine & Stress Test** | [tests/engine.test.js](tests/engine.test.js) | Unit test polaritas, gerbang mitigasi & tiket, `.xlsx` round-trip + dry-run, integrasi PostgreSQL, & uji stres 10.000 agregasi YTD |
 
@@ -59,12 +58,12 @@ RAHMA menerapkan perlindungan keamanan berlapis di sisi server ([src/lib/auth.js
 
 ## Peta Rute & Halaman Aplikasi
 
-| Rute URL | Berkas | Keterangan |
+| Rute URL (Produksi / Lokal) | Berkas | Keterangan |
 |---|---|---|
-| `http://localhost:3456/` (atau `/home`) | `public/home.html` | **Landing Page Utama**: Hero, kapabilitas produk, alur kerja 4 langkah, & navigasi masuk |
-| `http://localhost:3456/login` | `public/login.html` | **Halaman Login RBAC**: Masuk dengan akun korporasi (*quick-login* demo otomatis tersembunyi di produksi) |
-| `http://localhost:3456/signup` | `public/signup.html` | **Halaman Registrasi**: Pendaftaran akun baru (otomatis dinonaktifkan di produksi kecuali diizinkan) |
-| `http://localhost:3456/app` (atau `/dashboard`) | `public/index.html` | **Workspace Utama**: Executive Dashboard, BOD Support Hub, Input KPI & Excel, CPMD Hub, & Atribut HEX |
+| `https://rahma-kpi.vercel.app/` (atau `http://localhost:3456/`) | `public/home.html` | **Halaman Beranda**: Manfaat produk, alur kerja 3 langkah, & simulator interaktif |
+| `https://rahma-kpi.vercel.app/login` | `public/login.html` | **Halaman Masuk**: Autentikasi akun perusahaan (*quick-login* demo otomatis tersembunyi di produksi) |
+| `https://rahma-kpi.vercel.app/signup` | `public/signup.html` | **Halaman Daftar Akun**: Pendaftaran akun baru (otomatis dinonaktifkan di produksi kecuali diizinkan) |
+| `https://rahma-kpi.vercel.app/app` (atau `/dashboard`) | `public/index.html` | **Ruang Kerja Utama**: Dasbor Eksekutif, Dukungan Direksi, Input Capaian KPI, Kelola KPI & Divisi, & Label Warna |
 
 ---
 
@@ -127,11 +126,12 @@ npx next start -p 3457
 npm run dev
 ```
 
-### 3. Memperbarui Buku Panduan Pengguna (`User-Manual.pdf`)
-Jika terdapat pembaruan antarmuka dan Anda ingin mengambil ulang seluruh screenshot resolusi tinggi sekaligus memperbarui PDF buku panduan pengguna:
+### 3. Memperbarui Dokumentasi, PDF & PPTX (`build-docs.ps1`)
+Jika terdapat pembaruan antarmuka dan Anda ingin mengambil ulang seluruh 10 tangkapan layar resolusi tinggi sekaligus merender ulang `User-Manual.pdf`, `RAHMA-Blueprint-BRD-FRD-Flow.pdf`, `rahma-ppt.pdf`, dan `rahma-ppt.pptx`:
 
-```bash
-# Pastikan server RAHMA sedang berjalan (mode development agar quick-login demo aktif), lalu jalankan:
-node docs-manual/generate-pdf.js
+```powershell
+# Ambil tangkapan layar dari produksi (atau kosongkan RAHMA_URL untuk http://localhost:3456)
+$env:RAHMA_URL = "https://rahma-kpi.vercel.app"
+.\docs-manual\build-docs.ps1
 ```
-Berkas hasil ekspor akan tersimpan otomatis di `docs-manual/User-Manual.pdf` beserta tangkapan layar terbaru di `docs-manual/screenshots/`.
+Tangkapan layar terbaru tersimpan di `docs/screenshots/` dan seluruh berkas siap distribusi tersimpan di `docs-manual/`.
