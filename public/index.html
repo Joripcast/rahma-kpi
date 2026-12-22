@@ -78,7 +78,7 @@
             <svg class="ph-icon" viewBox="0 0 256 256"><path d="M24,184V161.13C24,103.65,70.15,56.2,127.63,56A104,104,0,0,1,232,160v24a8,8,0,0,1-8,8H32A8,8,0,0,1,24,184Z"/><line x1="128" y1="56" x2="128" y2="88"/><line x1="54.46" y1="86.46" x2="77.09" y2="109.09"/><line x1="201.54" y1="86.46" x2="178.91" y2="109.09"/><line x1="128" y1="192" x2="176" y2="104"/></svg>
           </span>
           <div class="nav-label-wrap">
-            <span class="nav-title">Dashboard Eksekutif</span>
+            <span class="nav-title">Dasbor Eksekutif</span>
             <span class="nav-desc">Ringkasan, Peta &amp; Cetak Laporan</span>
           </div>
         </button>
@@ -133,17 +133,17 @@
           <span id="archStatusText">Terhubung ke Server &amp; Simpan Lokal Aktif</span>
         </div>
         <button type="button" class="btn-secondary sidebar-sync-btn" id="btnSyncOfflineQueue" style="display:none;"
-          title="Sinkronkan perubahan offline ke server">
+          title="Sinkronkan perubahan luring ke server">
           <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><polyline points="176 104 224 104 224 56"/><path d="M188.4,188.4A88,88,0,0,1,65.77,188.4"/><polyline points="80 152 32 152 32 200"/><path d="M67.6,67.6A88,88,0,0,1,190.23,67.6L224,104"/><line x1="32" y1="152" x2="67.6" y2="188.4"/></svg>
           Sinkronkan Antrean (<span id="offlineQueueCount">0</span>)
         </button>
         <button class="btn-ghost-sm" id="btnExportBackup" title="Unduh Backup JSON Mandiri">
           <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><line x1="128" y1="144" x2="128" y2="32"/><polyline points="216 144 216 208 40 208 40 144"/><polyline points="168 104 128 144 88 104"/></svg>
-          Backup Data Mandiri (.JSON)
+          Cadangkan Data (.JSON)
         </button>
         <button class="btn-ghost-sm" id="btnRestoreBackup" style="display:none;" title="Pulihkan Snapshot Backup JSON (Khusus CPMD Admin)">
           <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><line x1="128" y1="32" x2="128" y2="144"/><polyline points="88 72 128 32 168 72"/><polyline points="216 144 216 208 40 208 40 144"/></svg>
-          Restore Backup (.JSON)
+          Pulihkan Cadangan (.JSON)
         </button>
         <input type="file" id="restoreBackupFileInput" accept=".json,application/json" hidden />
       </div>
@@ -159,7 +159,7 @@
             <svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><line x1="40" y1="64" x2="216" y2="64"/><line x1="40" y1="128" x2="216" y2="128"/><line x1="40" y1="192" x2="216" y2="192"/></svg>
           </button>
           <div class="topbar-title-group">
-            <h2 class="page-heading" id="pageHeading">Dashboard Kinerja</h2>
+            <h2 class="page-heading" id="pageHeading">Dasbor Kinerja</h2>
             <p class="page-subheading" id="pageSubheading">
               Pantauan Capaian KPI — PT Global Service Indonesia (GSI)
             </p>
@@ -452,7 +452,7 @@
               </select>
               <button type="button" class="btn-secondary" id="btnExportPicaExcel" title="Ekspor Rekap KPI & Monitoring PICA ke Excel (.xlsx)">
                 <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><line x1="128" y1="144" x2="128" y2="32"/><polyline points="216 144 216 208 40 208 40 144"/><polyline points="168 104 128 144 88 104"/></svg>
-                Export .XLSX
+                Ekspor .XLSX
               </button>
               <button type="button" class="btn-secondary" id="btnPrintPicaReport" title="Cetak Laporan Monitoring PICA (A4 Landscape)">
                 <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><polyline points="64 80 64 40 192 40 192 80"/><rect x="64" y="152" width="128" height="68"/><path d="M64,176H28a8,8,0,0,1-8-8V96c0-8.84,7.76-16,17.33-16H218.67C228.24,80,236,87.16,236,96v72a8,8,0,0,1-8,8H192"/><circle cx="188" cy="116" r="10"/></svg>
@@ -538,14 +538,14 @@
             <select id="inputDeptSelect" class="select-control"></select>
             <div class="excel-import-toolbar">
               <button type="button" class="btn-secondary" id="btnDownloadExcelTemplate"
-                title="Unduh Template Excel (.xlsx) untuk periode &amp; divisi aktif">
+                title="Unduh Templat Excel (.xlsx) untuk periode &amp; divisi aktif">
                 <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><line x1="128" y1="144" x2="128" y2="32"/><polyline points="216 144 216 208 40 208 40 144"/><polyline points="168 104 128 144 88 104"/></svg>
-                Template .XLSX
+                Templat .XLSX
               </button>
               <button type="button" class="btn-primary" id="btnOpenExcelImportModal"
-                title="Unggah Excel (.xlsx) dengan Validasi Dry-Run sebelum masuk ke PostgreSQL">
+                title="Unggah Excel (.xlsx) dengan Uji Validasi sebelum disimpan ke server">
                 <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><line x1="128" y1="32" x2="128" y2="144"/><polyline points="88 72 128 32 168 72"/><polyline points="216 144 216 208 40 208 40 144"/></svg>
-                Import Excel (.XLSX)
+                Impor Excel (.XLSX)
               </button>
             </div>
           </div>
@@ -557,7 +557,7 @@
             <span id="unsavedBatchText">0 KPI memiliki perubahan belum disimpan</span>
           </div>
           <div class="unsaved-batch-actions">
-            <button type="button" class="btn-secondary" id="btnSaveAllDirtyDraft">Simpan Draft Semua</button>
+            <button type="button" class="btn-secondary" id="btnSaveAllDirtyDraft">Simpan Semua Draf</button>
             <button type="button" class="btn-primary" id="btnSaveAllDirty">Simpan Semua Perubahan</button>
           </div>
         </div>
@@ -600,7 +600,7 @@
           <div class="card-header">
             <div>
               <h3><svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M144,216V40a8,8,0,0,0-8-8H40a8,8,0,0,0-8,8V216"/><path d="M224,216V104a8,8,0,0,0-8-8H144"/><line x1="16" y1="216" x2="240" y2="216"/><line x1="64" y1="72" x2="80" y2="72"/><line x1="96" y1="72" x2="112" y2="72"/><line x1="64" y1="112" x2="80" y2="112"/><line x1="96" y1="112" x2="112" y2="112"/><line x1="64" y1="152" x2="80" y2="152"/><line x1="96" y1="152" x2="112" y2="152"/><line x1="176" y1="136" x2="192" y2="136"/><line x1="176" y1="176" x2="192" y2="176"/></svg> Daftar Divisi PT GSI</h3>
-              <p>Perubahan nama atau kode divisi langsung menyesuaikan tampilan Dashboard, Peta Capaian, dan Daftar KPI</p>
+              <p>Perubahan nama atau kode divisi langsung menyesuaikan tampilan Dasbor, Peta Capaian, dan Daftar KPI</p>
             </div>
             <button type="button" class="btn-primary" id="btnOpenNewDeptModal">
               <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><line x1="40" y1="128" x2="216" y2="128"/><line x1="128" y1="40" x2="128" y2="216"/></svg>
@@ -636,7 +636,7 @@
           <div class="card-header">
             <div>
               <h3><svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><circle cx="108" cy="96" r="44"/><path d="M32,208a76,76,0,0,1,152,0"/><line x1="184" y1="128" x2="232" y2="128"/><line x1="208" y1="104" x2="208" y2="152"/></svg> Kelola Akun Pengguna</h3>
-              <p>Tambah akun Kepala Divisi, Direksi, atau Admin CPMD, atur divisi, dan reset kata sandi bila diperlukan.</p>
+              <p>Tambah akun Kepala Divisi, Direksi, atau Admin CPMD, atur divisi, dan atur ulang kata sandi bila diperlukan.</p>
             </div>
           </div>
           <form id="formCreateUser" class="admin-user-form">
@@ -659,7 +659,7 @@
           <div class="card-header">
             <div>
               <h3><svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><circle cx="128" cy="128" r="96"/><polyline points="128 72 128 128 168 152"/></svg> Audit Log Aktivitas Sistem</h3>
-              <p>Rekam jejak perubahan KPI, status PICA, manajemen pengguna, dan pemulihan backup.</p>
+              <p>Rekam jejak perubahan KPI, status PICA, pengelolaan pengguna, dan pemulihan cadangan.</p>
             </div>
             <button type="button" class="btn-secondary" id="btnRefreshAuditLogs">Muat Ulang Log</button>
           </div>
@@ -1101,7 +1101,7 @@
               <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><ellipse cx="128" cy="80" rx="88" ry="48"/><path d="M40,80v48c0,26.51,39.4,48,88,48s88-21.49,88-48V80"/><path d="M40,128v48c0,26.51,39.4,48,88,48s88-21.49,88-48V128"/></svg>
               <strong>Preferensi &amp; Data</strong>
             </span>
-            <small>Default mode &amp; auto-backup</small>
+            <small>Mode bawaan &amp; cadangan otomatis</small>
           </button>
           <button type="button" class="settings-branch-btn" data-branch="about">
             <span class="branch-btn-head">
@@ -1154,7 +1154,7 @@
                 </button>
                 <button type="button" class="btn-secondary" id="btnResetAvatar" style="display:none;">
                   <svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><polyline points="79.8 99.7 31.8 99.7 31.8 51.7"/><path d="M65.8,190.2a88,88,0,1,0,0-124.4L31.8,99.7"/></svg>
-                  Reset ke Inisial
+                  Kembalikan ke Inisial
                 </button>
               </div>
             </div>
@@ -1387,7 +1387,7 @@
                 </select>
               </div>
               <div class="form-group">
-                <label for="prefDefaultMode">Mode Perhitungan Default Saat Membuka Dashboard</label>
+                <label for="prefDefaultMode">Mode Perhitungan Bawaan Saat Membuka Dasbor</label>
                 <select id="prefDefaultMode" class="select-control">
                   <option value="MONTHLY">Bulan Berjalan (Monthly)</option>
                   <option value="YTD">Akumulasi Year-to-Date (YTD)</option>
@@ -1404,14 +1404,14 @@
             </div>
 
             <div class="settings-section-block" style="padding-top:16px;border-top:1px solid rgba(15,23,42,0.08);">
-              <h3 class="settings-subheading">Pencadangan Offline &amp; Sinkronisasi</h3>
+              <h3 class="settings-subheading">Pencadangan Luring &amp; Sinkronisasi</h3>
               <p style="font-size:13px;color:var(--text-body);margin:0 0 12px;">
-                Snapshot dashboard dan antrean perubahan offline disimpan otomatis per akun di browser Anda.
+                Salinan dasbor dan antrean perubahan luring disimpan otomatis per akun di peramban Anda.
               </p>
               <div style="display:flex;gap:10px;flex-wrap:wrap;">
                 <button type="button" class="btn-secondary" id="btnSettingsSyncOffline">
                   <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><polyline points="176 104 224 104 224 56"/><path d="M188.4,188.4A88,88,0,0,1,65.77,188.4"/><polyline points="80 152 32 152 32 200"/><path d="M67.6,67.6A88,88,0,0,1,190.23,67.6L224,104"/><line x1="32" y1="152" x2="67.6" y2="188.4"/></svg>
-                  Sinkronkan Antrean Offline
+                  Sinkronkan Antrean Luring
                 </button>
                 <button type="button" class="btn-secondary" id="btnSettingsDownloadSnapshot">
                   <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><line x1="128" y1="144" x2="128" y2="32"/><polyline points="216 144 216 208 40 208 40 144"/><polyline points="168 104 128 144 88 104"/></svg>
@@ -1502,13 +1502,13 @@
     <div class="kpi-modal-drawer crud-modal-dialog crud-modal-wide" style="max-width:1040px;">
       <div class="kpi-modal-header">
         <div class="kpi-modal-title-group">
-          <div class="kpi-modal-eyebrow">Smart Excel Import (.xlsx) &bull; Dry-Run Validation</div>
+          <div class="kpi-modal-eyebrow">Impor Excel Pintar (.xlsx) &bull; Uji Validasi</div>
           <h2 class="kpi-modal-title" id="excelImportModalTitle">
             <svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M32,56H224V192a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V56Z"/><line x1="32" y1="104" x2="224" y2="104"/><line x1="32" y1="152" x2="224" y2="152"/><line x1="88" y1="104" x2="88" y2="200"/></svg>
-            Impor Excel KPI dengan Validasi Dry-Run
+            Impor Excel KPI dengan Uji Validasi
           </h2>
           <div class="kpi-modal-subtitle" id="excelImportPeriodSubtitle">
-            Cek tipe data, kesesuaian polaritas, &amp; gerbang mitigasi &lt; 85% sebelum masuk ke PostgreSQL
+            Periksa tipe data, kesesuaian polaritas, &amp; syarat catatan perbaikan &lt; 85% sebelum disimpan ke server
           </div>
         </div>
         <div class="kpi-modal-actions">
