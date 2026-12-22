@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id" data-type="software" data-radius="soft" data-buttons="solid">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,6 +14,7 @@
       font-weight: 300 900;
       font-style: normal;
     }
+
     @font-face {
       font-family: 'Figtree';
       src: url('../public/fonts/Figtree-Italic-VariableFont_wght.ttf') format('truetype');
@@ -86,7 +88,10 @@
     }
 
     /* Typography Hierarchy */
-    h1, h2, h3, h4 {
+    h1,
+    h2,
+    h3,
+    h4 {
       font-family: var(--font-title);
       color: var(--ink-1);
       letter-spacing: -0.015em;
@@ -100,7 +105,8 @@
       color: var(--ink-2);
     }
 
-    code, kbd {
+    code,
+    kbd {
       font-family: var(--font-code);
       font-size: 8.8pt;
       font-weight: 600;
@@ -410,28 +416,40 @@
       border-color: var(--primary-border);
       border-left-color: var(--primary);
     }
-    .callout-note .callout-head { color: #005A94; }
+
+    .callout-note .callout-head {
+      color: #005A94;
+    }
 
     .callout-warning {
       background: var(--warning-soft);
       border-color: var(--warning-border);
       border-left-color: var(--warning);
     }
-    .callout-warning .callout-head { color: var(--warning-ink); }
+
+    .callout-warning .callout-head {
+      color: var(--warning-ink);
+    }
 
     .callout-danger {
       background: var(--danger-soft);
       border-color: var(--danger-border);
       border-left-color: var(--danger);
     }
-    .callout-danger .callout-head { color: var(--danger-ink); }
+
+    .callout-danger .callout-head {
+      color: var(--danger-ink);
+    }
 
     .callout-tip {
       background: var(--success-soft);
       border-color: var(--success-border);
       border-left-color: var(--success);
     }
-    .callout-tip .callout-head { color: var(--success-ink); }
+
+    .callout-tip .callout-head {
+      color: var(--success-ink);
+    }
 
     /* Screenshot Frame (No caption under image per taste-skill rule 1; header bar on top of app frame) */
     .manual-figure {
@@ -522,11 +540,35 @@
       white-space: nowrap;
     }
 
-    .pill-green { background: #DCFCE7; color: #065F46; border: 1px solid #86EFAC; }
-    .pill-yellow { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
-    .pill-red { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
-    .pill-blue { background: #EFF6FF; color: #007BC8; border: 1px solid #BFDBFE; }
-    .pill-dark { background: #0A0A0A; color: #FFFFFF; border: 1px solid #334155; }
+    .pill-green {
+      background: #DCFCE7;
+      color: #065F46;
+      border: 1px solid #86EFAC;
+    }
+
+    .pill-yellow {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FDE68A;
+    }
+
+    .pill-red {
+      background: #FEE2E2;
+      color: #991B1B;
+      border: 1px solid #FECACA;
+    }
+
+    .pill-blue {
+      background: #EFF6FF;
+      color: #007BC8;
+      border: 1px solid #BFDBFE;
+    }
+
+    .pill-dark {
+      background: #0A0A0A;
+      color: #FFFFFF;
+      border: 1px solid #334155;
+    }
 
     /* Feature Grid 2-Col */
     .feature-grid-2 {
@@ -572,6 +614,7 @@
     }
   </style>
 </head>
+
 <body>
   <main class="manual-wrap">
     <!-- COVER SHEET -->
@@ -587,9 +630,12 @@
 
       <h1 class="cover-title">Buku Panduan Pengguna (User Manual Book) &mdash; RAHMA</h1>
       <p class="cover-subtitle">
-        <em>Real-time Analytical Hub for Management &amp; Accountability</em> &mdash; Panduan lengkap penggunaan RAHMA untuk
-        PT Global Service Indonesia (GSI), mencakup Halaman Depan, Login, Dasbor Eksekutif, Input KPI &amp; Gerbang Mitigasi PICA,
-        Smart Excel (<code>.xlsx</code>), CPMD Hub, Pengaturan Akun &amp; OTP 6-Digit, Mode Malam, serta Cetak PDF A4 Landscape.
+        <em>Real-time Analytical Hub for Management &amp; Accountability</em> &mdash; Panduan lengkap penggunaan RAHMA
+        untuk
+        PT Global Service Indonesia (GSI), mencakup Halaman Depan, Login, Dasbor Eksekutif, Input KPI &amp; Gerbang
+        Mitigasi PICA,
+        Smart Excel (<code>.xlsx</code>), CPMD Hub, Pengaturan Akun &amp; OTP 6-Digit, Mode Malam, serta Cetak PDF A4
+        Landscape.
       </p>
 
       <div class="cover-meta-grid">
@@ -660,14 +706,16 @@
       </div>
 
       <p>
-        Buka peramban dan akses alamat server produksi RAHMA yang disediakan tim IT/CPMD (misalnya <code>https://rahma.gsi.co.id</code>
-        atau <code>http://&lt;alamat-server&gt;:3456</code>). Halaman depan dirancang untuk menjelaskan manfaat utama RAHMA secara ringkas
+        Buka peramban dan akses alamat produksi RAHMA di <code>https://rahma-kpi.vercel.app</code>
+        (atau alamat server internal yang disediakan tim IT/CPMD). Halaman depan dirancang untuk menjelaskan manfaat
+        utama RAHMA secara ringkas
         dan menyediakan simulator interaktif sebelum Anda masuk ke aplikasi.
       </p>
 
       <figure class="manual-figure">
         <div class="figure-bar">
-          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
+          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span
+              class="figure-dot"></span></span>
           <span>TANGKAPAN LAYAR 01 &mdash; HALAMAN DEPAN RAHMA (HERO)</span>
           <span>/</span>
         </div>
@@ -681,8 +729,10 @@
           <div class="step-content">
             <h4>Navigasi Utama (Platform, Alur Kerja, FAQ)</h4>
             <p>
-              <strong>Platform</strong> menampilkan ringkasan fitur pemantauan kinerja, gerbang mitigasi <code>&lt; 85%</code>, dan tata kelola tim.
-              <strong>Alur Kerja</strong> menjelaskan 3 langkah dari pengaturan target hingga rapat Direksi, sedangkan <strong>FAQ</strong> berisi daftar pertanyaan yang sering diajukan.
+              <strong>Platform</strong> menampilkan ringkasan fitur pemantauan kinerja, gerbang mitigasi
+              <code>&lt; 85%</code>, dan tata kelola tim.
+              <strong>Alur Kerja</strong> menjelaskan 3 langkah dari pengaturan target hingga rapat Direksi, sedangkan
+              <strong>FAQ</strong> berisi daftar pertanyaan yang sering diajukan.
             </p>
           </div>
         </div>
@@ -691,33 +741,40 @@
           <div class="step-content">
             <h4>Mode Malam / Mode Terang &amp; Akses Aplikasi</h4>
             <p>
-              Gunakan tombol <strong>Mode Malam / Mode Terang</strong> di kanan atas untuk menyesuaikan kenyamanan tampilan di siang atau malam hari.
-              Klik <strong>Coba Demo</strong> atau <strong>Masuk Aplikasi</strong> untuk menuju halaman login (<code>/login.html</code> atau <code>/app</code>).
+              Gunakan tombol <strong>Mode Malam / Mode Terang</strong> di kanan atas untuk menyesuaikan kenyamanan
+              tampilan di siang atau malam hari.
+              Klik <strong>Coba Demo</strong> atau <strong>Masuk Aplikasi</strong> untuk menuju halaman login
+              (<code>/login.html</code> atau <code>/app</code>).
             </p>
           </div>
         </div>
       </div>
 
       <h3>1.2 Simulator Interaktif pada Bagian Platform</h3>
-      <p>Pada bagian <strong>Platform</strong>, Anda dapat mencoba langsung tiga simulasi interaktif tanpa harus login terlebih dahulu:</p>
+      <p>Pada bagian <strong>Platform</strong>, Anda dapat mencoba langsung tiga simulasi interaktif tanpa harus login
+        terlebih dahulu:</p>
       <div class="feature-grid-2">
         <div class="feature-card">
           <h4>1. Grafik Kinerja &amp; Akumulasi Otomatis</h4>
-          <p>Klik tombol <strong>Bulan Ini / YTD</strong> atau pilih divisi untuk melihat reaksi jarum speedometer secara langsung.</p>
+          <p>Klik tombol <strong>Bulan Ini / YTD</strong> atau pilih divisi untuk melihat reaksi jarum speedometer
+            secara langsung.</p>
         </div>
         <div class="feature-card">
           <h4>2. Pengingat Solusi Saat Target Turun</h4>
-          <p>Geser penggeser nilai <strong>Realisasi</strong> ke bawah <code>85%</code> untuk melihat bagaimana gerbang wajib isi solusi aktif otomatis.</p>
+          <p>Geser penggeser nilai <strong>Realisasi</strong> ke bawah <code>85%</code> untuk melihat bagaimana gerbang
+            wajib isi solusi aktif otomatis.</p>
         </div>
         <div class="feature-card">
           <h4>3. Hak Akses Aman &amp; Simpan Luring</h4>
-          <p>Ubah peran (<strong>CPMD / Leader / BOD</strong>) atau status <strong>Daring / Luring</strong> untuk melihat perbedaan hak akses.</p>
+          <p>Ubah peran (<strong>CPMD / Leader / BOD</strong>) atau status <strong>Daring / Luring</strong> untuk
+            melihat perbedaan hak akses.</p>
         </div>
       </div>
 
       <figure class="manual-figure">
         <div class="figure-bar">
-          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
+          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span
+              class="figure-dot"></span></span>
           <span>TANGKAPAN LAYAR 02 &mdash; SIMULATOR FITUR PLATFORM RAHMA</span>
           <span>/#platform</span>
         </div>
@@ -735,12 +792,14 @@
       </div>
 
       <p>
-        Saat mengakses <code>/app</code> untuk pertama kali (atau melalui tombol <strong>Masuk Aplikasi</strong>), Anda akan diarahkan ke halaman Login (<code>/login.html</code>).
+        Saat mengakses <code>/app</code> untuk pertama kali (atau melalui tombol <strong>Masuk Aplikasi</strong>), Anda
+        akan diarahkan ke halaman Login (<code>/login.html</code>).
       </p>
 
       <figure class="manual-figure">
         <div class="figure-bar">
-          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
+          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span
+              class="figure-dot"></span></span>
           <span>TANGKAPAN LAYAR 03 &mdash; HALAMAN LOGIN RAHMA</span>
           <span>/login.html</span>
         </div>
@@ -753,7 +812,9 @@
           <div class="step-num-badge primary">01</div>
           <div class="step-content">
             <h4>Login Resmi Menggunakan Akun Korporat</h4>
-            <p>Masukkan <strong>Email Korporat</strong> (<code>@gsi.co.id</code>) dan <strong>Kata Sandi</strong> yang telah didaftarkan oleh <strong>CPMD Admin</strong>, lalu klik tombol <strong>Masuk ke Workspace</strong>.</p>
+            <p>Masukkan <strong>Email Korporat</strong> (<code>@gsi.co.id</code>) dan <strong>Kata Sandi</strong> yang
+              telah didaftarkan oleh <strong>CPMD Admin</strong>, lalu klik tombol <strong>Masuk ke Workspace</strong>.
+            </p>
           </div>
         </div>
         <div class="step-block">
@@ -761,9 +822,12 @@
           <div class="step-content">
             <h4>Pembatasan Lingkungan Produksi</h4>
             <p>
-              Pada mode produksi (<code>NODE_ENV=production</code>), fitur <strong>Pendaftaran Mandiri</strong> (<code>RAHMA_ALLOW_PUBLIC_SIGNUP=false</code>)
-              dan tombol <strong>Masuk Cepat Akun Demo</strong> (<code>RAHMA_HIDE_DEMO_LOGIN=true</code>) dinonaktifkan demi keamanan data perusahaan.
-              Hubungi <strong>CPMD Admin</strong> untuk pembuatan/reset akun, lalu segera ubah kata sandi awal melalui menu <strong>Pengaturan Akun &rarr; Keamanan &amp; OTP</strong>.
+              Pada mode produksi (<code>NODE_ENV=production</code>), fitur <strong>Pendaftaran Mandiri</strong>
+              (<code>RAHMA_ALLOW_PUBLIC_SIGNUP=false</code>)
+              dan tombol <strong>Masuk Cepat Akun Demo</strong> (<code>RAHMA_HIDE_DEMO_LOGIN=true</code>) dinonaktifkan
+              demi keamanan data perusahaan.
+              Hubungi <strong>CPMD Admin</strong> untuk pembuatan/reset akun, lalu segera ubah kata sandi awal melalui
+              menu <strong>Pengaturan Akun &rarr; Keamanan &amp; OTP</strong>.
             </p>
           </div>
         </div>
@@ -772,8 +836,10 @@
       <div class="callout callout-note">
         <div class="callout-head">Catatan Keamanan Akses Peran</div>
         <p>
-          Jika Anda login menggunakan akun <strong>Division Leader</strong>, sistem secara otomatis mengisolasi akses sehingga Anda tidak dapat melihat atau mengubah data input milik divisi lain.
-          Akun <strong>Executive BOD</strong> memiliki akses <em>Read-Only</em> ke seluruh dasbor dan laporan PDF Direksi.
+          Jika Anda login menggunakan akun <strong>Division Leader</strong>, sistem secara otomatis mengisolasi akses
+          sehingga Anda tidak dapat melihat atau mengubah data input milik divisi lain.
+          Akun <strong>Executive BOD</strong> memiliki akses <em>Read-Only</em> ke seluruh dasbor dan laporan PDF
+          Direksi.
         </p>
       </div>
     </section>
@@ -788,13 +854,16 @@
       </div>
 
       <p>
-        Setelah berhasil login, Anda akan langsung masuk ke tab <strong>Dasbor Eksekutif</strong>. Pada <strong>Fase 1</strong>, dasbor menampilkan
-        3 divisi aktif: <strong>DS (Digital Solution)</strong>, <strong>PS (Process Solution)</strong>, dan <strong>MS (Manpower Solution)</strong>.
+        Setelah berhasil login, Anda akan langsung masuk ke tab <strong>Dasbor Eksekutif</strong>. Pada <strong>Fase
+          1</strong>, dasbor menampilkan
+        3 divisi aktif: <strong>DS (Digital Solution)</strong>, <strong>PS (Process Solution)</strong>, dan <strong>MS
+          (Manpower Solution)</strong>.
       </p>
 
       <figure class="manual-figure">
         <div class="figure-bar">
-          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
+          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span
+              class="figure-dot"></span></span>
           <span>TANGKAPAN LAYAR 04 &mdash; EXECUTIVE PERFORMANCE DASHBOARD (MODE TERANG)</span>
           <span>/app</span>
         </div>
@@ -813,8 +882,10 @@
           <tr>
             <td><strong>Bilah Kontrol Atas (Topbar)</strong></td>
             <td>
-              <strong>Periode Bulan</strong> (<code>Januari</code> s/d <code>Desember</code>), <strong>Bulan Ini | YTD</strong> (capaian bulanan vs akumulasi tahunan),
-              <strong>Fokus Merah</strong> (menyaring indikator <code>&lt; 85%</code>), <strong>PDF Eksekutif</strong> (cetak A4 Landscape), <strong>Mode Malam</strong>, dan <strong>Panduan</strong>.
+              <strong>Periode Bulan</strong> (<code>Januari</code> s/d <code>Desember</code>), <strong>Bulan Ini |
+                YTD</strong> (capaian bulanan vs akumulasi tahunan),
+              <strong>Fokus Merah</strong> (menyaring indikator <code>&lt; 85%</code>), <strong>PDF Eksekutif</strong>
+              (cetak A4 Landscape), <strong>Mode Malam</strong>, dan <strong>Panduan</strong>.
             </td>
           </tr>
           <tr>
@@ -829,7 +900,9 @@
           <tr>
             <td><strong>Distribusi Traffic Light &amp; Kartu Mini Divisi</strong></td>
             <td>
-              Menampilkan jumlah indikator <strong>On Track (Hijau)</strong>, <strong>Warning (Oranye)</strong>, dan <strong>Critical (Merah)</strong> beserta ringkasan performa setiap divisi (<code>DS</code>, <code>MS</code>, <code>PS</code>).
+              Menampilkan jumlah indikator <strong>On Track (Hijau)</strong>, <strong>Warning (Oranye)</strong>, dan
+              <strong>Critical (Merah)</strong> beserta ringkasan performa setiap divisi (<code>DS</code>,
+              <code>MS</code>, <code>PS</code>).
               Klik tombol <strong>Detail</strong> pada kartu divisi untuk membuka rincian KPI divisi tersebut.
             </td>
           </tr>
@@ -838,7 +911,8 @@
 
       <figure class="manual-figure">
         <div class="figure-bar">
-          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
+          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span
+              class="figure-dot"></span></span>
           <span>TANGKAPAN LAYAR 05 &mdash; EXECUTIVE PERFORMANCE DASHBOARD (MODE MALAM)</span>
           <span>/app (Dark Mode)</span>
         </div>
@@ -851,7 +925,8 @@
           <div class="step-num-badge primary">01</div>
           <div class="step-content">
             <h4>Pilih KPI dari Heatmap 12 Bulan</h4>
-            <p>Gulir ke bagian <strong>Heatmap 12 Bulan</strong> atau daftar indikator di bagian bawah dasbor, lalu klik salah satu baris KPI atau tombol <strong>Lihat Rincian</strong>.</p>
+            <p>Gulir ke bagian <strong>Heatmap 12 Bulan</strong> atau daftar indikator di bagian bawah dasbor, lalu klik
+              salah satu baris KPI atau tombol <strong>Lihat Rincian</strong>.</p>
           </div>
         </div>
         <div class="step-block">
@@ -859,8 +934,10 @@
           <div class="step-content">
             <h4>Tinjau Tren 12 Bulan &amp; Dokumen PICA</h4>
             <p>
-              Panel laci rincian menampilkan ringkasan capaian bulan berjalan, skor terbobot, akumulasi <strong>YTD</strong>,
-              <strong>Grafik Tren 12 Bulan</strong> beserta tabel Target, Actual, Capaian (<code>%</code>), dan Skor Terbobot Jan&ndash;Des, serta <strong>Dokumen Mitigasi PICA</strong> (jika berstatus Merah).
+              Panel laci rincian menampilkan ringkasan capaian bulan berjalan, skor terbobot, akumulasi
+              <strong>YTD</strong>,
+              <strong>Grafik Tren 12 Bulan</strong> beserta tabel Target, Actual, Capaian (<code>%</code>), dan Skor
+              Terbobot Jan&ndash;Des, serta <strong>Dokumen Mitigasi PICA</strong> (jika berstatus Merah).
             </p>
           </div>
         </div>
@@ -868,7 +945,8 @@
 
       <figure class="manual-figure">
         <div class="figure-bar">
-          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
+          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span
+              class="figure-dot"></span></span>
           <span>TANGKAPAN LAYAR 06 &mdash; LACI RINCIAN KPI 12 BULAN</span>
           <span>Detail Drawer</span>
         </div>
@@ -880,9 +958,12 @@
         <div class="callout-head">Panduan Pengaturan Dialog Cetak Peramban</div>
         <p>
           1) Pilih <strong>Periode Bulan</strong> dan mode <strong>Bulan Ini / YTD</strong>.
-          2) Klik tombol biru <strong>PDF Eksekutif</strong> di bilah atas (atau <strong>Cetak PICA (A4)</strong> / <strong>Cetak Laporan Divisi</strong>).
-          3) Pastikan <em>Layout</em> = <strong>Landscape</strong>, <em>Paper Size</em> = <strong>A4</strong>, dan aktifkan opsi <strong>Background graphics</strong> agar warna status tercetak jelas.
-          Setiap bagian besar (Speedometer, Grafik Perbandingan, Heatmap, &amp; Monitoring PICA) otomatis berpindah halaman secara utuh tanpa terpotong.
+          2) Klik tombol biru <strong>PDF Eksekutif</strong> di bilah atas (atau <strong>Cetak PICA (A4)</strong> /
+          <strong>Cetak Laporan Divisi</strong>).
+          3) Pastikan <em>Layout</em> = <strong>Landscape</strong>, <em>Paper Size</em> = <strong>A4</strong>, dan
+          aktifkan opsi <strong>Background graphics</strong> agar warna status tercetak jelas.
+          Setiap bagian besar (Speedometer, Grafik Perbandingan, Heatmap, &amp; Monitoring PICA) otomatis berpindah
+          halaman secara utuh tanpa terpotong.
         </p>
       </div>
     </section>
@@ -900,7 +981,8 @@
 
       <figure class="manual-figure">
         <div class="figure-bar">
-          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
+          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span
+              class="figure-dot"></span></span>
           <span>TANGKAPAN LAYAR 07 &mdash; HALAMAN INPUT KPI &amp; MITIGASI</span>
           <span>Tab: Input Capaian KPI</span>
         </div>
@@ -914,8 +996,10 @@
           <div class="step-content">
             <h4>Pilih Departemen &amp; Isi Kolom Actual</h4>
             <p>
-              Pilih filter departemen di kanan atas (khusus <code>CPMD_ADMIN</code>; <code>DIV_LEADER</code> otomatis terkunci pada divisinya sendiri).
-              Ketik angka realisasi pada kolom <strong>Actual</strong> dan gunakan <code>Tab</code> atau <code>Enter</code> untuk berpindah baris dengan cepat.
+              Pilih filter departemen di kanan atas (khusus <code>CPMD_ADMIN</code>; <code>DIV_LEADER</code> otomatis
+              terkunci pada divisinya sendiri).
+              Ketik angka realisasi pada kolom <strong>Actual</strong> dan gunakan <code>Tab</code> atau
+              <code>Enter</code> untuk berpindah baris dengan cepat.
             </p>
           </div>
         </div>
@@ -924,8 +1008,10 @@
           <div class="step-content">
             <h4>Kalkulasi Otomatis &amp; Simpan Draft / Final</h4>
             <p>
-              Sistem menghitung <strong>Capaian (%)</strong>, <strong>Skor Terbobot</strong>, dan status warna (<strong>GREEN / YELLOW / RED</strong>) otomatis.
-              Klik <strong>Simpan Draft</strong> jika angka masih sementara, atau <strong>Simpan Data</strong> untuk mengunci sebagai laporan final.
+              Sistem menghitung <strong>Capaian (%)</strong>, <strong>Skor Terbobot</strong>, dan status warna
+              (<strong>GREEN / YELLOW / RED</strong>) otomatis.
+              Klik <strong>Simpan Draft</strong> jika angka masih sementara, atau <strong>Simpan Data</strong> untuk
+              mengunci sebagai laporan final.
             </p>
           </div>
         </div>
@@ -935,9 +1021,13 @@
       <div class="callout callout-danger">
         <div class="callout-head">Blokir Simpan Otomatis Saat Capaian &lt; 85% (Zona MERAH)</div>
         <p>
-          Jika angka <strong>Actual</strong> menghasilkan capaian di bawah <strong>85%</strong>, panel <strong>Gerbang Logika Mitigasi Wajib Isi</strong> terbuka otomatis.
-          Anda tidak dapat menekan <strong>Simpan Data (Final)</strong> sebelum melengkapi <strong>1. Problem Identification</strong> (dapat dibantu <em>Quick-Tag Akar Masalah</em>),
-          <strong>2. Corrective Action</strong>, <strong>3. Need Support</strong>, serta <strong>Kode PICA, PIC Tindak Lanjut, Due Date, &amp; Status Tiket</strong> (<code>Open</code> / <code>In Progress</code> / <code>Closed</code>).
+          Jika angka <strong>Actual</strong> menghasilkan capaian di bawah <strong>85%</strong>, panel <strong>Gerbang
+            Logika Mitigasi Wajib Isi</strong> terbuka otomatis.
+          Anda tidak dapat menekan <strong>Simpan Data (Final)</strong> sebelum melengkapi <strong>1. Problem
+            Identification</strong> (dapat dibantu <em>Quick-Tag Akar Masalah</em>),
+          <strong>2. Corrective Action</strong>, <strong>3. Need Support</strong>, serta <strong>Kode PICA, PIC Tindak
+            Lanjut, Due Date, &amp; Status Tiket</strong> (<code>Open</code> / <code>In Progress</code> /
+          <code>Closed</code>).
           Setelah lengkap dan disimpan, tiket otomatis masuk ke tabel <strong>Laporan Monitoring Progres PICA</strong>.
         </p>
       </div>
@@ -948,14 +1038,18 @@
           <div class="step-num-badge primary">01</div>
           <div class="step-content">
             <h4>Unduh Templat &amp; Isi Data di Excel</h4>
-            <p>Klik <strong>Templat .XLSX</strong> pada banner atas tab <em>Input Capaian KPI</em>, lalu isi kolom <strong>Actual</strong> (dan kolom mitigasi jika capaian <code>&lt; 85%</code>) tanpa mengubah kode KPI.</p>
+            <p>Klik <strong>Templat .XLSX</strong> pada banner atas tab <em>Input Capaian KPI</em>, lalu isi kolom
+              <strong>Actual</strong> (dan kolom mitigasi jika capaian <code>&lt; 85%</code>) tanpa mengubah kode KPI.
+            </p>
           </div>
         </div>
         <div class="step-block">
           <div class="step-num-badge">02</div>
           <div class="step-content">
             <h4>Dry-Run Validation &amp; Commit Import</h4>
-            <p>Klik <strong>Impor Excel (.XLSX)</strong> dan pilih file Anda. Sistem menjalankan <strong>Dry-Run Validation</strong> terlebih dahulu; jika seluruh baris valid, klik <strong>Terapkan / Commit Import</strong> untuk menyimpan ke PostgreSQL.</p>
+            <p>Klik <strong>Impor Excel (.XLSX)</strong> dan pilih file Anda. Sistem menjalankan <strong>Dry-Run
+                Validation</strong> terlebih dahulu; jika seluruh baris valid, klik <strong>Terapkan / Commit
+                Import</strong> untuk menyimpan ke PostgreSQL.</p>
           </div>
         </div>
       </div>
@@ -974,7 +1068,8 @@
 
       <figure class="manual-figure">
         <div class="figure-bar">
-          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
+          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span
+              class="figure-dot"></span></span>
           <span>TANGKAPAN LAYAR 08 &mdash; CPMD HUB &amp; KAMUS KPI</span>
           <span>Tab: CPMD Hub</span>
         </div>
@@ -983,8 +1078,10 @@
 
       <h3>5.1 Memantau Kepatuhan Lapor &amp; Pengingat 1-Klik</h3>
       <p>
-        Bagian <strong>CPMD Submission Tracker</strong> menampilkan status setiap divisi (<code>SUBMITTED FINAL</code> atau <code>MASIH DRAFT</code>) beserta kelengkapan jumlah KPI.
-        Klik <strong>1-Click Salin Pengingat (WhatsApp/Email)</strong> untuk menyalin pesan pengingat otomatis yang sudah mencantumkan daftar divisi yang belum final, lalu tempelkan ke grup WhatsApp atau email.
+        Bagian <strong>CPMD Submission Tracker</strong> menampilkan status setiap divisi (<code>SUBMITTED FINAL</code>
+        atau <code>MASIH DRAFT</code>) beserta kelengkapan jumlah KPI.
+        Klik <strong>1-Click Salin Pengingat (WhatsApp/Email)</strong> untuk menyalin pesan pengingat otomatis yang
+        sudah mencantumkan daftar divisi yang belum final, lalu tempelkan ke grup WhatsApp atau email.
       </p>
 
       <h3>5.2 Mengelola Departemen, Kamus KPI, &amp; Validasi Bobot 100%</h3>
@@ -998,27 +1095,35 @@
         <tbody>
           <tr>
             <td><strong>Tambah / Ubah Departemen</strong></td>
-            <td>Klik <strong>+ Tambah Departemen</strong> atau <strong>Ubah</strong> pada baris departemen di tabel <em>Daftar Departemen Terdaftar</em>.</td>
+            <td>Klik <strong>+ Tambah Departemen</strong> atau <strong>Ubah</strong> pada baris departemen di tabel
+              <em>Daftar Departemen Terdaftar</em>.</td>
           </tr>
           <tr>
             <td><strong>Tambah / Ubah KPI</strong></td>
-            <td>Di bagian Kamus KPI, klik <strong>+ Tambah KPI</strong> untuk menentukan kode, judul, polaritas (<code>MAXIMIZE</code> / <code>MINIMIZE</code>), bobot (<code>%</code>), metode YTD (<code>SUM</code> / <code>AVG</code> / <code>LAST_VALUE</code>), target dasar, batas skor (<code>120%</code>), dan label warna.</td>
+            <td>Di bagian Kamus KPI, klik <strong>+ Tambah KPI</strong> untuk menentukan kode, judul, polaritas
+              (<code>MAXIMIZE</code> / <code>MINIMIZE</code>), bobot (<code>%</code>), metode YTD (<code>SUM</code> /
+              <code>AVG</code> / <code>LAST_VALUE</code>), target dasar, batas skor (<code>120%</code>), dan label
+              warna.</td>
           </tr>
           <tr>
             <td><strong>Penjaga Bobot 100%</strong></td>
-            <td>Pastikan total bobot seluruh KPI aktif di setiap departemen bernilai tepat <strong>100%</strong>. Jika kurang atau lebih, indikator peringatan bobot akan tampil di header departemen.</td>
+            <td>Pastikan total bobot seluruh KPI aktif di setiap departemen bernilai tepat <strong>100%</strong>. Jika
+              kurang atau lebih, indikator peringatan bobot akan tampil di header departemen.</td>
           </tr>
         </tbody>
       </table>
 
       <h3>5.3 Katalog Atribut &amp; Label Warna</h3>
       <p>
-        Klik menu <strong>Atribut &amp; Label Warna</strong> di sidebar untuk melihat daftar label strategis (<code>Strategic Key Priority</code>, <code>Core Routine SLA</code>, <code>HSE &amp; Zero Accident</code>, dll.) beserta jumlah KPI yang menggunakannya.
+        Klik menu <strong>Atribut &amp; Label Warna</strong> di sidebar untuk melihat daftar label strategis
+        (<code>Strategic Key Priority</code>, <code>Core Routine SLA</code>, <code>HSE &amp; Zero Accident</code>, dll.)
+        beserta jumlah KPI yang menggunakannya.
       </p>
 
       <figure class="manual-figure">
         <div class="figure-bar">
-          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
+          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span
+              class="figure-dot"></span></span>
           <span>TANGKAPAN LAYAR 09 &mdash; KATALOG ATRIBUT &amp; LABEL WARNA</span>
           <span>Tab: Atribut &amp; Label Warna</span>
         </div>
@@ -1029,8 +1134,10 @@
       <div class="callout callout-note">
         <div class="callout-head">Tombol Pencadangan di Sidebar Kiri Bawah</div>
         <p>
-          <strong>Cadangkan Data (.JSON)</strong> mengunduh salinan penuh database KPI, departemen, atribut, dan record bulanan dalam satu file <code>.json</code>.
-          <strong>Pulihkan Cadangan (.JSON)</strong> mengunggah file backup <code>.json</code> untuk memulihkan kondisi data (khusus <code>CPMD_ADMIN</code>).
+          <strong>Cadangkan Data (.JSON)</strong> mengunduh salinan penuh database KPI, departemen, atribut, dan record
+          bulanan dalam satu file <code>.json</code>.
+          <strong>Pulihkan Cadangan (.JSON)</strong> mengunggah file backup <code>.json</code> untuk memulihkan kondisi
+          data (khusus <code>CPMD_ADMIN</code>).
         </p>
       </div>
     </section>
@@ -1044,11 +1151,13 @@
         <h2 class="chapter-title">Pengaturan Akun, Keamanan OTP 6-Digit, &amp; Mode Malam</h2>
       </div>
 
-      <p>Klik <strong>kartu profil Anda</strong> (nama &amp; jabatan di kiri atas sidebar) untuk membuka modal <strong>Pengaturan Akun &amp; Ruang Kerja</strong>.</p>
+      <p>Klik <strong>kartu profil Anda</strong> (nama &amp; jabatan di kiri atas sidebar) untuk membuka modal
+        <strong>Pengaturan Akun &amp; Ruang Kerja</strong>.</p>
 
       <figure class="manual-figure">
         <div class="figure-bar">
-          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span class="figure-dot"></span></span>
+          <span class="figure-dots"><span class="figure-dot"></span><span class="figure-dot"></span><span
+              class="figure-dot"></span></span>
           <span>TANGKAPAN LAYAR 10 &mdash; MODAL PENGATURAN AKUN &amp; KEAMANAN OTP</span>
           <span>Modal: Pengaturan Akun</span>
         </div>
@@ -1061,7 +1170,8 @@
           <div class="step-num-badge primary">01</div>
           <div class="step-content">
             <h4>Buka Tab Keamanan &amp; OTP</h4>
-            <p>Isi kolom <strong>Email Baru</strong> + <strong>Kata Sandi Saat Ini</strong> (atau <strong>Kata Sandi Lama</strong> + <strong>Kata Sandi Baru</strong>).</p>
+            <p>Isi kolom <strong>Email Baru</strong> + <strong>Kata Sandi Saat Ini</strong> (atau <strong>Kata Sandi
+                Lama</strong> + <strong>Kata Sandi Baru</strong>).</p>
           </div>
         </div>
         <div class="step-block">
@@ -1069,7 +1179,8 @@
           <div class="step-content">
             <h4>Kirim &amp; Verifikasi Kode OTP 6-Digit</h4>
             <p>
-              Klik <strong>Kirim OTP ke Email Baru</strong> / <strong>Kirim OTP ke Email Akun</strong>, masukkan <strong>6-digit kode OTP</strong> ke kotak <code>000000</code>,
+              Klik <strong>Kirim OTP ke Email Baru</strong> / <strong>Kirim OTP ke Email Akun</strong>, masukkan
+              <strong>6-digit kode OTP</strong> ke kotak <code>000000</code>,
               lalu klik <strong>Verifikasi &amp; Ubah Email</strong> atau <strong>Verifikasi &amp; Ubah Sandi</strong>.
               <em>Demi keamanan, mengubah kata sandi akan otomatis mencabut sesi login lama.</em>
             </p>
@@ -1081,11 +1192,14 @@
       <div class="feature-grid-2">
         <div class="feature-card">
           <h4>Tampilan &amp; Kaca</h4>
-          <p>Pilih antara <strong>Mode Terang</strong> dan <strong>Mode Malam (Dark Mode)</strong> sesuai kenyamanan mata Anda.</p>
+          <p>Pilih antara <strong>Mode Terang</strong> dan <strong>Mode Malam (Dark Mode)</strong> sesuai kenyamanan
+            mata Anda.</p>
         </div>
         <div class="feature-card">
           <h4>Preferensi &amp; Data</h4>
-          <p>Atur mode tampilan default saat membuka dasbor (<strong>Bulan Ini</strong> vs <strong>YTD</strong>), konfirmasi pindah halaman saat ada input belum disimpan, serta sinkronisasi antrean luring jika koneksi sempat terputus.</p>
+          <p>Atur mode tampilan default saat membuka dasbor (<strong>Bulan Ini</strong> vs <strong>YTD</strong>),
+            konfirmasi pindah halaman saat ada input belum disimpan, serta sinkronisasi antrean luring jika koneksi
+            sempat terputus.</p>
         </div>
       </div>
     </section>
@@ -1110,28 +1224,36 @@
         <tbody>
           <tr>
             <td><strong>Tombol Simpan Data gagal (<code>HTTP 422</code>)</strong></td>
-            <td>Capaian KPI berada di bawah <code>85%</code>, tetapi 3 kolom mitigasi PICA masih kosong atau terlalu singkat.</td>
-            <td>Lengkapi <strong>Problem Identification</strong>, <strong>Corrective Action</strong>, <strong>Need Support</strong>, serta <strong>PIC</strong> &amp; <strong>Due Date</strong>, lalu klik <strong>Simpan Data</strong> kembali (atau pilih <strong>Simpan Draft</strong> sementara).</td>
+            <td>Capaian KPI berada di bawah <code>85%</code>, tetapi 3 kolom mitigasi PICA masih kosong atau terlalu
+              singkat.</td>
+            <td>Lengkapi <strong>Problem Identification</strong>, <strong>Corrective Action</strong>, <strong>Need
+                Support</strong>, serta <strong>PIC</strong> &amp; <strong>Due Date</strong>, lalu klik <strong>Simpan
+                Data</strong> kembali (atau pilih <strong>Simpan Draft</strong> sementara).</td>
           </tr>
           <tr>
             <td><strong>Muncul pesan Akses Ditolak (<code>403</code>)</strong></td>
-            <td>Akun <code>DIV_LEADER</code> mencoba mengubah KPI milik divisi lain, atau akun <code>EXECUTIVE</code> mencoba mengubah data.</td>
+            <td>Akun <code>DIV_LEADER</code> mencoba mengubah KPI milik divisi lain, atau akun <code>EXECUTIVE</code>
+              mencoba mengubah data.</td>
             <td>Gunakan akun divisi terkait atau login sebagai <code>CPMD_ADMIN</code>.</td>
           </tr>
           <tr>
             <td><strong>Hanya 3 divisi (<code>DS</code>, <code>PS</code>, <code>MS</code>) yang tampil</strong></td>
             <td>Sistem berjalan pada konfigurasi <strong>Fase 1</strong> (<code>RAHMA_ROLLOUT_PHASE=1</code>).</td>
-            <td>Perilaku ini sesuai rancangan Fase 1. Untuk membuka seluruh divisi, ubah <code>RAHMA_ROLLOUT_PHASE</code> di <code>.env</code> ke fase selanjutnya dan restart server.</td>
+            <td>Perilaku ini sesuai rancangan Fase 1. Untuk membuka seluruh divisi, ubah
+              <code>RAHMA_ROLLOUT_PHASE</code> di <code>.env</code> ke fase selanjutnya dan restart server.</td>
           </tr>
           <tr>
             <td><strong>Tombol Masuk Cepat Demo / Daftar Akun tidak tampil</strong></td>
-            <td>Aplikasi berjalan pada konfigurasi <strong>Produksi</strong> (<code>RAHMA_HIDE_DEMO_LOGIN=true</code>, <code>RAHMA_ALLOW_PUBLIC_SIGNUP=false</code>).</td>
-            <td>Login menggunakan Email Korporat dan Kata Sandi resmi Anda. Hubungi <strong>CPMD Admin</strong> jika membutuhkan akun baru.</td>
+            <td>Aplikasi berjalan pada konfigurasi <strong>Produksi</strong> (<code>RAHMA_HIDE_DEMO_LOGIN=true</code>,
+              <code>RAHMA_ALLOW_PUBLIC_SIGNUP=false</code>).</td>
+            <td>Login menggunakan Email Korporat dan Kata Sandi resmi Anda. Hubungi <strong>CPMD Admin</strong> jika
+              membutuhkan akun baru.</td>
           </tr>
           <tr>
             <td><strong>Hasil cetak PDF terpotong atau warna hilang</strong></td>
             <td>Pengaturan dialog cetak peramban belum menggunakan A4 Landscape / Background Graphics.</td>
-            <td>Pilih <strong>Paper size: A4</strong>, <strong>Layout: Landscape</strong>, dan centang <strong>Background graphics</strong> pada jendela Print peramban.</td>
+            <td>Pilih <strong>Paper size: A4</strong>, <strong>Layout: Landscape</strong>, dan centang
+              <strong>Background graphics</strong> pada jendela Print peramban.</td>
           </tr>
         </tbody>
       </table>
@@ -1143,4 +1265,5 @@
     </section>
   </main>
 </body>
+
 </html>

@@ -21,7 +21,7 @@
 
 ## 1. Mengenal Halaman Depan RAHMA
 
-Buka peramban dan akses alamat server produksi RAHMA yang disediakan tim IT/CPMD (misalnya `https://rahma.gsi.co.id` atau `http://<alamat-server>:3456`). Halaman depan dirancang untuk menjelaskan manfaat utama RAHMA secara ringkas dan menyediakan simulator interaktif sebelum Anda masuk ke aplikasi.
+Buka peramban dan akses alamat produksi RAHMA di **`https://rahma-kpi.vercel.app`** (atau alamat server internal yang disediakan tim IT/CPMD). Halaman depan dirancang untuk menjelaskan manfaat utama RAHMA secara ringkas dan menyediakan simulator interaktif sebelum Anda masuk ke aplikasi.
 
 ![Halaman Depan RAHMA](./screenshots/01-homepage-hero.png)
 
