@@ -1,5 +1,5 @@
 import { db, hashPassword, logAudit } from '../../../../src/db.js';
-import { requireAuth } from '../../../../src/lib/auth.js';
+import { requireAuth, invalidateAuthUserCache } from '../../../../src/lib/auth.js';
 import { jsonOk, jsonError, parseJsonBody, handleRouteError } from '../../../../src/lib/api-utils.js';
 
 const ALLOWED_ROLES = new Set(['CPMD_ADMIN', 'DIV_LEADER', 'EXECUTIVE']);
@@ -89,6 +89,7 @@ export async function POST(req) {
 
       const pwdHash = hashPassword(newPassword);
       await db.run(`UPDATE users SET password_hash = ? WHERE id = ?`, pwdHash, userId);
+      invalidateAuthUserCache(userId);
 
       await logAudit({
         actor,
@@ -115,6 +116,7 @@ export async function POST(req) {
       if (!target) return jsonError('Pengguna tidak ditemukan.', 404);
 
       await db.run(`UPDATE users SET role = ?, department_id = ? WHERE id = ?`, role, departmentId, userId);
+      invalidateAuthUserCache(userId);
 
       await logAudit({
         actor,

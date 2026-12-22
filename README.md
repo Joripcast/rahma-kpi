@@ -110,13 +110,16 @@ Seluruh akun demo bawaan menggunakan kata sandi default **`rahma2026`** (**wajib
 # 1. Instal dependensi
 npm install
 
-# 2. Build aplikasi produksi Next.js
+# 2. Minifikasi aset (app.min.js & styles.min.css) dan build aplikasi produksi Next.js
 npm run build
 
-# 3. Jalankan pengujian unit, integrasi PostgreSQL & stress test
+# 3. Jalankan pengujian unit, integrasi PostgreSQL & stress test (8 suite)
 npm test
 
-# 4. Jalankan server produksi RAHMA (port 3456)
+# 4. Jalankan uji E2E Playwright (terhadap server lokal atau RAHMA_E2E_URL)
+npm run test:e2e
+
+# 5. Jalankan server produksi RAHMA (port 3456)
 npm start
 
 # Opsional: Jalankan di port lain agar berdampingan dengan server lain

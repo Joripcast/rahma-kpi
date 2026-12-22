@@ -2455,9 +2455,12 @@ async function saveKpiRecord(kpiId, isDraft = false, opts = {}) {
     });
   } catch (err) {
     queueOfflineKpiSave(payload);
-    state.hasUnsavedInputChanges = false;
-    showToast('Server tidak terjangkau: perubahan KPI dicadangkan otomatis di browser.');
-    return;
+    showToast('Server tidak terjangkau: perubahan KPI dicadangkan otomatis di browser.', {
+      isError: true,
+      actionLabel: 'Coba Lagi',
+      onAction: () => saveKpiRecord(kpiId, isDraft, opts)
+    });
+    return false;
   }
 
   const data = await res.json();
@@ -2484,7 +2487,18 @@ async function saveKpiRecord(kpiId, isDraft = false, opts = {}) {
     const errMsg = data.validationErrors
       ? `${data.error}\n• ${data.validationErrors.join('\n• ')}`
       : data.error;
-    if (!opts.silent) showToast(errMsg, true);
+    if (!opts.silent) {
+      showToast(
+        errMsg,
+        res.status >= 500
+          ? {
+              isError: true,
+              actionLabel: 'Coba Lagi',
+              onAction: () => saveKpiRecord(kpiId, isDraft, opts)
+            }
+          : true
+      );
+    }
     return false;
   }
 
@@ -3700,9 +3714,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btnShortcuts.addEventListener('click', () => {
       const modal = document.getElementById('shortcutsModalOverlay');
       if (modal) {
-        closeAllModals();
-        modal.classList.add('open');
-        modal.setAttribute('aria-hidden', 'false');
+        openModalWithFocusTrap(modal);
       }
     });
   }
@@ -3715,6 +3727,34 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+      const openModals = Array.from(document.querySelectorAll('.kpi-modal-overlay.open'));
+      if (openModals.length > 0) {
+        const topModal = openModals.sort(
+          (a, b) => (Number(a.style.zIndex || 0) - Number(b.style.zIndex || 0))
+        )[openModals.length - 1];
+        const focusables = Array.from(
+          topModal.querySelectorAll(
+            'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length > 0) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          } else if (!topModal.contains(document.activeElement)) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+        return;
+      }
+    }
     if (e.key === 'Escape') {
       const activeEl = document.activeElement;
       if (activeEl && (activeEl.id === 'dashSearchInput' || activeEl.id === 'picaSearchInput')) {
@@ -3735,9 +3775,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isOpen) {
           closeModalById('shortcutsModalOverlay');
         } else {
-          closeAllModals();
-          modal.classList.add('open');
-          modal.setAttribute('aria-hidden', 'false');
+          openModalWithFocusTrap(modal);
         }
       }
       return;
@@ -5995,21 +6033,53 @@ function openModalById(overlayId) {
   }
 }
 
-function closeModalById(overlayId) {
+let lastFocusedBeforeModal = null;
+
+function openModalWithFocusTrap(overlay) {
+  if (!overlay) return;
+  if (!document.querySelector('.kpi-modal-overlay.open')) {
+    lastFocusedBeforeModal = document.activeElement;
+  }
+  closeAllModals({ keepFocusHistory: true });
+  overlay.classList.add('open');
+  overlay.setAttribute('aria-hidden', 'false');
+  const firstFocusable = overlay.querySelector(
+    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  );
+  if (firstFocusable) {
+    requestAnimationFrame(() => firstFocusable.focus());
+  }
+}
+
+function closeModalById(overlayId, opts = {}) {
   const overlay = typeof overlayId === 'string' ? document.getElementById(overlayId) : overlayId;
   if (overlay) {
     overlay.classList.remove('open');
     overlay.setAttribute('aria-hidden', 'true');
     overlay.style.zIndex = '';
   }
+  if (!opts.keepFocusHistory && !document.querySelector('.kpi-modal-overlay.open') && lastFocusedBeforeModal) {
+    const el = lastFocusedBeforeModal;
+    lastFocusedBeforeModal = null;
+    if (typeof el.focus === 'function' && document.contains(el)) {
+      el.focus();
+    }
+  }
 }
 
-function closeAllModals() {
+function closeAllModals(opts = {}) {
   document.querySelectorAll('.kpi-modal-overlay.open').forEach((overlay) => {
     overlay.classList.remove('open');
     overlay.setAttribute('aria-hidden', 'true');
     overlay.style.zIndex = '';
   });
+  if (!opts.keepFocusHistory && lastFocusedBeforeModal) {
+    const el = lastFocusedBeforeModal;
+    lastFocusedBeforeModal = null;
+    if (typeof el.focus === 'function' && document.contains(el)) {
+      el.focus();
+    }
+  }
 }
 
 function closeKpiDetailModal() {

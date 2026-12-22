@@ -5,10 +5,12 @@
   "main": "server.js",
   "scripts": {
     "dev": "next dev --webpack -p 3456",
-    "build": "next build --webpack",
+    "minify": "node scripts/minify-assets.mjs",
+    "build": "node scripts/minify-assets.mjs && next build --webpack",
     "start": "next start -p 3456",
     "start:legacy": "node server.js",
     "test": "node tests/engine.test.js",
+    "test:e2e": "node tests/e2e.test.js",
     "migrate:pg": "node --no-warnings scripts/migrate-sqlite-to-pg.js"
   },
   "engines": {

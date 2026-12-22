@@ -1,5 +1,5 @@
 import { db } from '../../../../src/db.js';
-import { requireAuth, getAuthenticatedUser } from '../../../../src/lib/auth.js';
+import { requireAuth, getAuthenticatedUser, invalidateAuthUserCache } from '../../../../src/lib/auth.js';
 import { jsonOk, jsonError, parseJsonBody, handleRouteError } from '../../../../src/lib/api-utils.js';
 
 export async function PUT(req) {
@@ -10,6 +10,7 @@ export async function PUT(req) {
     const body = await parseJsonBody(req);
     if (body.clearAvatar === true) {
       await db.run(`UPDATE users SET avatar_url = NULL WHERE id = ?`, user.id);
+      invalidateAuthUserCache(user.id);
       const updatedUser = await getAuthenticatedUser(req);
       return jsonOk({
         message: 'Foto avatar akun direset.',
@@ -29,6 +30,7 @@ export async function PUT(req) {
       nextTitle || user.title || '',
       user.id
     );
+    invalidateAuthUserCache(user.id);
     const updatedUser = await getAuthenticatedUser(req);
     return jsonOk({
       message: 'Profil akun berhasil diperbarui.',

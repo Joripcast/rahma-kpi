@@ -134,6 +134,9 @@ function revokeSessionTokenFromRequest(req) {
     if (parsed && parsed.jti && parsed.exp) {
       revokedSessionJtis.set(parsed.jti, Number(parsed.exp));
     }
+    if (parsed && parsed.id) {
+      invalidateAuthUserCache(parsed.id);
+    }
   } catch {
     // Ignore malformed token on logout
   }
@@ -141,6 +144,19 @@ function revokeSessionTokenFromRequest(req) {
 
 const authUserCache = new Map();
 const AUTH_USER_CACHE_TTL_MS = 15000;
+
+function invalidateAuthUserCache(userId) {
+  if (!userId) {
+    authUserCache.clear();
+    return;
+  }
+  const prefix = `${userId}:`;
+  for (const key of authUserCache.keys()) {
+    if (key.startsWith(prefix)) {
+      authUserCache.delete(key);
+    }
+  }
+}
 
 async function getAuthenticatedUser(req) {
   const token = extractSessionToken(req);
@@ -353,6 +369,7 @@ export {
   verifyOtpTimingSafe,
   createSessionToken,
   revokeSessionTokenFromRequest,
+  invalidateAuthUserCache,
   getAuthenticatedUser,
   checkCsrfOrigin,
   isHttpsRequest,

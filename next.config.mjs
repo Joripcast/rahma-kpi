@@ -62,7 +62,7 @@ const nextConfig = {
         headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }]
       },
       {
-        source: '/(styles.css|app.js)',
+        source: '/(styles.css|styles.min.css|app.js|app.min.js)',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=604800' }]
       }
     ];
