@@ -55,9 +55,9 @@
       --p-surface: rgba(255, 255, 255, 0.70);
       --p-ink: #0f172a;
       --p-muted: #334155;
-      --p-accent: #0a82bf;
+      --p-accent: #007bc8;
       --p-accent-ink: #ffffff;
-      --p-action: #0a82bf;
+      --p-action: #007bc8;
       --p-action-ink: #ffffff;
 
       --p-inv-bg: #0f172a;
@@ -73,18 +73,18 @@
       --font-display: 'Bricolage Grotesque', 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-text: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
-      --brand-petrol: #145b7f;
-      --brand-ocean: #0a82bf;
+      --brand-petrol: #0065a8;
+      --brand-ocean: #007bc8;
       --brand-sky: #38bdf8;
       --brand-ice: #bae7ff;
-      --brand-gold: #ffca05;
+      --brand-gold: #007bc8;
       --display-weight: 600;
       --display-tracking: -0.03em;
       --display-tracking-xl: -0.04em;
       --ly-scale: 0.97;
 
-      --primary: #0a82bf;
-      --primary-hover: #145b7f;
+      --primary: #007bc8;
+      --primary-hover: #0065a8;
       --success: #16a34a;
       --success-pill-bg: #dcfce7;
       --success-text: #065f46;
@@ -105,7 +105,8 @@
       --glass-bevel-border: rgba(226, 232, 240, 0.88);
       --glass-bevel-shadow:
         0 6px 24px rgba(15, 23, 42, 0.055),
-        inset 0 1px 0 rgba(255, 255, 255, 0.94);
+        inset 0 1px 0 rgba(255, 255, 255, 0.96),
+        inset 0 -1px 0 rgba(15, 23, 42, 0.04);
     }
 
     * {
@@ -352,36 +353,33 @@
       z-index: 1;
     }
 
-    /* Vibrant yet eye-friendly accents across cards & stats */
+    /* Unified Light Glassmorphism + RAHMA Primary Blue across cards & stats */
     #platform .card {
-      background: #ffffff !important;
-      border: 1px solid rgba(226, 232, 240, 0.92) !important;
-      border-top: 4px solid #0a82bf !important;
-      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.045) !important;
+      background: var(--glass-bg-strong) !important;
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-bevel-border) !important;
+      border-top: 4px solid var(--primary) !important;
+      box-shadow: var(--glass-bevel-shadow) !important;
       transition: transform 0.22s ease, box-shadow 0.22s ease;
     }
 
     html[data-theme="dark"] #platform .card {
       background: rgba(15, 23, 42, 0.84) !important;
       border-color: rgba(148, 163, 184, 0.24) !important;
+      border-top: 4px solid #38bdf8 !important;
     }
 
-    #platform .card:nth-child(2) { border-top-color: #f59e0b !important; }
-    #platform .card:nth-child(3) { border-top-color: #0d9488 !important; }
-    #platform .card:nth-child(4) { border-top-color: #0284c7 !important; }
-    #platform .card:nth-child(5) { border-top-color: #6366f1 !important; }
-    #platform .card:nth-child(6) { border-top-color: #145b7f !important; }
-
     #platform .card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 22px 46px rgba(15, 23, 42, 0.12);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.09) !important;
     }
 
     .proof-stat .t-stat {
       font-family: 'Bricolage Grotesque', var(--font-display);
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: #0a82bf !important;
+      color: var(--primary) !important;
       overflow: visible;
     }
 

@@ -76,7 +76,8 @@
   --glass-bevel-border: rgba(226, 232, 240, 0.88);
   --glass-bevel-shadow:
     0 6px 24px rgba(15, 23, 42, 0.055),
-    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.04);
 }
 
 * {
@@ -644,7 +645,7 @@ body.sidebar-collapsed .sidebar .sidebar-sync-btn svg {
 }
 
 .nav-btn.active {
-  background: linear-gradient(135deg, #007BC8 0%, #0a82bf 100%);
+  background: linear-gradient(135deg, #007BC8 0%, #0065A8 100%);
   color: #ffffff;
   border-color: transparent;
   border-radius: 14px;
@@ -906,10 +907,28 @@ html[data-theme="dark"] .rahma-wordmark-svg path {
   justify-content: space-between;
   gap: 12px;
   position: sticky;
-  top: 0;
-  margin-top: 12px;
+  top: 16px;
+  margin-top: 0;
   z-index: 30;
   flex-wrap: wrap;
+}
+
+.topbar::before {
+  content: '';
+  position: absolute;
+  top: -18px;
+  left: -4px;
+  right: -4px;
+  height: 18px;
+  background: linear-gradient(to bottom, rgba(244, 247, 251, 0.90), rgba(244, 247, 251, 0.12));
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  pointer-events: none;
+  z-index: -1;
+}
+
+html[data-theme="dark"] .topbar::before {
+  background: linear-gradient(to bottom, rgba(2, 6, 23, 0.90), rgba(2, 6, 23, 0.12));
 }
 
 .topbar-controls {
@@ -1036,7 +1055,7 @@ html[data-theme="dark"] .rahma-wordmark-svg path {
 }
 
 .role-context-btn.primary {
-  background: linear-gradient(135deg, #0080c6 0%, #0b5d9e 100%);
+  background: linear-gradient(135deg, #007BC8 0%, #0065A8 100%);
   color: #ffffff;
   border-color: rgba(0, 128, 198, 0.45);
 }

@@ -3027,7 +3027,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const syncTopbarOffset = () => {
       const h = Math.ceil(topbarEl.getBoundingClientRect().height);
       if (h > 0) {
-        document.documentElement.style.setProperty('--topbar-sticky-bottom', `${h + 10}px`);
+        document.documentElement.style.setProperty('--topbar-sticky-bottom', `${h + 26}px`);
       }
     };
     syncTopbarOffset();
