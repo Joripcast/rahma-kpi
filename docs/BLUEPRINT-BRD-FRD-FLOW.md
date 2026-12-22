@@ -26,15 +26,15 @@ Sebelum RAHMA, pemantauan Key Performance Indicator (KPI) di lingkungan PT GSI d
 
 | Peran (`role`) | Pemangku Kepentingan | Hak Akses Utama | Batasan Keamanan |
 |---|---|---|---|
-| **CPMD Admin** (`CPMD_ADMIN`) | Tim Corporate Planning & Management Development | Mengelola kamus KPI, departemen, atribut label warna, input seluruh divisi, manajemen user & audit log, kunci periode/target, export/import backup | Wajib autentikasi cookie `HMAC-SHA256`; perubahan email/sandi dilindungi OTP 6-digit |
-| **Division Leader** (`DIV_LEADER`) | Kepala Divisi / Head of Department | Mengisi realisasi bulanan (`Tab`/`Enter` atau Excel `.xlsx`), mengisi gerbang mitigasi PICA `< 85%`, melihat dashboard & mencetak laporan divisinya | Terisolasi ketat pada departemennya sendiri (akses tulis lintas divisi ditolak `HTTP 403`) |
+| **CPMD Admin** (`CPMD_ADMIN`) | Tim Corporate Planning & Management Development | Mengelola kamus KPI, departemen, atribut label warna, input seluruh divisi, pengelolaan pengguna & audit log, kunci periode/target, export/import backup | Wajib autentikasi cookie `HMAC-SHA256`; perubahan email/sandi dilindungi OTP 6-digit |
+| **Division Leader** (`DIV_LEADER`) | Kepala Divisi / Head of Department | Mengisi realisasi bulanan (`Tab`/`Enter` atau Excel `.xlsx`), mengisi gerbang mitigasi PICA `< 85%`, melihat dasbor & mencetak laporan divisinya | Terisolasi ketat pada departemennya sendiri (akses tulis lintas divisi ditolak `HTTP 403`) |
 | **Executive / BOD** (`EXECUTIVE`) | Direksi & Manajemen Puncak | Memantau Skor Korporat, *Traffic Light*, *Heatmap 12 Bulan*, *Mode Fokus Merah*, *BOD Support Hub* (Fase 3+), serta cetak PDF A4 Landscape | **Read-Only** murni (seluruh aksi ubah data diblokir `HTTP 403`) |
 
 ### 1.4 Strategi Peluncuran Bertahap (*Phased Rollout*)
 
 | Fase | Kode Env | Divisi Aktif | Fitur yang Terbuka |
 |---|---|---|---|
-| **Fase 1 (Soft Launch)** | `RAHMA_ROLLOUT_PHASE=1` | **3 Divisi Inti**: `DS` (Digital Solution), `PS` (Process Solution), `MS` (Manpower Solution) | Executive Dashboard, Input KPI & Gerbang Mitigasi `< 85%`, Smart Excel (`.xlsx`), Monitoring PICA, CPMD Hub & Validasi Bobot 100%, Backup/Restore JSON, Mode Terang & Malam, Cetak PDF A4 |
+| **Fase 1 (Soft Launch)** | `RAHMA_ROLLOUT_PHASE=1` | **3 Divisi Inti**: `DS` (Digital Solution), `PS` (Process Solution), `MS` (Manpower Solution) | Dasbor Eksekutif, Input KPI & Gerbang Mitigasi `< 85%`, Smart Excel (`.xlsx`), Monitoring PICA, CPMD Hub & Validasi Bobot 100%, Backup/Restore JSON, Mode Terang & Malam, Cetak PDF A4 |
 | **Fase 2** | `RAHMA_ROLLOUT_PHASE=2` | Seluruh 7+ Divisi (`DS`, `FAT`, `HCGA`, `MKT`, `MS`, `PS`, `SCS`) | Multi-divisi penuh, *Action Tracker Carry-Over* lintas bulan, Kustomisasi Label Warna penuh, Latar Atmosfer |
 | **Fase 3** | `RAHMA_ROLLOUT_PHASE=3` | Seluruh Divisi | **BOD Support Hub**, Kunci Periode Pelaporan & Target KPI, Audit Log & Manajemen User penuh |
 | **Fase 4 (GSI Fleet Bridge)** | `RAHMA_ROLLOUT_PHASE=4` | Seluruh Divisi + Integrasi Ekosistem | Ingest otomatis `POST /api/v1/bridge/kpi-sync` dari PRESTON & DERBY, SSO Handoff 60 detik, App Switcher topbar, *Evidence Drill-Down Drawer*, *Talent & Knowledge Continuity Hub*, & Lampiran Fleet PDF A4 |
@@ -51,10 +51,10 @@ Sebelum RAHMA, pemantauan Key Performance Indicator (KPI) di lingkungan PT GSI d
 | **FR-04** | Agregasi YTD | Hitung capaian *Year-to-Date* berdasarkan metode `SUM`, `AVG`, atau `LAST_VALUE` hingga bulan terpilih | Hanya periode yang telah memiliki `actual_value` yang dihitung dalam agregasi YTD |
 | **FR-05** | Gerbang Mitigasi PICA (`< 85%`) | Blokir penyimpanan final (`HTTP 422`) jika capaian `< 85%` dan salah satu dari 3 kolom mitigasi (`Problem Identification`, `Corrective Action`, `Need Support`) belum diisi memadai | Simpan sebagai *Draft* (`is_draft = 1`) tetap diperbolehkan agar progres tidak hilang; kode PICA otomatis terbentuk |
 | **FR-06** | Monitoring PICA & Carry-Over | Tabel pemantauan progres tiket mitigasi (`OPEN`, `IN_PROGRESS`, `CLOSED`) termasuk tiket *carry-over* bulan sebelumnya yang belum `CLOSED` | Mendukung filter status, filter departemen, pencarian teks, ekspor `.xlsx`, dan cetak PDF A4 khusus PICA |
-| **FR-07** | Executive Dashboard | Speedometer skor korporat, kartu distribusi *Traffic Light* (`GREEN >= 100%`, `YELLOW 85–99.9%`, `RED < 85%`), kartu mini divisi, grafik perbandingan, *Heatmap 12 Bulan*, & *Mode Fokus Merah* | Klik indikator membuka *Detail Drawer* berisi grafik tren 12 bulan, delta *Month-over-Month*, & rincian mitigasi |
-| **FR-08** | Smart Excel (`.xlsx`) | Unduh template `.xlsx` per departemen, unggah untuk *Dry-Run Validation* (cek tipe angka, polaritas, dan gerbang `< 85%`), lalu *Commit* massal ke database | Baris dengan capaian `< 85%` tanpa mitigasi ditolak pada tahap *Dry-Run* sebelum *Commit* |
+| **FR-07** | Dasbor Eksekutif | Speedometer skor korporat, kartu distribusi *Traffic Light* (`GREEN >= 100%`, `YELLOW 85–99.9%`, `RED < 85%`), kartu mini divisi, grafik perbandingan, *Heatmap 12 Bulan*, & *Mode Fokus Merah* | Klik indikator membuka *Detail Drawer* berisi grafik tren 12 bulan, delta *Month-over-Month*, & rincian mitigasi |
+| **FR-08** | Smart Excel (`.xlsx`) | Unduh templat `.xlsx` per departemen, unggah untuk *Dry-Run Validation* (cek tipe angka, polaritas, dan gerbang `< 85%`), lalu *Commit* massal ke database | Baris dengan capaian `< 85%` tanpa mitigasi ditolak pada tahap *Dry-Run* sebelum *Commit* |
 | **FR-09** | CPMD Hub & Validasi Bobot | Pelacak kepatuhan laporan divisi (`Submission Tracker`), tombol salin pengingat 1-klik (WA/Email), kamus KPI, dan validator total bobot `100%` | Peringatan muncul otomatis jika jumlah bobot KPI aktif dalam satu departemen $\neq 100\%$ |
-| **FR-10** | Backup, Restore & Audit | Ekspor snapshot penuh `.json`, unggah *Restore Backup* `.json`, serta catat setiap aksi krusial ke tabel `audit_logs` | Hanya `CPMD_ADMIN` yang dapat mengelola user, melakukan restore backup, dan melihat log audit |
+| **FR-10** | Cadangan, Pemulihan & Audit | Ekspor snapshot penuh `.json`, unggah *Pulihkan Cadangan* `.json`, serta catat setiap aksi krusial ke tabel `audit_logs` | Hanya `CPMD_ADMIN` yang dapat mengelola user, melakukan restore backup, dan melihat log audit |
 | **FR-11** | Cetak Laporan A4 Landscape | Cetak laporan eksekutif, laporan per divisi, dan laporan PICA dalam format **A4 Landscape** | Menggunakan aturan `@media print` agar setiap kartu/bagian berpindah halaman secara utuh tanpa terpotong |
 | **FR-12** | GSI Fleet Bridge *(Fase 4)* | Endpoint `POST /api/v1/bridge/kpi-sync` dengan verifikasi `HMAC-SHA256`, idempotensi `processed_bridge_events`, SSO Handoff 60 detik, App Switcher, Continuity Hub, & Lampiran Fleet PDF | Terkunci (`HTTP 403`) selama `RAHMA_ROLLOUT_PHASE < 4` |
 
@@ -68,7 +68,7 @@ Sebelum RAHMA, pemantauan Key Performance Indicator (KPI) di lingkungan PT GSI d
 flowchart TD
     A["CPMD Admin: Susun Kamus KPI & Bobot 100%"] --> B["Division Leader: Pilih Mode Input"]
     B --> C1["Input Langsung di Aplikasi (Tab / Enter)"]
-    B --> C2["Unduh Template .XLSX & Upload Dry-Run"]
+    B --> C2["Unduh Templat .XLSX & Upload Dry-Run"]
     C1 --> D["Engine Kalkulasi: Hitung Capaian (MAX/MIN, Cap 120%)"]
     C2 --> D
     D --> E{"Capaian < 85%?"}
@@ -78,7 +78,7 @@ flowchart TD
     G -- "Sudah" --> I["Simpan ke PostgreSQL + Buat Tiket PICA OPEN"]
     E -- "Tidak (Kuning / Hijau)" --> I
     I --> J["CPMD Admin: Cek Submission Tracker & Salin Pengingat 1-Klik"]
-    J --> K["Direksi / CPMD: Pantau Dashboard, Heatmap, & Cetak PDF A4"]
+    J --> K["Direksi / CPMD: Pantau Dasbor, Heatmap, & Cetak PDF A4"]
 ```
 
 ### 3.2 Alur Keamanan Sesi, RBAC, & Verifikasi OTP
@@ -86,7 +86,7 @@ flowchart TD
 ```mermaid
 sequenceDiagram
     actor U as Pengguna
-    participant FE as Browser (/login & /app)
+    participant FE as Peramban (/login & /app)
     participant API as Next.js Route Handler
     participant DB as PostgreSQL (rahma_kpi)
 
@@ -95,7 +95,7 @@ sequenceDiagram
     API->>DB: Cek user & verifikasi hash scrypt (timingSafeEqual)
     DB-->>API: Data user + role + department_id
     API-->>FE: Set-Cookie rahma_session (HMAC-SHA256 + jti + pwdSig, HttpOnly)
-    FE->>API: Request API (/api/dashboard, /api/records/save)
+    FE->>API: Request API (/api/dasbor, /api/records/save)
     API->>API: Cek CSRF Origin + Verifikasi HMAC + Cek Role & Isolasi Divisi
     API-->>FE: 200 OK (atau 403 jika akses lintas divisi / Executive write)
 ```

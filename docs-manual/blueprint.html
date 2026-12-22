@@ -449,13 +449,13 @@
           <tr>
             <td><span class="pill pill-navy">CPMD_ADMIN</span></td>
             <td>Tim CPMD PT GSI</td>
-            <td>Kelola kamus KPI, departemen, atribut label warna, input semua divisi, manajemen user &amp; audit log, kunci periode, backup/restore JSON.</td>
+            <td>Kelola kamus KPI, departemen, atribut label warna, input semua divisi, pengelolaan pengguna &amp; audit log, kunci periode, backup/restore JSON.</td>
             <td>Wajib autentikasi cookie <code>HMAC-SHA256</code>; ubah email/sandi dilindungi OTP 6-digit.</td>
           </tr>
           <tr>
             <td><span class="pill pill-amber">DIV_LEADER</span></td>
             <td>Kepala Divisi / Dept</td>
-            <td>Isi realisasi bulanan (inline atau <code>.xlsx</code>), lengkapi gerbang PICA <code>&lt; 85%</code>, lihat dashboard &amp; cetak laporan divisinya.</td>
+            <td>Isi realisasi bulanan (inline atau <code>.xlsx</code>), lengkapi gerbang PICA <code>&lt; 85%</code>, lihat dasbor &amp; cetak laporan divisinya.</td>
             <td>Terisolasi ketat pada departemennya sendiri (tulis lintas divisi ditolak <code>HTTP 403</code>).</td>
           </tr>
           <tr>
@@ -482,7 +482,7 @@
             <td><strong>Fase 1 (Soft Launch)</strong></td>
             <td><code>RAHMA_ROLLOUT_PHASE=1</code></td>
             <td><strong>3 Divisi Inti:</strong> <code>DS</code>, <code>PS</code>, <code>MS</code></td>
-            <td>Executive Dashboard, Input KPI &amp; Gerbang PICA <code>&lt; 85%</code>, Smart Excel <code>.xlsx</code>, Monitoring PICA, CPMD Hub &amp; Validasi Bobot 100%, Backup/Restore JSON, Mode Terang/Malam, Cetak PDF A4.</td>
+            <td>Dasbor Eksekutif, Input KPI &amp; Gerbang PICA <code>&lt; 85%</code>, Smart Excel <code>.xlsx</code>, Monitoring PICA, CPMD Hub &amp; Validasi Bobot 100%, Backup/Restore JSON, Mode Terang/Malam, Cetak PDF A4.</td>
           </tr>
           <tr>
             <td><strong>Fase 2</strong></td>
@@ -551,7 +551,7 @@
             <td><strong>FR-05</strong></td>
             <td>Gerbang Mitigasi PICA</td>
             <td>Blokir penyimpanan final (<code>HTTP 422</code>) jika capaian <code>&lt; 85%</code> dan 3 kolom mitigasi belum terisi memadai.</td>
-            <td>Simpan sebagai Draft (<code>is_draft = 1</code>) tetap diizinkan; kode PICA otomatis terbentuk.</td>
+            <td>Simpan sebagai Draf (<code>is_draft = 1</code>) tetap diizinkan; kode PICA otomatis terbentuk.</td>
           </tr>
           <tr>
             <td><strong>FR-06</strong></td>
@@ -561,14 +561,14 @@
           </tr>
           <tr>
             <td><strong>FR-07</strong></td>
-            <td>Executive Dashboard</td>
+            <td>Dasbor Eksekutif</td>
             <td>Speedometer skor korporat, Traffic Light, kartu mini divisi, Heatmap 12 Bulan, Mode Fokus Merah, &amp; Laci Rincian 12 Bulan.</td>
             <td>Klik indikator membuka Detail Drawer berisi tren 12 bulan, delta MoM, dan rincian mitigasi PICA.</td>
           </tr>
           <tr>
             <td><strong>FR-08</strong></td>
             <td>Smart Excel (<code>.xlsx</code>)</td>
-            <td>Unduh template <code>.xlsx</code> per departemen, unggah untuk Dry-Run Validation, lalu Commit massal ke database.</td>
+            <td>Unduh templat <code>.xlsx</code> per departemen, unggah untuk Dry-Run Validation, lalu Commit massal ke database.</td>
             <td>Baris capaian <code>&lt; 85%</code> tanpa mitigasi langsung ditolak pada tahap Dry-Run sebelum Commit.</td>
           </tr>
           <tr>
@@ -579,8 +579,8 @@
           </tr>
           <tr>
             <td><strong>FR-10</strong></td>
-            <td>Backup, Restore &amp; Audit</td>
-            <td>Ekspor snapshot <code>.json</code>, unggah Restore Backup <code>.json</code>, dan catat aksi krusial ke <code>audit_logs</code>.</td>
+            <td>Cadangan, Pemulihan &amp; Audit</td>
+            <td>Ekspor snapshot <code>.json</code>, unggah Pulihkan Cadangan <code>.json</code>, dan catat aksi krusial ke <code>audit_logs</code>.</td>
             <td>Hanya <code>CPMD_ADMIN</code> yang dapat mengelola user, melakukan restore backup, dan melihat audit log.</td>
           </tr>
           <tr>
@@ -640,7 +640,7 @@
             <text x="210" y="165" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="600">Input Langsung di Aplikasi (Tab / Enter)</text>
 
             <rect x="470" y="142" width="280" height="38" rx="10" fill="#eef8ff" stroke="#0a82bf" stroke-width="1.5"/>
-            <text x="610" y="165" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="600">Unduh Template .XLSX &amp; Upload Dry-Run</text>
+            <text x="610" y="165" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="600">Unduh Templat .XLSX &amp; Upload Dry-Run</text>
 
             <!-- Merge to D -->
             <path d="M 210 180 L 340 206" stroke="#145b7f" stroke-width="2" fill="none" marker-end="url(#arr)"/>
@@ -706,7 +706,7 @@
             <line x1="85" y1="44" x2="85" y2="262" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5,4"/>
 
             <rect x="220" y="10" width="160" height="34" rx="10" fill="#0a82bf"/>
-            <text x="300" y="31" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">Browser (/login &amp; /app)</text>
+            <text x="300" y="31" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">Peramban (/login &amp; /app)</text>
             <line x1="300" y1="44" x2="300" y2="262" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5,4"/>
 
             <rect x="440" y="10" width="160" height="34" rx="10" fill="#145b7f"/>
