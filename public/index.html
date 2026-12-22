@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261203" />
+  <link rel="stylesheet" href="/styles.css?v=20261222" />
   <script>
     (function () {
       try {
@@ -192,27 +192,27 @@
 
           <!-- Calculation Mode Toggle (Bulan Ini | YTD) -->
           <div class="segmented-toggle" id="calcModeToggle">
-            <button type="button" class="seg-btn active" data-mode="MONTHLY">
+            <button type="button" class="seg-btn active" data-mode="MONTHLY" title="Mode Bulan Ini" aria-label="Mode Bulan Ini">
               <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><rect x="40" y="40" width="176" height="176" rx="8"/><line x1="176" y1="24" x2="176" y2="56"/><line x1="80" y1="24" x2="80" y2="56"/><line x1="40" y1="88" x2="216" y2="88"/></svg>
-              Bulan Ini
+              <span class="topbar-btn-label">Bulan Ini</span>
             </button>
-            <button type="button" class="seg-btn" data-mode="YTD">
+            <button type="button" class="seg-btn" data-mode="YTD" title="Mode Akumulasi YTD" aria-label="Mode Akumulasi YTD">
               <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><polyline points="224 208 32 208 32 48"/><polyline points="200 72 128 144 96 112 32 176"/><polyline points="200 112 200 72 160 72"/></svg>
-              YTD
+              <span class="topbar-btn-label">YTD</span>
             </button>
           </div>
 
           <!-- Red-Only Spotlight Toggle -->
           <button type="button" class="btn-spotlight" id="btnRedSpotlight"
-            title="Sembunyikan KPI Hijau/Kuning dan sorot hanya KPI Merah">
+            title="Sembunyikan KPI Hijau/Kuning dan sorot hanya KPI Merah" aria-label="Fokus Indikator Merah">
             <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><path d="M164.45,32H91.55a8,8,0,0,0-5.66,2.34L34.34,85.89A8,8,0,0,0,32,91.55v72.9a8,8,0,0,0,2.34,5.66l51.55,51.55A8,8,0,0,0,91.55,224h72.9a8,8,0,0,0,5.66-2.34l51.55-51.55a8,8,0,0,0,2.34-5.66V91.55a8,8,0,0,0-2.34-5.66L170.11,34.34A8,8,0,0,0,164.45,32Z"/><line x1="128" y1="80" x2="128" y2="136"/><circle cx="128" cy="172" r="4"/></svg>
-            Fokus Merah <span id="spotlightCountBadge">(4)</span>
+            <span class="topbar-btn-label">Fokus Merah</span> <span id="spotlightCountBadge">(4)</span>
           </button>
 
           <!-- One-Click Executive PDF Report -->
-          <button type="button" class="btn-primary-pdf" id="btnExportPdf" title="One-Click Executive PDF">
+          <button type="button" class="btn-primary-pdf" id="btnExportPdf" title="Cetak Laporan PDF Eksekutif (A4)" aria-label="Cetak PDF Eksekutif">
             <svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><polyline points="64 80 64 40 192 40 192 80"/><rect x="64" y="152" width="128" height="68"/><path d="M64,176H28a8,8,0,0,1-8-8V96c0-8.84,7.76-16,17.33-16H218.67C228.24,80,236,87.16,236,96v72a8,8,0,0,1-8,8H192"/><circle cx="188" cy="116" r="10"/></svg>
-            PDF Eksekutif
+            <span class="topbar-btn-label">PDF Eksekutif</span>
           </button>
           <label class="pdf-annex-toggle" id="pdfFleetAnnexToggle" style="display:none;" title="Sertakan 1 halaman lampiran otomatis ringkasan PRESTON &amp; DERBY saat cetak PDF Eksekutif">
             <input type="checkbox" id="chkIncludeFleetAnnex" checked />
@@ -221,28 +221,28 @@
 
           <!-- Night-Comfort Dark Mode Toggle -->
           <button type="button" class="btn-theme-toggle" id="btnThemeToggle"
-            title="Beralih antara Mode Terang dan Mode Malam (Dark Mode)">
+            title="Beralih antara Mode Terang dan Mode Malam (Dark Mode)" aria-label="Ganti Tema Terang atau Malam">
             <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><path d="M216.7,152.6A91.9,91.9,0,0,1,103.4,39.3a92,92,0,1,0,113.3,113.3Z"/></svg>
-            <span id="themeToggleLabel">Mode Malam</span>
+            <span class="topbar-btn-label" id="themeToggleLabel">Mode Malam</span>
           </button>
 
           <!-- Interactive Quick Tutorial Trigger -->
           <button type="button" class="btn-theme-toggle" id="btnQuickTutorial"
-            title="Buka Panduan Cepat Interaktif sesuai peran Anda">
+            title="Buka Panduan Cepat Interaktif sesuai peran Anda" aria-label="Buka Panduan">
             <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><circle cx="128" cy="128" r="96"/><path d="M104,104a24,24,0,1,1,33.6,22c-6.4,3.1-9.6,7.4-9.6,14v4"/><circle cx="128" cy="178" r="6"/></svg>
-            <span>Panduan</span>
+            <span class="topbar-btn-label">Panduan</span>
           </button>
 
           <!-- GSI Fleet App Switcher (Phase 4) -->
           <div class="fleet-switcher" id="gsiFleetSwitcher" hidden>
             <button type="button" class="btn-theme-toggle fleet-switcher-trigger" id="btnFleetSwitcher"
-              aria-haspopup="menu" aria-expanded="false" title="Pindah antar aplikasi GSI Fleet (Alt+Shift+G)">
+              aria-haspopup="menu" aria-expanded="false" title="Pindah antar aplikasi GSI Fleet (Alt+Shift+G)" aria-label="GSI Fleet">
               <svg class="ph-icon ph-icon-sm" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
                 <circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/>
                 <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
                 <circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/>
               </svg>
-              <span>GSI Fleet</span>
+              <span class="topbar-btn-label">GSI Fleet</span>
               <kbd class="fleet-kbd">Alt+Shift+G</kbd>
             </button>
             <div class="fleet-switcher-menu" id="fleetSwitcherMenu" role="menu" aria-label="GSI Fleet Applications" hidden>
