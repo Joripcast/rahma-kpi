@@ -444,18 +444,9 @@ body.sidebar-collapsed .sidebar .nav-btn {
 }
 
 body.sidebar-collapsed .sidebar .nav-label-wrap,
-body.sidebar-collapsed .sidebar .phase-soon-pill {
-  display: none !important;
-}
-
+body.sidebar-collapsed .sidebar .phase-soon-pill,
 body.sidebar-collapsed .sidebar .nav-pill-alert {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  font-size: 9px;
-  padding: 1px 4px;
-  min-width: 16px;
-  line-height: 1.2;
+  display: none !important;
 }
 
 body.sidebar-collapsed .sidebar .sidebar-footer {
