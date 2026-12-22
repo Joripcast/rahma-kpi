@@ -442,7 +442,13 @@ async function loadBootstrapAndDashboard() {
   try {
     state.fullAccessOverride = localStorage.getItem('rahma_full_access_override') === 'true';
     const url = `/api/dashboard?year=${state.year}&month=${state.month}&mode=${state.mode}&includeBootstrap=1`;
-    const dashRes = await fetch(url);
+    const earlyPromise =
+      window.__rahmaEarlyDashUrl === url && window.__rahmaEarlyDashPromise
+        ? window.__rahmaEarlyDashPromise
+        : null;
+    window.__rahmaEarlyDashPromise = null;
+    window.__rahmaEarlyDashUrl = null;
+    const dashRes = await (earlyPromise || fetch(url));
     if (dashRes.status === 401) {
       showLoginOverlay();
       return;

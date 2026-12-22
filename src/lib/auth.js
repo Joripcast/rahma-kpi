@@ -139,6 +139,9 @@ function revokeSessionTokenFromRequest(req) {
   }
 }
 
+const authUserCache = new Map();
+const AUTH_USER_CACHE_TTL_MS = 15000;
+
 async function getAuthenticatedUser(req) {
   const token = extractSessionToken(req);
   if (!token || !token.includes('.')) return null;
@@ -155,6 +158,12 @@ async function getAuthenticatedUser(req) {
     const parsed = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
     if (!parsed.id || Date.now() > Number(parsed.exp)) return null;
     if (parsed.jti && revokedSessionJtis.has(parsed.jti)) return null;
+
+    const cacheKey = `${parsed.id}:${parsed.pwdSig || ''}`;
+    const cached = authUserCache.get(cacheKey);
+    if (cached && Date.now() - cached.at < AUTH_USER_CACHE_TTL_MS) {
+      return cached.user;
+    }
 
     const queryUser = () =>
       db.get(
@@ -185,6 +194,8 @@ async function getAuthenticatedUser(req) {
     }
 
     const { password_hash: _omitted, ...safeUser } = dbUser;
+    if (authUserCache.size > 200) authUserCache.clear();
+    authUserCache.set(cacheKey, { user: safeUser, at: Date.now() });
     return safeUser;
   } catch {
     return null;

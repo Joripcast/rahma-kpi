@@ -8,6 +8,8 @@
   <meta name="site-kind" content="software" />
   <title>RAHMA — Sistem Pemantauan KPI Mandiri | PT Global Service Indonesia (GSI)</title>
   <link rel="preload" href="/fonts/Figtree-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="preload" href="/styles.css?v=20261222-8" as="style" />
+  <link rel="preload" href="/app.js?v=20261222-8" as="script" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -19,9 +21,14 @@
         if (savedTheme === 'dark') {
           document.documentElement.setAttribute('data-theme', 'dark');
         }
+        var d = new Date();
+        var earlyUrl = '/api/dashboard?year=' + d.getFullYear() + '&month=' + (d.getMonth() + 1) + '&mode=MONTHLY&includeBootstrap=1';
+        window.__rahmaEarlyDashUrl = earlyUrl;
+        window.__rahmaEarlyDashPromise = fetch(earlyUrl);
       } catch (_e) {}
     })();
   </script>
+  <script src="/app.js?v=20261222-8" defer></script>
 </head>
 
 <body>
@@ -1694,8 +1701,6 @@
       </div>
     </div>
   </div>
-
-  <script src="/app.js?v=20261222-7"></script>
 </body>
 
 </html>
