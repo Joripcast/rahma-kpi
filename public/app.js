@@ -888,13 +888,17 @@ function populateAttributeSelects() {
   renderKpiFormAttributePicker();
 }
 
-const dirtyTabs = new Set(['dashboard', 'bod-support', 'input', 'cpmd', 'attributes']);
+const dirtyTabs = new Set(['dashboard', 'kpi-summary', 'escalation', 'bod-support', 'input', 'cpmd', 'attributes']);
 
 function renderTabIfDirty(tab) {
   if (!state.dashboard || !dirtyTabs.has(tab)) return;
   dirtyTabs.delete(tab);
-  if (tab === 'dashboard') renderExecutiveDashboard();
-  else if (tab === 'bod-support') renderBodSupportHubView();
+  if (tab === 'dashboard' || tab === 'kpi-summary' || tab === 'escalation') {
+    dirtyTabs.delete('dashboard');
+    dirtyTabs.delete('kpi-summary');
+    dirtyTabs.delete('escalation');
+    renderExecutiveDashboard();
+  } else if (tab === 'bod-support') renderBodSupportHubView();
   else if (tab === 'input') renderSpreadsheetInputView();
   else if (tab === 'cpmd') renderCpmdHubView();
   else if (tab === 'attributes') renderAttributesStudioView();
@@ -918,6 +922,8 @@ function renderAllViews() {
   const redTotal = d.corporate.redCount;
   const navRedEl = document.getElementById('navRedBadge');
   if (navRedEl) navRedEl.innerHTML = `${redTotal}<span class="nav-pill-alert-suffix"> Merah</span>`;
+  const navEscRedEl = document.getElementById('navEscalationRedBadge');
+  if (navEscRedEl) navEscRedEl.innerHTML = `${redTotal}<span class="nav-pill-alert-suffix"> Merah</span>`;
   document.getElementById('spotlightCountBadge').textContent = `(${redTotal})`;
 
   const bodReqs = d.bodSupportRequests || [];
@@ -934,6 +940,8 @@ function renderAllViews() {
   }
 
   dirtyTabs.add('dashboard');
+  dirtyTabs.add('kpi-summary');
+  dirtyTabs.add('escalation');
   dirtyTabs.add('bod-support');
   dirtyTabs.add('input');
   dirtyTabs.add('cpmd');
@@ -1723,6 +1731,9 @@ function renderExecutiveDashboard() {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const targetKpiId = btn.getAttribute('data-pica-jump');
+      if (state.activeTab !== 'dashboard') {
+        switchToTab('dashboard');
+      }
       const sec = document.getElementById('picaMonitoringSection');
       if (!sec) return;
       const filterEl = document.getElementById('picaStatusFilter');
@@ -3709,6 +3720,21 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('[data-close-modal]').forEach((btn) => {
     btn.addEventListener('click', () => closeModalById(btn.dataset.closeModal));
   });
+  const btnDismissAdvisory = document.getElementById('btnDismissMobileAdvisory');
+  const mobileAdvisory = document.getElementById('mobileDesktopAdvisory');
+  if (mobileAdvisory) {
+    try {
+      if (sessionStorage.getItem('rahma_hide_mobile_advisory') === '1') {
+        mobileAdvisory.classList.add('is-dismissed');
+      }
+    } catch (_e) {}
+    btnDismissAdvisory?.addEventListener('click', () => {
+      mobileAdvisory.classList.add('is-dismissed');
+      try {
+        sessionStorage.setItem('rahma_hide_mobile_advisory', '1');
+      } catch (_e) {}
+    });
+  }
   const btnShortcuts = document.getElementById('btnShortcutsModal');
   if (btnShortcuts) {
     btnShortcuts.addEventListener('click', () => {
@@ -3756,6 +3782,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
     if (e.key === 'Escape') {
+      document.body.classList.remove('mobile-sidebar-open');
       const activeEl = document.activeElement;
       if (activeEl && (activeEl.id === 'dashSearchInput' || activeEl.id === 'picaSearchInput')) {
         activeEl.blur();
@@ -3789,8 +3816,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (anyModalOpen) return;
       e.preventDefault();
       e.stopPropagation();
-      if (state.activeTab !== 'dashboard') {
-        switchToTab('dashboard');
+      if (state.activeTab !== 'kpi-summary') {
+        switchToTab('kpi-summary');
       }
       const searchEl = document.getElementById('dashSearchInput');
       if (searchEl) {
@@ -3801,20 +3828,43 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Retractable Sidebar Toggle (Persisted in localStorage)
+  // Retractable Sidebar Toggle (Desktop: collapse/expand, Mobile <= 960px: left slide-in drawer)
   const sidebarToggleBtn = document.getElementById('btnToggleSidebar');
+  const mobileSidebarBackdrop = document.getElementById('mobileSidebarBackdrop');
+  const isMobileViewport = () => window.matchMedia('(max-width: 960px)').matches;
+  const closeMobileSidebar = () => {
+    document.body.classList.remove('mobile-sidebar-open');
+    if (sidebarToggleBtn && isMobileViewport()) {
+      sidebarToggleBtn.setAttribute('aria-expanded', 'false');
+    }
+  };
   if (sidebarToggleBtn) {
     const savedCollapsed = localStorage.getItem('rahma_sidebar_collapsed') === '1';
-    if (savedCollapsed) {
+    if (savedCollapsed && !isMobileViewport()) {
       document.body.classList.add('sidebar-collapsed');
+      sidebarToggleBtn.setAttribute('aria-expanded', 'false');
+    } else if (isMobileViewport()) {
       sidebarToggleBtn.setAttribute('aria-expanded', 'false');
     }
     sidebarToggleBtn.addEventListener('click', () => {
+      if (isMobileViewport()) {
+        const isOpen = document.body.classList.toggle('mobile-sidebar-open');
+        sidebarToggleBtn.setAttribute('aria-expanded', String(isOpen));
+        return;
+      }
       const isCollapsed = document.body.classList.toggle('sidebar-collapsed');
       sidebarToggleBtn.setAttribute('aria-expanded', String(!isCollapsed));
       localStorage.setItem('rahma_sidebar_collapsed', isCollapsed ? '1' : '0');
     });
   }
+  if (mobileSidebarBackdrop) {
+    mobileSidebarBackdrop.addEventListener('click', closeMobileSidebar);
+  }
+  document.querySelectorAll('#appSidebar .nav-btn').forEach((navBtn) => {
+    navBtn.addEventListener('click', () => {
+      if (isMobileViewport()) closeMobileSidebar();
+    });
+  });
 
   initThemeController();
   initWallpaperStudio();

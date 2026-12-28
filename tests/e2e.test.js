@@ -44,7 +44,7 @@ async function run() {
     ]);
 
     // 2. Verify /app loaded minified assets and dashboard content
-    await page.waitForSelector('.kpi-standard-card, .dept-mini-card', { timeout: 15000 });
+    await page.waitForSelector('.mini-dept-card', { timeout: 15000 });
     const assetCheck = await page.evaluate(() => {
       const scripts = Array.from(document.querySelectorAll('script[src]')).map((s) => s.getAttribute('src'));
       const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map((l) =>
@@ -63,9 +63,10 @@ async function run() {
     console.log('✅ [PASS] Login -> /app & minified assets verified');
 
     // Dismiss first-time tutorial overlay if open on fresh browser context
-    const tutorialClose = page.locator('.tutorial-overlay.open button, .tutorial-overlay.open [data-close-tutorial]').first();
-    if ((await tutorialClose.count()) > 0) {
-      await page.keyboard.press('Escape');
+    await page.waitForSelector('#btnTutorialSkip', { state: 'visible', timeout: 3000 }).catch(() => {});
+    const tutorialClose = page.locator('#btnTutorialSkip');
+    if ((await tutorialClose.count()) > 0 && (await tutorialClose.isVisible())) {
+      await tutorialClose.click({ force: true });
       await page.waitForTimeout(200);
     }
 
@@ -92,7 +93,19 @@ async function run() {
     assert.equal(modalClosed, true, 'Escape should close shortcuts modal');
     console.log('✅ [PASS] Shortcut Shift+? modal, focus trap & Escape close verified');
 
-    // 5. Verify switching month period works cleanly
+    // 5. Verify switching to new dedicated sidebar tabs (kpi-summary & escalation)
+    for (const tab of ['kpi-summary', 'escalation', 'dashboard']) {
+      await page.click(`.nav-btn[data-tab="${tab}"]`);
+      await page.waitForTimeout(150);
+      const isTabActive = await page.evaluate(
+        (t) => document.getElementById(`tab-${t}`)?.classList.contains('active') === true,
+        tab
+      );
+      assert.equal(isTabActive, true, `Tab #tab-${tab} should be active after clicking sidebar button`);
+    }
+    console.log('✅ [PASS] Dedicated sidebar tabs (kpi-summary & escalation) verified');
+
+    // 6. Verify switching month period works cleanly
     const monthSelect = page.locator('#periodSelector, #dashMonthSelect, select[id*="Month"]').first();
     if ((await monthSelect.count()) > 0) {
       const options = await monthSelect.locator('option').allInnerTexts();

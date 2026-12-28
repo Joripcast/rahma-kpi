@@ -9,12 +9,12 @@
   <title>RAHMA — Sistem Pemantauan KPI Mandiri | PT Global Service Indonesia (GSI)</title>
   <link rel="icon" href="/images/rahma-favicon.svg" type="image/svg+xml" />
   <link rel="preload" href="/fonts/Figtree-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin />
-  <link rel="preload" href="/styles.min.css?v=20261226-1" as="style" />
-  <link rel="preload" href="/app.min.js?v=20261226-1" as="script" />
+  <link rel="preload" href="/styles.min.css?v=20261228-2" as="style" />
+  <link rel="preload" href="/app.min.js?v=20261228-2" as="script" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.min.css?v=20261226-1" />
+  <link rel="stylesheet" href="/styles.min.css?v=20261228-2" />
   <script>
     (function () {
       try {
@@ -29,7 +29,7 @@
       } catch (_e) {}
     })();
   </script>
-  <script src="/app.min.js?v=20261226-1" defer></script>
+  <script src="/app.min.js?v=20261228-2" defer></script>
 </head>
 
 <body>
@@ -54,6 +54,7 @@
   </div>
 
   <div class="app-shell" id="appShell">
+    <div id="mobileSidebarBackdrop" class="mobile-sidebar-backdrop" aria-hidden="true"></div>
     <!-- SIDEBAR NAVIGATION -->
     <aside class="sidebar" id="appSidebar">
       <div class="brand-box">
@@ -88,6 +89,27 @@
           <div class="nav-label-wrap">
             <span class="nav-title">Dasbor Eksekutif</span>
             <span class="nav-desc">Ringkasan, Peta &amp; Cetak Laporan</span>
+          </div>
+        </button>
+
+        <button class="nav-btn" data-tab="kpi-summary" title="Ringkasan Indikator KPI">
+          <span class="nav-icon-box" aria-hidden="true">
+            <svg class="ph-icon" viewBox="0 0 256 256"><line x1="128" y1="128" x2="216" y2="128"/><line x1="128" y1="64" x2="216" y2="64"/><line x1="128" y1="192" x2="216" y2="192"/><polyline points="92 48 57.33 80 40 64"/><polyline points="92 112 57.33 144 40 128"/><polyline points="92 176 57.33 208 40 192"/></svg>
+          </span>
+          <div class="nav-label-wrap">
+            <span class="nav-title">Indikator KPI</span>
+            <span class="nav-desc">Ringkasan &amp; Filter Capaian</span>
+          </div>
+        </button>
+
+        <button class="nav-btn" data-tab="escalation" title="Daftar Kendala &amp; Dukungan">
+          <span class="nav-icon-box" aria-hidden="true">
+            <svg class="ph-icon" viewBox="0 0 256 256"><path d="M40,112V56a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8v56c0,96-88,120-88,120S40,208,40,112Z"/><line x1="128" y1="88" x2="128" y2="136"/><circle cx="128" cy="168" r="4"/></svg>
+          </span>
+          <div class="nav-label-wrap">
+            <span class="nav-title">Daftar Kendala</span>
+            <span class="nav-desc">Indikator Merah &amp; Dukungan</span>
+            <span class="nav-pill-alert" id="navEscalationRedBadge">0</span>
           </div>
         </button>
 
@@ -309,6 +331,12 @@
       <!-- TAB 1: EXECUTIVE DASHBOARD (SECTION 9 4-ROW BLUEPRINT)              -->
       <!-- =================================================================== -->
       <section class="tab-panel active" id="tab-dashboard">
+        <div id="mobileDesktopAdvisory" class="mobile-desktop-advisory" role="status" aria-live="polite">
+          <div class="mobile-advisory-text">
+            <strong>Tampilan Mobile</strong> — Cocok untuk pantauan cepat. Untuk input massal, impor Excel, dan cetak PDF A4, disarankan menggunakan <strong>PC atau Laptop</strong>.
+          </div>
+          <button type="button" id="btnDismissMobileAdvisory" class="mobile-advisory-close" aria-label="Tutup imbauan mobile">&times;</button>
+        </div>
         <div id="roleContextStrip" class="role-context-strip" style="display:none;"></div>
         <!-- ROW 1: Corporate Speedometer Card (Left) + Traffic Light & Division Mini Cards (Right) -->
         <div class="exec-top-grid">
@@ -399,51 +427,6 @@
           <div class="table-responsive" id="heatmapContainer"></div>
         </div>
 
-        <!-- ROW 4: Ringkasan Eksekutif Indikator KPI (Progressive Disclosure Cards) -->
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h3><svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><line x1="128" y1="128" x2="216" y2="128"/><line x1="128" y1="64" x2="216" y2="64"/><line x1="128" y1="192" x2="216" y2="192"/><polyline points="92 48 57.33 80 40 64"/><polyline points="92 112 57.33 144 40 128"/><polyline points="92 176 57.33 208 40 192"/></svg> Ringkasan Indikator KPI</h3>
-              <p>Menampilkan ringkasan capaian tiap indikator. Klik baris atau tombol
-                <strong>Lihat Rincian</strong> untuk membuka riwayat 12 bulan.
-              </p>
-            </div>
-            <div class="filter-bar-inline">
-              <input type="search" id="dashSearchInput" class="select-compact search-compact" placeholder="Cari kode atau nama KPI... (Shift+F)" aria-label="Cari KPI (tekan Shift+F untuk fokus)" />
-              <select id="dashDeptFilter" class="select-compact">
-                <option value="ALL">Semua Departemen</option>
-              </select>
-              <select id="dashAttrFilter" class="select-compact">
-                <option value="ALL">Semua Atribut &amp; Label</option>
-              </select>
-            </div>
-          </div>
-          <div class="scope-tabs-bar" id="dashScopeTabs" role="tablist" aria-label="Filter Scope KPI Company dan Departemen">
-            <button type="button" class="scope-tab-btn active" data-scope="ALL">Semua KPI <span class="scope-tab-count" id="scopeCountAll">0</span></button>
-            <button type="button" class="scope-tab-btn" data-scope="COMPANY">★ KPI Company (+Campuran) <span class="scope-tab-count" id="scopeCountCompany">0</span></button>
-            <button type="button" class="scope-tab-btn" data-scope="DEPARTMENT">KPI Departemen (+Campuran) <span class="scope-tab-count" id="scopeCountDept">0</span></button>
-            <button type="button" class="scope-tab-btn" data-scope="HYBRID">★ Khusus Campuran <span class="scope-tab-count" id="scopeCountHybrid">0</span></button>
-            <button type="button" class="scope-tab-btn" data-scope="CLA_ONLY">*CLA GSI 2026 <span class="scope-tab-count" id="scopeCountCla">0</span></button>
-          </div>
-          <div class="table-responsive" id="execKpiTableContainer"></div>
-        </div>
-
-        <!-- ROW 5: Papan Eskalasi Mitigasi Risiko & Need Support BOD -->
-        <div class="card escalation-card">
-          <div class="card-header">
-            <div>
-              <div class="title-with-badge">
-                <h3><svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M40,112V56a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8v56c0,96-88,120-88,120S40,208,40,112Z"/><line x1="128" y1="88" x2="128" y2="136"/><circle cx="128" cy="168" r="4"/></svg> Daftar Kendala &amp; Kebutuhan Dukungan (Indikator Merah)</h3>
-                <span class="badge-danger" id="escalationCountBadge">0 Indikator Kritis</span>
-              </div>
-              <p>
-                Ringkasan penyebab kendala, rencana perbaikan, dan dukungan yang dibutuhkan dari Direksi, Divisi, atau PIC terkait untuk setiap KPI berstatus Merah.
-              </p>
-            </div>
-          </div>
-          <div id="escalationBoardContainer"></div>
-        </div>
-
         <!-- ROW 6: Laporan Monitoring Progres PICA (Problem Identification Corrective Action) -->
         <div class="card pica-monitoring-card" id="picaMonitoringSection">
           <div class="card-header">
@@ -481,6 +464,59 @@
 
         <!-- PRINT-ONLY LAMPIRAN EKSEKUTIF TERPADU (PRESTON & DERBY) -->
         <section id="printFleetAnnexSection" class="print-fleet-annex-page" aria-hidden="true"></section>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 1A: RINGKASAN INDIKATOR KPI                                     -->
+      <!-- =================================================================== -->
+      <section class="tab-panel" id="tab-kpi-summary">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3><svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><line x1="128" y1="128" x2="216" y2="128"/><line x1="128" y1="64" x2="216" y2="64"/><line x1="128" y1="192" x2="216" y2="192"/><polyline points="92 48 57.33 80 40 64"/><polyline points="92 112 57.33 144 40 128"/><polyline points="92 176 57.33 208 40 192"/></svg> Ringkasan Indikator KPI</h3>
+              <p>Menampilkan ringkasan capaian tiap indikator. Klik baris atau tombol
+                <strong>Lihat Rincian</strong> untuk membuka riwayat 12 bulan.
+              </p>
+            </div>
+            <div class="filter-bar-inline">
+              <input type="search" id="dashSearchInput" class="select-compact search-compact" placeholder="Cari kode atau nama KPI... (Shift+F)" aria-label="Cari KPI (tekan Shift+F untuk fokus)" />
+              <select id="dashDeptFilter" class="select-compact">
+                <option value="ALL">Semua Departemen</option>
+              </select>
+              <select id="dashAttrFilter" class="select-compact">
+                <option value="ALL">Semua Atribut &amp; Label</option>
+              </select>
+            </div>
+          </div>
+          <div class="scope-tabs-bar" id="dashScopeTabs" role="tablist" aria-label="Filter Scope KPI Company dan Departemen">
+            <button type="button" class="scope-tab-btn active" data-scope="ALL">Semua KPI <span class="scope-tab-count" id="scopeCountAll">0</span></button>
+            <button type="button" class="scope-tab-btn" data-scope="COMPANY">★ KPI Company (+Campuran) <span class="scope-tab-count" id="scopeCountCompany">0</span></button>
+            <button type="button" class="scope-tab-btn" data-scope="DEPARTMENT">KPI Departemen (+Campuran) <span class="scope-tab-count" id="scopeCountDept">0</span></button>
+            <button type="button" class="scope-tab-btn" data-scope="HYBRID">★ Khusus Campuran <span class="scope-tab-count" id="scopeCountHybrid">0</span></button>
+            <button type="button" class="scope-tab-btn" data-scope="CLA_ONLY">*CLA GSI 2026 <span class="scope-tab-count" id="scopeCountCla">0</span></button>
+          </div>
+          <div class="table-responsive" id="execKpiTableContainer"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 1C: DAFTAR KENDALA & KEBUTUHAN DUKUNGAN (INDIKATOR MERAH)       -->
+      <!-- =================================================================== -->
+      <section class="tab-panel" id="tab-escalation">
+        <div class="card escalation-card">
+          <div class="card-header">
+            <div>
+              <div class="title-with-badge">
+                <h3><svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M40,112V56a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8v56c0,96-88,120-88,120S40,208,40,112Z"/><line x1="128" y1="88" x2="128" y2="136"/><circle cx="128" cy="168" r="4"/></svg> Daftar Kendala &amp; Kebutuhan Dukungan (Indikator Merah)</h3>
+                <span class="badge-danger" id="escalationCountBadge">0 Indikator Kritis</span>
+              </div>
+              <p>
+                Ringkasan penyebab kendala, rencana perbaikan, dan dukungan yang dibutuhkan dari Direksi, Divisi, atau PIC terkait untuk setiap KPI berstatus Merah.
+              </p>
+            </div>
+          </div>
+          <div id="escalationBoardContainer"></div>
+        </div>
       </section>
 
       <!-- =================================================================== -->
