@@ -352,6 +352,41 @@
 
     .ly-collage .ly-collage__set {
       z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      align-content: space-between;
+      align-items: start;
+      gap: clamp(16px, 2.2cqw, 26px);
+      padding: clamp(20px, 2.8cqw, 34px);
+    }
+
+    .ly-collage .ly-collage__set.is-on {
+      position: relative;
+      inset: auto;
+      min-height: 100%;
+    }
+
+    .ly-collage .ly-collage__set:not(.is-on) {
+      position: absolute;
+      inset: 0;
+    }
+
+    .ly-collage .ly-piece {
+      position: relative !important;
+      left: auto !important;
+      top: auto !important;
+      width: 100% !important;
+      height: auto !important;
+    }
+
+    .ly-collage .ly-piece.rk-rbac-card {
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 639px) {
+      .ly-collage .ly-collage__set {
+        grid-template-columns: 1fr;
+      }
     }
 
     .ly-collage.is-cycling > .ly-collage__set {
@@ -689,10 +724,25 @@
       color: #0f172a !important;
     }
 
-    @media (min-width: 1600px) {
+    @media (min-width: 1440px) {
       :root {
-        --container: clamp(1280px, 84vw, 1760px);
-        --gut: clamp(32px, 4vw, 72px);
+        --container: min(92vw, 1720px);
+        --gut: clamp(28px, 3vw, 52px);
+      }
+
+      .hero--triptych .hero__grid {
+        grid-template-columns: minmax(420px, 3.8fr) minmax(0, 8.2fr) !important;
+      }
+    }
+
+    @media (min-width: 1800px) {
+      :root {
+        --container: min(92vw, 2240px);
+        --gut: clamp(36px, 3vw, 64px);
+      }
+
+      main>.section .section-head {
+        max-width: min(100%, 960px);
       }
     }
 
@@ -702,13 +752,15 @@
       height: auto !important;
       display: flex !important;
       align-items: center !important;
-      padding-top: calc(var(--nav, 76px) + clamp(28px, 3.2vw, 48px)) !important;
-      padding-bottom: clamp(32px, 3.8vw, 56px) !important;
+      padding-top: calc(var(--nav, 76px) + clamp(40px, 4.5vw, 72px)) !important;
+      padding-bottom: clamp(48px, 5vw, 84px) !important;
+      padding-inline: clamp(16px, 3vw, 48px) !important;
     }
 
     .hero--triptych>.wrap {
       width: 100% !important;
       height: auto !important;
+      padding-inline: clamp(4px, 1vw, 16px) !important;
     }
 
     .hero--triptych .hero__grid {
@@ -724,7 +776,7 @@
       border: 1.5px solid rgba(255, 255, 255, 0.96);
       border-radius: var(--radius-board);
       box-shadow: var(--glass-bevel-shadow);
-      padding: clamp(26px, 2.8vw, 36px);
+      padding: clamp(28px, 3vw, 44px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -820,8 +872,8 @@
         grid-column: 2 / 3 !important;
         grid-row: 1 !important;
         width: 100% !important;
-        min-height: clamp(460px, 48vh, 620px) !important;
-        height: 100% !important;
+        min-height: clamp(500px, 52vh, 660px) !important;
+        height: auto !important;
       }
     }
 
