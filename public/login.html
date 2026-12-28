@@ -14,9 +14,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.min.css?v=20261228-2" />
+  <link rel="stylesheet" href="/styles.min.css?v=20261228-9" />
   <link rel="prefetch" href="/app" />
-  <link rel="prefetch" href="/app.min.js?v=20261228-2" as="script" />
+  <link rel="prefetch" href="/app.min.js?v=20261228-9" as="script" />
   <script>
     (function () {
       try {
@@ -412,6 +412,66 @@
       .auth-grid {
         grid-template-columns: 1fr;
         max-width: 520px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .auth-viewport {
+        min-height: 100dvh;
+        padding: max(12px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)) 12px;
+        align-items: flex-start;
+      }
+
+      .auth-grid {
+        gap: 16px;
+      }
+
+      .auth-form-panel,
+      .auth-showcase-panel {
+        padding: 18px 16px !important;
+        border-radius: 18px !important;
+        gap: 14px;
+      }
+
+      .auth-brand-lockup {
+        gap: 10px;
+      }
+
+      .login-brand-logo {
+        height: 24px !important;
+      }
+
+      .auth-brand-gsi {
+        height: 24px !important;
+      }
+
+      .showcase-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+        width: 100%;
+      }
+
+      .showcase-tab-btn {
+        padding: 8px 4px;
+        font-size: 11.5px;
+        text-align: center;
+      }
+
+      .showcase-gauge-row {
+        gap: 10px;
+        padding: 10px 12px;
+      }
+
+      .showcase-spec-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+        padding: 10px 12px;
+      }
+
+      .showcase-spec-row code {
+        white-space: normal;
       }
     }
 

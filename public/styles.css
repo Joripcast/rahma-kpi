@@ -3390,6 +3390,10 @@ html[data-theme="dark"] .kpi-row-main>div:first-child {
 @media (max-width: 900px) {
 
   .admin-user-form,
+  .pica-summary-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .pica-cards-grid,
   .pica-card-body {
     grid-template-columns: 1fr;
@@ -4942,7 +4946,9 @@ html[data-theme="dark"] .dept-scorecard-item {
     color: #991b1b !important;
   }
 
-  body.printing-pica-only #tab-dashboard> :not(#picaMonitoringSection) {
+  body.printing-pica-only #tab-dashboard,
+  body.printing-pica-only #tab-kpi-summary,
+  body.printing-pica-only #tab-escalation> :not(#picaMonitoringSection) {
     display: none !important;
   }
 
@@ -5112,9 +5118,38 @@ html[data-theme="dark"] .dept-scorecard-item {
   }
 
   .topbar {
-    position: static;
-    padding: 12px 14px;
-    gap: 10px;
+    position: sticky;
+    top: max(8px, env(safe-area-inset-top));
+    z-index: 40;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .input-hero-banner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .input-banner-right {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .card-header > div,
+  .filter-bar-inline,
+  .scope-tabs-bar {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .filter-bar-inline {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .filter-bar-inline > * {
+    max-width: 100%;
   }
 
   .topbar-controls {
@@ -5213,8 +5248,11 @@ html[data-theme="dark"] .dept-scorecard-item {
   }
 
   .topbar {
-    position: static;
-    padding: 10px 12px;
+    position: sticky;
+    top: max(8px, env(safe-area-inset-top));
+    z-index: 40;
+    padding: 8px 10px;
+    gap: 6px;
     border-radius: 16px;
   }
 
@@ -5294,16 +5332,39 @@ html[data-theme="dark"] .dept-scorecard-item {
     padding: 14px 14px 14px 20px !important;
   }
 
+  .escalation-item {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    padding: 14px 14px 14px 20px;
+  }
+
   .esc-header {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .esc-header > div {
     width: 100%;
     min-width: 0;
+    max-width: 100%;
+    align-items: flex-start !important;
+    text-align: left !important;
     flex-wrap: wrap;
+  }
+
+  .prob-quick-tag-pill,
+  .card .btn-secondary,
+  .card .btn-primary,
+  .card .btn-ghost-sm {
+    max-width: 100%;
+    white-space: normal;
+    height: auto;
+    min-height: 38px;
+    text-align: center;
   }
 
   .kpi-row-main,
@@ -5313,6 +5374,10 @@ html[data-theme="dark"] .dept-scorecard-item {
   .pica-cards-grid,
   .pica-card-body {
     grid-template-columns: 1fr;
+  }
+
+  .pica-summary-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .kpi-input-row-card {
@@ -5408,7 +5473,7 @@ html[data-theme="dark"] .dept-scorecard-item {
   }
 }
 
-@media (max-height: 540px) {
+@media (max-height: 460px) {
   .topbar {
     position: static;
   }
@@ -7255,30 +7320,223 @@ html[data-theme="dark"] .continuity-card {
     display: none !important;
   }
 
+  .topbar {
+    padding: 10px 12px !important;
+    gap: 8px !important;
+  }
+
+  .topbar-controls {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  #btnToggleSidebar {
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+  }
+
   .topbar-controls .btn-primary-pdf,
   .topbar-controls .btn-theme-toggle,
   .topbar-controls .btn-spotlight,
   .topbar-controls .btn-red-focus {
-    width: 44px !important;
-    min-width: 44px !important;
-    height: 44px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 40px !important;
+    min-height: 40px !important;
     padding: 0 !important;
     justify-content: center !important;
     gap: 0 !important;
   }
 
+  .topbar-controls > .period-select-wrap,
+  .topbar-controls > :first-child {
+    grid-column: 1 / 4 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .topbar-controls .segmented-control {
+    grid-column: 4 / 5 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 3px !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    align-items: center !important;
+    gap: 3px !important;
+  }
+
   .topbar-controls .seg-btn {
-    width: 42px !important;
-    min-width: 42px !important;
-    height: 38px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 32px !important;
+    min-height: 32px !important;
     padding: 0 !important;
     justify-content: center !important;
     gap: 0 !important;
   }
 
   #periodSelector {
-    flex: 1 1 150px;
-    min-width: 140px;
-    height: 44px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    font-size: 12.5px !important;
+    padding: 0 26px 0 12px !important;
+  }
+
+  /* Mobile Modals & Account Settings */
+  .kpi-modal-drawer {
+    width: calc(100vw - 12px) !important;
+    max-width: calc(100vw - 12px) !important;
+    max-height: 92dvh !important;
+    padding: 0 !important;
+    border-radius: 18px !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .kpi-modal-header {
+    position: static !important;
+    margin: 0 !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    padding: 14px 16px !important;
+    flex-shrink: 0 !important;
+    border-radius: 0 !important;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .kpi-modal-header kbd,
+  .kpi-modal-actions .modal-close-label {
+    display: none !important;
+  }
+
+  .kpi-modal-title-group {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .kpi-modal-eyebrow {
+    font-size: 10.5px !important;
+  }
+
+  .kpi-modal-title {
+    font-size: 15.5px !important;
+    line-height: 1.25 !important;
+  }
+
+  .kpi-modal-actions {
+    width: auto !important;
+    flex-shrink: 0;
+  }
+
+  .kpi-modal-actions .btn-ghost {
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+    gap: 0 !important;
+  }
+
+  .kpi-modal-body {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    padding: 14px !important;
+  }
+
+  .settings-modal-layout {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .settings-branch-nav {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    padding: 8px !important;
+  }
+
+  .settings-branch-btn {
+    padding: 8px 10px !important;
+    min-height: 40px;
+    justify-content: center;
+  }
+
+  .settings-branch-btn small,
+  .settings-nav-spacer {
+    display: none !important;
+  }
+
+  .settings-branch-nav .btn-logout {
+    grid-column: 1 / -1;
+    height: 40px !important;
+    min-height: 40px !important;
+  }
+
+  .account-hero-row {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+    padding: 14px !important;
+  }
+
+  #accountModalEmail {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    white-space: normal;
+  }
+
+  .settings-section-block {
+    padding: 14px !important;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .settings-section-block .btn-secondary,
+  .settings-section-block .btn-primary {
+    width: 100%;
+    max-width: 100%;
+    white-space: normal;
+    height: auto;
+    min-height: 42px;
+    padding: 8px 12px;
+    text-align: center;
+  }
+
+  #appearanceThemeCards,
+  .otp-row,
+  .dept-modal-hero-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  #branch-about .settings-section-block > div,
+  #branch-about .account-session-box > div {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 3px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  }
+
+  .detail-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
   }
 }

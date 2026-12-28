@@ -9,12 +9,12 @@
   <title>RAHMA — Sistem Pemantauan KPI Mandiri | PT Global Service Indonesia (GSI)</title>
   <link rel="icon" href="/images/rahma-favicon.svg" type="image/svg+xml" />
   <link rel="preload" href="/fonts/Figtree-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin />
-  <link rel="preload" href="/styles.min.css?v=20261228-2" as="style" />
-  <link rel="preload" href="/app.min.js?v=20261228-2" as="script" />
+  <link rel="preload" href="/styles.min.css?v=20261228-9" as="style" />
+  <link rel="preload" href="/app.min.js?v=20261228-9" as="script" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.min.css?v=20261228-2" />
+  <link rel="stylesheet" href="/styles.min.css?v=20261228-9" />
   <script>
     (function () {
       try {
@@ -29,7 +29,7 @@
       } catch (_e) {}
     })();
   </script>
-  <script src="/app.min.js?v=20261228-2" defer></script>
+  <script src="/app.min.js?v=20261228-9" defer></script>
 </head>
 
 <body>
@@ -108,7 +108,7 @@
           </span>
           <div class="nav-label-wrap">
             <span class="nav-title">Daftar Kendala</span>
-            <span class="nav-desc">Indikator Merah &amp; Dukungan</span>
+            <span class="nav-desc">Indikator Merah &amp; Laporan PICA</span>
             <span class="nav-pill-alert" id="navEscalationRedBadge">0</span>
           </div>
         </button>
@@ -427,41 +427,6 @@
           <div class="table-responsive" id="heatmapContainer"></div>
         </div>
 
-        <!-- ROW 6: Laporan Monitoring Progres PICA (Problem Identification Corrective Action) -->
-        <div class="card pica-monitoring-card" id="picaMonitoringSection">
-          <div class="card-header">
-            <div>
-              <div class="title-with-badge">
-                <h3><svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><rect x="40" y="40" width="176" height="176" rx="12"/><line x1="88" y1="96" x2="168" y2="96"/><line x1="88" y1="136" x2="168" y2="136"/><line x1="88" y1="176" x2="136" y2="176"/></svg> Laporan Monitoring Progres PICA (Problem Identification &amp; Corrective Action)</h3>
-                <span class="micro-badge" id="picaTotalBadge">0 PICA Aktif</span>
-              </div>
-              <p>Pemantauan progres kode PICA, akar masalah, tindakan korektif, PIC, tenggat waktu, dan status penyelesaian (termasuk carry-over).</p>
-            </div>
-            <div class="filter-bar-inline">
-              <input type="search" id="picaSearchInput" class="select-compact search-compact" placeholder="Cari Kode PICA, PIC, Masalah..." aria-label="Cari PICA" />
-              <select id="picaDeptFilter" class="select-compact" aria-label="Filter Departemen PICA">
-                <option value="ALL">Semua Departemen</option>
-              </select>
-              <select id="picaStatusFilter" class="select-compact" aria-label="Filter Status Progres PICA">
-                <option value="ALL">Semua Status PICA</option>
-                <option value="OPEN">Open</option>
-                <option value="IN_PROGRESS">In Progress</option>
-                <option value="CLOSED">Closed</option>
-              </select>
-              <button type="button" class="btn-secondary" id="btnExportPicaExcel" title="Ekspor Rekap KPI & Monitoring PICA ke Excel (.xlsx)">
-                <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><line x1="128" y1="144" x2="128" y2="32"/><polyline points="216 144 216 208 40 208 40 144"/><polyline points="168 104 128 144 88 104"/></svg>
-                Ekspor .XLSX
-              </button>
-              <button type="button" class="btn-secondary" id="btnPrintPicaReport" title="Cetak Laporan Monitoring PICA (A4 Landscape)">
-                <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><polyline points="64 80 64 40 192 40 192 80"/><rect x="64" y="152" width="128" height="68"/><path d="M64,176H28a8,8,0,0,1-8-8V96c0-8.84,7.76-16,17.33-16H218.67C228.24,80,236,87.16,236,96v72a8,8,0,0,1-8,8H192"/><circle cx="188" cy="116" r="10"/></svg>
-                Cetak PICA (A4)
-              </button>
-            </div>
-          </div>
-          <div id="picaSummaryStrip" class="pica-summary-strip"></div>
-          <div class="table-responsive" id="picaMonitoringTableContainer"></div>
-        </div>
-
         <!-- PRINT-ONLY LAMPIRAN EKSEKUTIF TERPADU (PRESTON & DERBY) -->
         <section id="printFleetAnnexSection" class="print-fleet-annex-page" aria-hidden="true"></section>
       </section>
@@ -516,6 +481,41 @@
             </div>
           </div>
           <div id="escalationBoardContainer"></div>
+        </div>
+
+        <!-- ROW 6: Laporan Monitoring Progres PICA (Problem Identification Corrective Action) -->
+        <div class="card pica-monitoring-card" id="picaMonitoringSection">
+          <div class="card-header">
+            <div>
+              <div class="title-with-badge">
+                <h3><svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><rect x="40" y="40" width="176" height="176" rx="12"/><line x1="88" y1="96" x2="168" y2="96"/><line x1="88" y1="136" x2="168" y2="136"/><line x1="88" y1="176" x2="136" y2="176"/></svg> Laporan Monitoring Progres PICA (Problem Identification &amp; Corrective Action)</h3>
+                <span class="micro-badge" id="picaTotalBadge">0 PICA Aktif</span>
+              </div>
+              <p>Pemantauan progres kode PICA, akar masalah, tindakan korektif, PIC, tenggat waktu, dan status penyelesaian (termasuk carry-over).</p>
+            </div>
+            <div class="filter-bar-inline">
+              <input type="search" id="picaSearchInput" class="select-compact search-compact" placeholder="Cari Kode PICA, PIC, Masalah..." aria-label="Cari PICA" />
+              <select id="picaDeptFilter" class="select-compact" aria-label="Filter Departemen PICA">
+                <option value="ALL">Semua Departemen</option>
+              </select>
+              <select id="picaStatusFilter" class="select-compact" aria-label="Filter Status Progres PICA">
+                <option value="ALL">Semua Status PICA</option>
+                <option value="OPEN">Open</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="CLOSED">Closed</option>
+              </select>
+              <button type="button" class="btn-secondary" id="btnExportPicaExcel" title="Ekspor Rekap KPI & Monitoring PICA ke Excel (.xlsx)">
+                <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><line x1="128" y1="144" x2="128" y2="32"/><polyline points="216 144 216 208 40 208 40 144"/><polyline points="168 104 128 144 88 104"/></svg>
+                Ekspor .XLSX
+              </button>
+              <button type="button" class="btn-secondary" id="btnPrintPicaReport" title="Cetak Laporan Monitoring PICA (A4 Landscape)">
+                <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><polyline points="64 80 64 40 192 40 192 80"/><rect x="64" y="152" width="128" height="68"/><path d="M64,176H28a8,8,0,0,1-8-8V96c0-8.84,7.76-16,17.33-16H218.67C228.24,80,236,87.16,236,96v72a8,8,0,0,1-8,8H192"/><circle cx="188" cy="116" r="10"/></svg>
+                Cetak PICA (A4)
+              </button>
+            </div>
+          </div>
+          <div id="picaSummaryStrip" class="pica-summary-strip"></div>
+          <div class="table-responsive" id="picaMonitoringTableContainer"></div>
         </div>
       </section>
 
@@ -1116,9 +1116,9 @@
           <h2 class="kpi-modal-title" id="accountSettingsTitle"><svg class="ph-icon" viewBox="0 0 256 256" aria-hidden="true"><line x1="148" y1="172" x2="40" y2="172"/><line x1="216" y1="172" x2="188" y2="172"/><circle cx="168" cy="172" r="20"/><line x1="84" y1="84" x2="40" y2="84"/><line x1="216" y1="84" x2="124" y2="84"/><circle cx="104" cy="84" r="20"/></svg> Pengaturan Akun &amp; Ruang Kerja</h2>
         </div>
         <div class="kpi-modal-actions">
-          <button type="button" class="btn-ghost" data-close-modal="accountSettingsModalOverlay">
+          <button type="button" class="btn-ghost" data-close-modal="accountSettingsModalOverlay" aria-label="Tutup Pengaturan">
             <svg class="ph-icon ph-icon-sm" viewBox="0 0 256 256" aria-hidden="true"><line x1="200" y1="56" x2="56" y2="200"/><line x1="200" y1="200" x2="56" y2="56"/></svg>
-            Tutup <kbd>Esc</kbd>
+            <span class="modal-close-label">Tutup <kbd>Esc</kbd></span>
           </button>
         </div>
       </div>

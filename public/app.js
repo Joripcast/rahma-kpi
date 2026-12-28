@@ -1731,8 +1731,8 @@ function renderExecutiveDashboard() {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const targetKpiId = btn.getAttribute('data-pica-jump');
-      if (state.activeTab !== 'dashboard') {
-        switchToTab('dashboard');
+      if (state.activeTab !== 'escalation') {
+        switchToTab('escalation');
       }
       const sec = document.getElementById('picaMonitoringSection');
       if (!sec) return;
